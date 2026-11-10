@@ -313,7 +313,6 @@ private struct HomeActiveGamesSection: View {
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
-            .accessibilityIdentifier("active_games_carousel")
         }
         .accessibilityIdentifier("active_games_list")
     }

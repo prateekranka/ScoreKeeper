@@ -281,7 +281,7 @@ enum ScoreDeckUITestSupport {
             let previous = heading.label
             app.buttons["submit_round_button"].tap()
             let changed = NSPredicate { _, _ in
-                heading.label != previous || app.staticTexts["winner_text"].exists
+                app.staticTexts["winner_text"].exists || (heading.exists && heading.label != previous)
             }
             let expectation = XCTNSPredicateExpectation(predicate: changed, object: nil)
             XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed, "Round did not save", file: file, line: line)

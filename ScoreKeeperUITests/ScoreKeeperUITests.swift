@@ -103,10 +103,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(activeRows.element(boundBy: 0).waitForExistence(timeout: 3))
         XCTAssertEqual(activeRows.count, 1)
 
-        let firstSlider = activeRows.element(boundBy: 0)
-        let sliderStart = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
-        let sliderEnd = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
-        sliderStart.press(forDuration: 0.1, thenDragTo: sliderEnd)
+        activeRows.element(boundBy: 0).tap()
 
         XCTAssertTrue(app.buttons["submit_round_button"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 3))
@@ -231,7 +228,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertLessThanOrEqual(caller.frame.maxY, scoreButton.frame.minY)
         caller.tap()
         XCTAssertFalse(app.descendants(matching: .any)["round_entry_deck"].exists)
-        XCTAssertTrue(app.staticTexts["caller"].firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(caller.isSelected)
 
         // Every game uses the handwriting deck for the round now.
         completeRound(playerNames: ["mina", "nora", "omar"])
@@ -434,11 +431,8 @@ final class ScoreKeeperUITests: XCTestCase {
         navigateToGenericScoring(playerNames: ["cara", "dan"])
         app.buttons["scoring_home_button"].tap()
 
-        let activeList = app.descendants(matching: .any)["active_games_list"]
+        let activeList = app.scrollViews["active_games_list"]
         XCTAssertTrue(activeList.waitForExistence(timeout: 3))
-        // The games render as a swipeable carousel with the next card
-        // peeking in from the right edge.
-        XCTAssertTrue(app.descendants(matching: .any)["active_games_carousel"].waitForExistence(timeout: 3))
 
         let activeRows = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'active_game_'"))

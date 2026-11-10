@@ -30,7 +30,7 @@ Every identifier used in the four Swift files was checked against `ScoreKeeper/`
 | Identifiers used by the Swift files | Current source |
 | --- | --- |
 | `onboarding_skip_button`, `onboarding_primary_button`, `onboarding_page_title` | `ScoreKeeper/App/ContentView.swift` |
-| `new_game_button`, `active_games_list`, `active_games_carousel`, `active_game_{uuid}`, `delete_active_game_{uuid}` | `ScoreKeeper/Views/Home/HomeView.swift` |
+| `new_game_button`, `active_games_list`, `active_game_{uuid}`, `delete_active_game_{uuid}` | `ScoreKeeper/Views/Home/HomeView.swift` |
 | `see_all_button`, `head_to_head_button`, `add_new_player_button`, `saved_player_taylor` | `ScoreKeeper/Views/Home/HomeView.swift`; saved-player suffix uses `player.name` |
 | `home_tool_title`, `home_tool_done_button` | `ScoreKeeper/Views/Home/HomeView.swift` |
 | `legal_support_button`, `tab_home`, `tab_players` | `ScoreKeeper/Views/Components/AppSurfaces.swift`; navigation destination generates its identifier |
