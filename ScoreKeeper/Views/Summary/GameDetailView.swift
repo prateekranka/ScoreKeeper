@@ -221,7 +221,7 @@ struct GameDetailView: View {
         } else {
             HStack(spacing: AppTheme.spacingSmall) {
                 Image(systemName: "square.and.arrow.up")
-                    .font(.headline.weight(.semibold))
+                    .font(MallowFont.font(.headline, weight: .semibold))
 
                 Text("share final scorecard")
                     .font(AppFonts.headline)
@@ -229,7 +229,7 @@ struct GameDetailView: View {
                 Spacer()
 
                 Image(systemName: "arrow.up.right")
-                    .font(.body.weight(.bold))
+                    .font(MallowFont.font(.body, weight: .bold))
             }
             .foregroundStyle(ClubhouseTheme.ink)
             .padding(.horizontal, AppTheme.spacingMedium)
@@ -404,14 +404,14 @@ private struct RoundCard: View {
                         BauhausPlayerShape(colorIndex: player.colorIndex, size: 18)
 
                         Text(player.name)
-                            .font(AppFonts.label.weight(.semibold))
+                            .font(MallowFont.font(.body, weight: .semibold))
                             .foregroundStyle(ClubhouseTheme.ink)
                             .lineLimit(1)
 
                         Spacer()
 
                         Text(points > 0 ? "+\(points)" : "\(points)")
-                            .font(AppFonts.label.weight(.bold))
+                            .font(MallowFont.font(.body, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(ClubhouseTheme.ink)
                             .contentTransition(.numericText(value: Double(points)))
@@ -470,7 +470,7 @@ private struct DetailMetricCard: View {
                 .lineLimit(1)
 
             Text(metric.title)
-                .font(AppFonts.label.weight(.bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(ClubhouseTheme.ink)
                 .lineLimit(2)
 

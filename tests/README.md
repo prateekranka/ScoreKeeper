@@ -17,7 +17,7 @@ Game flows use the existing in-memory store and debug flags.
 
 ## Run
 
-Use Node 22.12 or later. Install the locked development dependencies in a fresh checkout.
+Use Node 22.22.3 or later in the 22.x line, or 24.8 or later. Install the locked development dependencies in a fresh checkout.
 Run each suite with its own output directory and session name.
 
 ```sh
@@ -131,6 +131,13 @@ The committed patch-package repair applies to agent-device 0.21.32 during npm ci
 
 On the hosted iOS 26 runtime, the runner's sole-screen measurement can be smaller than the resolved app window. The input repair uses the positive finite window frame for rotation only when it starts at the screen origin and exceeds that display measurement in both axes. Other display routing stays in place, including global coordinates for placed iPad windows and multi-panel routing. The existing rotation journey must still close the paywall, reveal Home and open the start gate in each orientation.
 
-CI runs the same nine-case selection in named iPhone and iPad steps, in that order. The artifacts remain under .e2e-ci, with each device's report and matrix inside its own run folder. A failed iPhone step prevents the iPad step from starting.
+CI runs the same nine-case release selection in named iPhone and iPad steps, in that order. A separate 35-minute recovery job reuses the built app and selects only `break-ui invalid manual values and recoverable store failure` on both device kinds. The full accessibility suite remains separate because its 30-minute test bound and system Settings setup do not fit this recovery job. The artifacts remain under .e2e-ci, with each device's report and matrix inside its own run folder. Both jobs upload their full evidence trees, including hidden files, after success or failure. A failed iPhone run prevents its iPad run from starting.
 
-Both full scoring/rematch lifecycle cases have ten-minute test budgets. The hosted trace exceeded five minutes while its score-entry assertions were still passing. A device subprocess is bounded at thirty minutes, inside the seventy-five-minute workflow. The runner stops dispatch after the first test failure; exit remains nonzero and the report retains the skipped failure-limit cases. A successful gate still requires all nine selected cases and complete cleanup.
+Both full scoring/rematch lifecycle cases have ten-minute test budgets. The hosted trace exceeded five minutes while its score-entry assertions were still passing. A device subprocess is bounded at thirty minutes, inside the seventy-five-minute release job. E2E stops at twenty-seven minutes to allow report output and cleanup. The runner stops dispatch after the first test failure; exit remains nonzero and the report retains the skipped failure-limit cases. A successful gate still requires all nine selected cases and complete cleanup.
+
+
+## Standard command evidence
+
+`npm run test:e2e -- <files and filters>` creates a unique `.e2e-runs/` directory and sets the capture manifest automatically. An explicit `--output` must name unused evidence. The acceptance runner uses the same wrapper. Each run records its command, Node version, device/app selection, runner log, exit state, report, screenshots, and failure trace. Missing evidence fails the command. Keep the printed output directory unchanged.
+
+See [the audit repair report](../docs/test-audit-fixes-2026-11-05.md) for source coverage, the complete Swift identifier check, and exact checker commands.

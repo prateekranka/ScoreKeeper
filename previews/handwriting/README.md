@@ -75,13 +75,19 @@ npm run test:e2e
 ```
 
 TesterArmy starts one isolated server on a free local port and stops it after the run
-These checks cover real drawing, save and advance, Undo, score replacement, drafts, keyboard correction, viewport changes, Reduce Motion, collection links and origin checks
-No real Jev key is used
+These checks cover real drawing, save and advance, Undo, score replacement, drafts, keyboard correction, viewport changes, Reduce Motion, collection links, uncertain saves, concurrent collection writes, export and origin checks
+Each run creates a unique `.e2e-runs/` evidence directory with an isolated collection database, export, server log, report, screenshots and failure trace
+The collection suite is enabled by default
+A new QA Keychain account prevents reuse of a real Jev key
 
 Additional suites under tests cover the recogniser API, collection concurrency, SDK contracts and dataset evaluation
 Their fixture and opt-in environment variables are documented in [the stress guide](server/LOCAL_STRESS.md)
 Private handwriting images, runtime databases, keys, logs and proof recordings are excluded from Git
-The optional historical evaluation suites require externally supplied reviewed fixtures
+The offline digit, API, stress and contributed-evaluator suites require externally supplied reviewed fixtures
+The simulated Jev suite also requires a server with `/api/test/jev`, which the current preview server does not expose
+Live Jev suites, the prior connected-state suite and `local-decision` stay outside the default command
+`local-decision` requests live provider advice despite its name
+See [the audit repair report](../../docs/test-audit-fixes-2026-11-05.md) for the selection and checker commands
 
 ## Measured limits
 

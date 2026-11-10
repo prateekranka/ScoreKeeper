@@ -102,6 +102,15 @@
 		C00000000000000000000003 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000003 /* NotificationScheduler.swift */; };
 		C00000000000000000000004 /* AppEntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* AppEntryPoint.swift */; };
 		C00000000000000000000005 /* MonetizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* MonetizationTests.swift */; };
+		AC0000000000000000000000 /* Mallow-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000000 /* Mallow-Thin.ttf */; };
+		AC0000000000000000000001 /* Mallow-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* Mallow-ExtraLight.ttf */; };
+		AC0000000000000000000002 /* Mallow-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* Mallow-Light.ttf */; };
+		AC0000000000000000000003 /* Mallow-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* Mallow-Regular.ttf */; };
+		AC0000000000000000000004 /* Mallow-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* Mallow-Medium.ttf */; };
+		AC0000000000000000000005 /* Mallow-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* Mallow-SemiBold.ttf */; };
+		AC0000000000000000000006 /* Mallow-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* Mallow-Bold.ttf */; };
+		AC0000000000000000000007 /* Mallow-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000007 /* Mallow-ExtraBold.ttf */; };
+		AC0000000000000000000008 /* Mallow-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000008 /* Mallow-Black.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -221,6 +230,15 @@
 		B00000000000000000000003 /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
 		B00000000000000000000004 /* AppEntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEntryPoint.swift; sourceTree = "<group>"; };
 		B00000000000000000000005 /* MonetizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonetizationTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000000 /* Mallow-Thin.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Thin.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000001 /* Mallow-ExtraLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-ExtraLight.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000002 /* Mallow-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Light.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000003 /* Mallow-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Regular.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000004 /* Mallow-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Medium.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000005 /* Mallow-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-SemiBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000006 /* Mallow-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Bold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000007 /* Mallow-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-ExtraBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000008 /* Mallow-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Black.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -467,6 +485,15 @@
 			isa = PBXGroup;
 			children = (
 				AA000000000000000100034F /* PressStart2P-Regular.ttf */,
+				AB0000000000000000000000 /* Mallow-Thin.ttf */,
+				AB0000000000000000000001 /* Mallow-ExtraLight.ttf */,
+				AB0000000000000000000002 /* Mallow-Light.ttf */,
+				AB0000000000000000000003 /* Mallow-Regular.ttf */,
+				AB0000000000000000000004 /* Mallow-Medium.ttf */,
+				AB0000000000000000000005 /* Mallow-SemiBold.ttf */,
+				AB0000000000000000000006 /* Mallow-Bold.ttf */,
+				AB0000000000000000000007 /* Mallow-ExtraBold.ttf */,
+				AB0000000000000000000008 /* Mallow-Black.ttf */,
 				AA0000000000000001000350 /* VT323-Regular.ttf */,
 			);
 			path = Fonts;
@@ -592,6 +619,15 @@
 				AA0000000000000000000223 /* Assets.xcassets in Resources */,
 				AA0000000000000001000336 /* PrivacyInfo.xcprivacy in Resources */,
 				AA0000000000000001000351 /* PressStart2P-Regular.ttf in Resources */,
+				AC0000000000000000000000 /* Mallow-Thin.ttf in Resources */,
+				AC0000000000000000000001 /* Mallow-ExtraLight.ttf in Resources */,
+				AC0000000000000000000002 /* Mallow-Light.ttf in Resources */,
+				AC0000000000000000000003 /* Mallow-Regular.ttf in Resources */,
+				AC0000000000000000000004 /* Mallow-Medium.ttf in Resources */,
+				AC0000000000000000000005 /* Mallow-SemiBold.ttf in Resources */,
+				AC0000000000000000000006 /* Mallow-Bold.ttf in Resources */,
+				AC0000000000000000000007 /* Mallow-ExtraBold.ttf in Resources */,
+				AC0000000000000000000008 /* Mallow-Black.ttf in Resources */,
 				AA0000000000000001000352 /* VT323-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

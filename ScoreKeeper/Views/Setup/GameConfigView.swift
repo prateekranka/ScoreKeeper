@@ -183,7 +183,7 @@ struct GameConfigView: View {
             if gameType == .phase10 {
                 VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
                     Toggle("no repeat rounds", isOn: $phase10SkipOnFail)
-                        .font(AppFonts.body.weight(.semibold))
+                        .font(MallowFont.font(.body, weight: .semibold))
                         .tint(ClubhouseTheme.felt)
                         .accessibilityHint("Players advance every round, even without completing the current stage")
 
@@ -203,11 +203,11 @@ struct GameConfigView: View {
         } label: {
             HStack(spacing: AppTheme.spacingSmall) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(isSelected ? ClubhouseTheme.felt : ClubhouseTheme.inkMuted)
 
                 Text(title)
-                    .font(AppFonts.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -245,7 +245,7 @@ struct GameConfigView: View {
                     HStack(spacing: AppTheme.spacingSmall) {
                         PlayerColorPip(colorIndex: index, size: 18)
                         Text(name)
-                            .font(AppFonts.body.weight(.semibold))
+                            .font(MallowFont.font(.body, weight: .semibold))
                             .foregroundStyle(ClubhouseTheme.ink)
                             .lineLimit(1)
                         Spacer()
@@ -277,7 +277,7 @@ struct GameConfigView: View {
     private var targetScoreSection: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("target score (optional)")
-                .font(AppFonts.body.weight(.semibold))
+                .font(MallowFont.font(.body, weight: .semibold))
                 .foregroundStyle(ClubhouseTheme.ink)
 
             TextField("manual end only", text: $targetScoreText)
@@ -297,7 +297,7 @@ struct GameConfigView: View {
 
             if let targetScoreError {
                 Text(targetScoreError)
-                    .font(AppFonts.label.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.red)
                     .accessibilityIdentifier("target_score_error")
             }

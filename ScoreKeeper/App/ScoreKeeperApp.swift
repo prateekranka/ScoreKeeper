@@ -34,6 +34,7 @@ struct ScoreKeeperApp: App {
                     .preferredColorScheme(themeManager.effectiveColorScheme)
                 }
             }
+            .font(AppFonts.body)
         }
     }
 

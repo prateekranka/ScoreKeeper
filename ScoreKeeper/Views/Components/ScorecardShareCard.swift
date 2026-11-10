@@ -21,13 +21,13 @@ struct ScorecardShareCard: View {
                 header
 
                 Text(session.gameType.displayName)
-                    .font(Font.system(size: 32, weight: .black))
+                    .font(MallowFont.font(size: 32, weight: .black))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .lineLimit(2)
                     .padding(.top, 16)
 
                 Text(resultLine)
-                    .font(Font.system(size: 21, weight: .bold))
+                    .font(MallowFont.font(size: 21, weight: .bold))
                     .foregroundStyle(ClubhouseTheme.blue)
                     .lineLimit(2)
                     .padding(.top, 5)
@@ -39,7 +39,7 @@ struct ScorecardShareCard: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("final scores")
-                        .font(Font.system(.body, weight: .bold))
+                        .font(MallowFont.font(.body, weight: .bold))
                         .foregroundStyle(ClubhouseTheme.ink)
 
                     Spacer()
@@ -50,7 +50,7 @@ struct ScorecardShareCard: View {
 
                 if standings.isEmpty {
                     Text("no scores recorded")
-                        .font(Font.system(.body))
+                        .font(MallowFont.font(.body))
                         .foregroundStyle(ClubhouseTheme.inkMuted)
                         .padding(.vertical, 14)
                 } else {
@@ -65,7 +65,7 @@ struct ScorecardShareCard: View {
                     .padding(.top, 16)
 
                 Text(roundsLine)
-                    .font(Font.system(.body))
+                    .font(MallowFont.font(.body))
                     .foregroundStyle(ClubhouseTheme.inkMuted)
                     .padding(.top, 12)
             }
@@ -87,13 +87,13 @@ struct ScorecardShareCard: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("pipcount")
-                .font(Font.system(.body, weight: .bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(ClubhouseTheme.ink)
 
             Spacer()
 
             Text(dateLine)
-                .font(Font.system(.body))
+                .font(MallowFont.font(.body))
                 .foregroundStyle(ClubhouseTheme.inkMuted)
         }
     }
@@ -101,7 +101,7 @@ struct ScorecardShareCard: View {
     private func standingRow(_ standing: PlayerStanding) -> some View {
         HStack(spacing: 10) {
             Text("\(standing.rank)")
-                .font(Font.system(.body, weight: .bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(ClubhouseTheme.inkMuted)
                 .frame(width: 20, alignment: .leading)
@@ -112,7 +112,7 @@ struct ScorecardShareCard: View {
                 .rotationEffect(.degrees(45))
 
             Text(standing.player.name)
-                .font(Font.system(.body, weight: standing.isWinner ? .bold : .semibold))
+                .font(MallowFont.font(.body, weight: standing.isWinner ? .bold : .semibold))
                 .foregroundStyle(ClubhouseTheme.ink)
                 .lineLimit(1)
                 .layoutPriority(1)
@@ -120,7 +120,7 @@ struct ScorecardShareCard: View {
             Spacer(minLength: 8)
 
             Text("\(standing.score)")
-                .font(Font.system(size: 17, weight: .bold))
+                .font(MallowFont.font(size: 17, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(standing.isWinner ? ClubhouseTheme.brass : ClubhouseTheme.ink)
                 .frame(minWidth: 42, alignment: .trailing)

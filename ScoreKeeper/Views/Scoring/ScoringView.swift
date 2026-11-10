@@ -34,7 +34,14 @@ struct ScoringView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !usesIsland {
+            if session.gameType == .generic {
+                ToolbarItem(placement: .principal) {
+                    Text(session.gameType.displayName.lowercased())
+                        .font(AppFonts.headline)
+                        .foregroundStyle(ClubhouseTheme.ink)
+                }
+            }
+            if !usesIsland || session.gameType == .generic {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         router.goHome()

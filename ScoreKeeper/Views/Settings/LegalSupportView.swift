@@ -191,10 +191,10 @@ struct LegalSupportView: View {
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
-                    .font(.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
 
                 Text(title)
-                    .font(AppFonts.label.weight(.bold))
+                    .font(MallowFont.font(.body, weight: .bold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -237,7 +237,7 @@ struct LegalSupportView: View {
                 .accessibilityIdentifier("more_upgrade_button")
                 if storeManager.shouldShowFreeGamesSignal {
                     Text("\(storeManager.remainingFreeGames.quantityText("free game")) left")
-                        .font(.subheadline)
+                        .font(MallowFont.font(.subheadline))
                         .foregroundStyle(ClubhouseTheme.ink)
                 }
             }
@@ -277,7 +277,7 @@ struct LegalSupportView: View {
         .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge)
     }
 
-    private func panelHeader(title: String, subtitle: String? = nil, systemImage: String, compact: Bool = false) -> some View {
+    private func panelHeader(title: String, systemImage: String, compact: Bool = false) -> some View {
         HStack(spacing: compact ? 6 : AppTheme.spacingSmall) {
             Image(systemName: systemImage)
                 .font(compact ? .body.weight(.semibold) : .headline.weight(.semibold))
@@ -291,9 +291,6 @@ struct LegalSupportView: View {
                     .font(AppFonts.headline)
                     .foregroundStyle(ClubhouseTheme.ink)
 
-                if let subtitle {
-
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -308,7 +305,7 @@ private struct LegalSupportLink: View {
     var body: some View {
         HStack(spacing: AppTheme.spacingSmall) {
             Image(systemName: systemImage)
-                .font(.title3)
+                .font(MallowFont.font(.title3))
                 .foregroundStyle(ClubhouseTheme.blue)
                 .frame(width: 34)
                 .accessibilityHidden(true)
@@ -323,7 +320,7 @@ private struct LegalSupportLink: View {
             Spacer(minLength: AppTheme.spacingSmall)
 
             Image(systemName: "arrow.up.right")
-                .font(.body.weight(.semibold))
+                .font(MallowFont.font(.body, weight: .semibold))
                 .foregroundStyle(ClubhouseTheme.inkMuted)
                 .accessibilityHidden(true)
         }

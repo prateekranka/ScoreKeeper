@@ -118,9 +118,9 @@ def main():
                 })
                 if args.allow_fold:
                     env.pop("PIPCOUNT_NO_FOLD", None)
-                command = ["npx", "--no-install", "e2e", "run", *args.files, "--target", "ios",
+                command = ["npm", "run", "test:e2e", "--", *args.files, "--target", "ios",
                            "--output", str(case_output.relative_to(ROOT)), "--reporter", "list,markdown",
-                           "--trace", "retain-on-failure", "--max-failures", "1"]
+                           "--trace", "retain-on-failure", "--max-failures", "1", "--max-duration", "1620000"]
                 if args.video:
                     command.extend(["--video", "on"])
                 if args.grep:

@@ -190,7 +190,9 @@ export async function openRoundDeck(
   players: TwoPlayers,
   prefix: string,
 ): Promise<string> {
-  await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  if (!(await screen.getByTestId('inline_round_heading').isVisible())) {
+    await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  }
   await expect(screen.getByTestId('round_entry_deck')).toBeVisible();
 
   const gotIt = screen.getByRole('button', 'got it', { exact: true });
@@ -218,23 +220,14 @@ export async function manualScoreForCurrentPlayer(
   await tapNativeControl(screen, screen.getByTestId('deck_type_score_button'));
   const field = screen.getByTestId('deck_manual_value');
   const useButton = screen.getByTestId(`deck_manual_use_${player}`);
-  const rangeHint = screen.getByTestId('deck_manual_range_hint');
   await expect(field).toBeVisible();
   await captureState(app, `${prefix}-${player}-manual-open`, `manual score field for ${player}`);
-
-  if (invalidBoundaryChecks) {
-    for (const invalid of [] as string[]) {
-      await enterKeyboardText(screen, field, invalid);
-      await expect(field).toHaveValue(invalid);
-      await expect(rangeHint).toBeVisible();
-      await expect(useButton).toBeDisabled();
-      await captureState(app, `${prefix}-${player}-manual-invalid-${invalid === '-1' ? 'negative-one' : 'one-hundred'}`, `${invalid} is rejected by the 0 to 99 manual range`);
-    }
+  await expect(useButton).toBeDisabled();
+  if (value < 0) await tapNativeControl(screen, screen.getByTestId('deck_key_minus'));
+  for (const digit of String(Math.abs(value))) {
+    await tapNativeControl(screen, screen.getByTestId(`deck_key_${digit}`));
   }
-
-  await enterKeyboardText(screen, field, String(value));
   await expect(field).toHaveValue(String(value));
-  await expect(rangeHint).toBeHidden();
   await expect(useButton).toBeEnabled();
   await captureState(app, `${prefix}-${player}-manual-valid-${value}`, `${player} entered valid manual score ${value}`);
   await tapNativeControl(screen, useButton);
@@ -266,7 +259,11 @@ export async function scoreManualRound(
     }
   }
 
-  await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+  if (await screen.getByTestId('inline_round_heading').isVisible()) {
+    await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  } else {
+    await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+  }
   if (expectGameOver) {
     await expect(screen.getByTestId('winner_text').first()).toBeVisible();
   } else {
@@ -323,9 +320,9 @@ export async function completeTargetTie(
   prefix: string,
 ): Promise<void> {
   await startGameFromHome(app, screen, 'generic', players, prefix, { targetScore: '10' });
-  await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  if (!(await screen.getByTestId('inline_round_heading').isVisible())) await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
   await scoreManualRound(app, screen, players, { [players[0].toLowerCase()]: 5, [players[1].toLowerCase()]: 5 }, `${prefix}-round-01`);
-  await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  if (!(await screen.getByTestId('inline_round_heading').isVisible())) await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
   await scoreManualRound(
     app,
     screen,

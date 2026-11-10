@@ -8,13 +8,15 @@ struct ScoreWritingCanvas: UIViewRepresentable {
     @Binding var capturedPreviewImage: UIImage?
     @Binding var captureEvent: Int
     var accessibilityIdentifier: String = "score_writing_canvas"
+    @Binding var hasInk: Bool
 
     func makeUIView(context: Context) -> PKCanvasView {
         let canvas = PKCanvasView()
-        canvas.backgroundColor = .white
-        canvas.isOpaque = true
+        canvas.backgroundColor = .clear
+        canvas.isOpaque = false
+        canvas.delegate = context.coordinator
         canvas.drawingPolicy = .anyInput
-        canvas.tool = PKInkingTool(.pen, color: .black, width: 8)
+        canvas.tool = PKInkingTool(.pen, color: UIColor { $0.userInterfaceStyle == .dark ? .white : .black }, width: 8)
         canvas.accessibilityIdentifier = accessibilityIdentifier
         canvas.accessibilityLabel = "Draw score"
         return canvas
@@ -59,16 +61,22 @@ struct ScoreWritingCanvas: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(lastCaptureTrigger: captureTrigger)
+        Coordinator(lastCaptureTrigger: captureTrigger, hasInk: $hasInk)
     }
 
-    final class Coordinator {
+    final class Coordinator: NSObject, PKCanvasViewDelegate {
+        var hasInk: Binding<Bool>
+
+        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            hasInk.wrappedValue = !canvasView.drawing.strokes.isEmpty
+        }
         var lastClearTrigger = 0
 
         var lastCaptureTrigger: Int
 
-        init(lastCaptureTrigger: Int) {
+        init(lastCaptureTrigger: Int, hasInk: Binding<Bool>) {
             self.lastCaptureTrigger = lastCaptureTrigger
+            self.hasInk = hasInk
         }
     }
 

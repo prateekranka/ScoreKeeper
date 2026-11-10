@@ -100,7 +100,7 @@ struct PipCountArtworkCatalogPreview: View {
             content()
                 .frame(maxWidth: .infinity)
             Text(title)
-                .font(AppFonts.label.weight(.semibold))
+                .font(MallowFont.font(.body, weight: .semibold))
                 .foregroundStyle(ClubhouseTheme.inkMuted)
         }
         .padding(14)

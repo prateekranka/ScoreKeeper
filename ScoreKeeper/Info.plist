@@ -6,6 +6,15 @@
 	<array>
 		<string>PressStart2P-Regular.ttf</string>
 		<string>VT323-Regular.ttf</string>
+		<string>Mallow-Thin.ttf</string>
+		<string>Mallow-ExtraLight.ttf</string>
+		<string>Mallow-Light.ttf</string>
+		<string>Mallow-Regular.ttf</string>
+		<string>Mallow-Medium.ttf</string>
+		<string>Mallow-SemiBold.ttf</string>
+		<string>Mallow-Bold.ttf</string>
+		<string>Mallow-ExtraBold.ttf</string>
+		<string>Mallow-Black.ttf</string>
 	</array>
 </dict>
 </plist>

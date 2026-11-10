@@ -163,7 +163,7 @@ struct HeadToHeadView: View {
                 }
             }
             .pickerStyle(.menu)
-            .font(AppFonts.body.weight(.semibold))
+            .font(MallowFont.font(.body, weight: .semibold))
             .tint(ClubhouseTheme.ink)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.horizontal, AppTheme.spacingSmall)
@@ -183,7 +183,7 @@ struct HeadToHeadView: View {
                 .frame(width: 42, height: 42)
 
             Text("vs")
-                .font(AppFonts.label.weight(.black))
+                .font(MallowFont.font(.body, weight: .black))
                 .foregroundStyle(ClubhouseTheme.onYellow)
         }
         .frame(minWidth: 48, minHeight: 48)
@@ -297,7 +297,7 @@ struct HeadToHeadView: View {
                     PlayerColorPip(colorIndex: colorIndex, size: 15)
 
                     Text(name)
-                        .font(AppFonts.body.weight(.bold))
+                        .font(MallowFont.font(.body, weight: .bold))
                         .foregroundStyle(ClubhouseTheme.ink)
                         .lineLimit(1)
                 }
@@ -356,7 +356,7 @@ struct HeadToHeadView: View {
                 PlayerColorPip(colorIndex: colorIndex, size: 14)
 
                 Text(name)
-                    .font(AppFonts.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .lineLimit(1)
 
@@ -367,7 +367,7 @@ struct HeadToHeadView: View {
                     .foregroundStyle(ClubhouseTheme.inkMuted)
 
                 Image(systemName: isExpanded(player: name, record: record) ? "chevron.down" : "chevron.right")
-                    .font(.body.weight(.bold))
+                    .font(MallowFont.font(.body, weight: .bold))
                     .foregroundStyle(ClubhouseTheme.inkMuted)
             }
             .padding(.horizontal, AppTheme.spacingSmall)
@@ -426,7 +426,7 @@ struct HeadToHeadView: View {
             Spacer()
 
             Text(outcome)
-                .font(AppFonts.label.weight(.bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(isWinner ? ClubhouseTheme.green : ClubhouseTheme.inkMuted)
 
             if let player {
@@ -437,7 +437,7 @@ struct HeadToHeadView: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.body.weight(.bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(ClubhouseTheme.inkMuted)
         }
         .padding(.vertical, 8)

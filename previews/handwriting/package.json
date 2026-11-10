@@ -11,7 +11,7 @@
     "build": "tsc -b && vite build",
     "setup:python": "python3 tools/setup.py",
     "start": ".runtime/digits-env/bin/python -u server/preview.py --port 4191",
-    "test:e2e": "e2e run tests/inline-scoring.e2e.ts tests/handwriting-link.e2e.ts tests/server-origin.e2e.ts --config recognition-preview.e2e.config.ts --target preview"
+    "test:e2e": "node ../../scripts/run_e2e.mjs --preview tests/inline-scoring.e2e.ts tests/handwriting-link.e2e.ts tests/handwriting-collection.e2e.ts tests/server-origin.e2e.ts --config recognition-preview.e2e.config.ts --target preview"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -8,45 +8,38 @@ struct GenericScoringView: View {
     @State private var scoreHapticTrigger = 0
     @State private var saveError: String?
     @State private var didRouteToGameOver = false
-    @State private var showDeck = false
-
-    private let engine = GenericEngine()
+    @State private var entryRevision = 0
 
     var body: some View {
-        ScoringScreenLayout(
+        RoundEntryDeckView(
             session: session,
-            engine: engine,
-            actionTitle: "score round",
-            actionSystemImage: "pencil.line",
-            showsScoreboardHeader: false,
-            headerStyle: .compact,
-            showsToolsBar: false,
-            action: { showDeck = true }
-        ) {
-            GenericTotalsList(session: session, engine: engine)
-        } footer: {
-            RoundHistoryStrip(session: session)
-        }
-        .fullScreenCover(isPresented: $showDeck, onDismiss: routeToGameOverIfComplete) {
-            RoundEntryDeckView(
-                session: session,
-                onSubmit: { roundScores in
-                    submitRound(using: roundScores)
-                },
-                onCancel: { showDeck = false }
-            )
-        }
+            inline: true,
+            onSubmit: { submitRound(using: $0) },
+            onCancel: { router.goHome() },
+            onUndo: undoLastRound
+        )
+        .id(entryRevision)
         .task { reconcileOnResume() }
         .sensoryFeedback(.impact, trigger: scoreHapticTrigger)
         .alert("couldn’t save game", isPresented: Binding(
             get: { saveError != nil }, set: { if !$0 { saveError = nil } }
         )) {
-            Button("try again") {
-                saveError = nil
-                reconcileOnResume()
-            }
+            Button("try again") { saveError = nil; reconcileOnResume() }
             Button("ok", role: .cancel) { saveError = nil }
         } message: { Text(saveError ?? "please try again") }
+    }
+
+    private func undoLastRound() {
+        guard let lastRound = session.sortedRounds.last else { return }
+        modelContext.delete(lastRound)
+        do {
+            try modelContext.save()
+            entryRevision += 1
+        } catch {
+            let message = error.localizedDescription
+            modelContext.rollback()
+            saveError = message
+        }
     }
 
     /// Returns nil after a successful save (the deck then dismisses); returns
@@ -63,8 +56,9 @@ struct GenericScoringView: View {
         } catch {
             return error.localizedDescription
         }
-        showDeck = false
         scoreHapticTrigger += 1
+        entryRevision += 1
+        if session.isComplete { router.push(.gameOver(session.persistentModelID)); didRouteToGameOver = true }
         return nil
     }
 
@@ -79,7 +73,7 @@ struct GenericScoringView: View {
     }
 
     private func routeToGameOverIfComplete() {
-        guard session.isComplete, !showDeck, !didRouteToGameOver else { return }
+        guard session.isComplete, !didRouteToGameOver else { return }
         didRouteToGameOver = true
         router.push(.gameOver(session.persistentModelID))
     }
@@ -153,46 +147,6 @@ enum GenericRoundPersistence {
         session.completedAt = session.completedAt ?? session.sortedRounds.last?.createdAt
         session.winnerID = GenericEngine().winners(session: session).first
     }
-}
-
-private struct GenericTotalsList: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let session: GameSession
-    let engine: GameEngine
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacingSmall))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-            layout {
-                Text("running totals").font(AppFonts.title).foregroundStyle(ClubhouseTheme.ink)
-                    .accessibilityLabel("running totals, \(session.winCondition == .highestScore ? "highest wins" : "lowest wins")")
-            }
-            .padding(AppTheme.spacingMedium)
-            Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
-            ForEach(Array(session.players.enumerated()), id: \.element.id) { index, player in
-                layout {
-                    BauhausPlayerShape(colorIndex: player.colorIndex, size: 34)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(player.name).font(AppFonts.headline).foregroundStyle(ClubhouseTheme.ink)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-                    Text("\(player.totalScore(in: session))").font(AppFonts.scoreMedium).monospacedDigit().foregroundStyle(ClubhouseTheme.ink)
-                        .accessibilityIdentifier("running_total_\(player.name)")
-                }
-                .padding(.horizontal, AppTheme.spacingMedium)
-                .padding(.vertical, 10)
-                if index < session.players.count - 1 { Rectangle().fill(ClubhouseTheme.rule).frame(height: 1).padding(.leading, 60) }
-            }
-        }
-        .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge, isInteractive: true)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Round \(session.currentRoundNumber) running totals")
-    }
-
 }
 
 #if DEBUG

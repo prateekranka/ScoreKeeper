@@ -9,32 +9,9 @@ struct ScorecardSurface<Content: View>: View {
 
     var body: some View {
         content
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(ClubhouseTheme.paperShadow.opacity(isInteractive ? 0.74 : 0.42))
-                        .offset(x: isInteractive ? 4 : 2, y: isInteractive ? 7 : 4)
-
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(ClubhouseTheme.paperCard)
-                        .shadow(
-                            color: ClubhouseTheme.ink.opacity(isInteractive ? 0.095 : 0.055),
-                            radius: isInteractive ? 18 : 11,
-                            x: 0,
-                            y: isInteractive ? 9 : 5
-                        )
-                }
-            }
+            .background(ClubhouseTheme.paperCard)
             .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.ruleStrong.opacity(0.42), lineWidth: 1)
-            }
-            .overlay(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: max(cornerRadius - 3, 0), style: .continuous)
-                    .trim(from: 0.53, to: 0.78)
-                    .stroke(ClubhouseTheme.warmHighlight.opacity(0.64), lineWidth: 1)
-                    .padding(2)
-                    .allowsHitTesting(false)
+                Rectangle().strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
             }
     }
 }
@@ -76,7 +53,7 @@ struct LedgerRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(player.name)
-                        .font(AppFonts.body.weight(.semibold))
+                        .font(MallowFont.font(.body, weight: .semibold))
                         .foregroundStyle(ClubhouseTheme.ink)
                         .lineLimit(1)
                         .layoutPriority(1)
@@ -161,7 +138,7 @@ struct StampBadge: View {
 struct BrassCrown: View {
     var body: some View {
         Image(systemName: "crown.fill")
-            .font(.body)
+            .font(MallowFont.font(.body))
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(ClubhouseTheme.brass)
             .accessibilityLabel("Leader")
@@ -174,7 +151,7 @@ struct PaperChip<Content: View>: View {
 
     var body: some View {
         content
-            .font(AppFonts.label.weight(.semibold))
+            .font(MallowFont.font(.body, weight: .semibold))
             .foregroundStyle(isSelected ? ClubhouseTheme.onFelt : ClubhouseTheme.ink)
             .padding(.horizontal, 12)
             .frame(minHeight: 38)

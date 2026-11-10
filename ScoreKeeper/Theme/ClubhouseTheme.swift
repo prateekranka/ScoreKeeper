@@ -3,19 +3,19 @@ import SwiftUI
 struct ClubhouseTheme {
     // MARK: Paper and ink
 
-    static let paper = Color(light: 0xF6F2E8, dark: 0x111216)
-    static let paperCard = Color(light: 0xFFFDF7, dark: 0x1A1C21)
-    static let paperSunken = Color(light: 0xECE7DC, dark: 0x15171B)
-    static let paperElevated = Color(light: 0xFFFFFF, dark: 0x202228)
-    static let ink = Color(light: 0x0B0B0B, dark: 0xF7F3E9)
-    static let inkMuted = Color(light: 0x5B554D, dark: 0xC2BCB2)
+    static let paper = Color(light: 0xF6F5F0, dark: 0x161616)
+    static let paperCard = Color(light: 0xFFFFFF, dark: 0x242424)
+    static let paperSunken = Color(light: 0xE9E7E0, dark: 0x303030)
+    static let paperElevated = Color(light: 0xFFFFFF, dark: 0x242424)
+    static let ink = Color(light: 0x141414, dark: 0xF6F5F0)
+    static let inkMuted = Color(light: 0x5E5D58, dark: 0xB7B6AE)
 
     // MARK: PipCount Bauhaus palette
 
-    static let blue = Color(light: 0x0C42CD, dark: 0x7DA1FF)
-    static let blueDeep = Color(light: 0x07349F, dark: 0x7DA1FF)
-    static let red = Color(light: 0xA51124, dark: 0xFF929B)
-    static let yellow = Color(light: 0xFFB512, dark: 0xFFD45D)
+    static let blue = Color(light: 0x1F44B5, dark: 0x2E54CC)
+    static let blueDeep = Color(light: 0x1F44B5, dark: 0x2E54CC)
+    static let red = Color(light: 0xE1251B, dark: 0xD2281F)
+    static let yellow = Color(light: 0xF7C400, dark: 0xEDBB00)
     static let green = Color(light: 0x005D2D, dark: 0x76D69D)
     static let sky = Color(light: 0xD7E7F7, dark: 0x243246)
     static let coral = Color(light: 0xFF775E, dark: 0xFF9A85)
@@ -36,10 +36,10 @@ struct ClubhouseTheme {
     static let lacquer = red
     static let brass = Color(light: 0x704A00, dark: 0xFFD45D)
     static let onYellow = Color(light: 0x0B0B0B, dark: 0x0B0B0B)
-    static let onFelt = Color(light: 0xFFFFFF, dark: 0x10131A)
+    static let onFelt = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let primaryFill = blue
-    static let onPrimary = Color(light: 0xFFFFFF, dark: 0x0B0E16)
-    static let panelBorder = Color(light: 0xD8D1C5, dark: 0x353840)
+    static let onPrimary = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let panelBorder = Color(light: 0xCDCBC3, dark: 0x50504B)
     static let woodgrain = Color(light: 0xC9B99F, dark: 0x40372F)
     static let danger = red
 

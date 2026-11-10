@@ -268,7 +268,7 @@ struct PlayerStatsView: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.body.weight(.bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(ClubhouseTheme.inkMuted)
         }
         .padding(AppTheme.spacingSmall)
@@ -292,7 +292,7 @@ struct PlayerStatsView: View {
                         router.push(.headToHead)
                     } label: {
                         Text("compare")
-                            .font(AppFonts.label.weight(.bold))
+                            .font(MallowFont.font(.body, weight: .bold))
                             .foregroundStyle(ClubhouseTheme.blue)
                     }
                     .buttonStyle(PressableButtonStyle())
@@ -321,7 +321,7 @@ struct PlayerStatsView: View {
                 PlayerColorPip(colorIndex: 0, size: 14)
 
                 Text(matchup.name)
-                    .font(AppFonts.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .lineLimit(1)
 
@@ -339,7 +339,7 @@ struct PlayerStatsView: View {
                 }
 
                 Image(systemName: "chevron.right")
-                    .font(.body.weight(.bold))
+                    .font(MallowFont.font(.body, weight: .bold))
                     .foregroundStyle(ClubhouseTheme.inkMuted)
             }
             .padding(.horizontal, AppTheme.spacingSmall)
@@ -384,7 +384,7 @@ private struct PlayerStatMetricCard: View {
                 .lineLimit(1)
 
             Text(metric.title)
-                .font(AppFonts.label.weight(.bold))
+                .font(MallowFont.font(.body, weight: .bold))
                 .foregroundStyle(ClubhouseTheme.ink)
 
             if !metric.detail.isEmpty {

@@ -7,10 +7,13 @@ private enum ScoreEntryState: Equatable {
     case confirming(value: Int)
     case manual
     case noInk
+    case unreadable
 }
 
 struct RoundEntryDeckView<Accessory: View>: View {
     let session: GameSession
+    var inline = false
+    var onUndo: () -> Void = {}
     /// Optional per-player control shown above the writing surface while that
     /// player's card is on screen (for example Ten Phases' stage control).
     @ViewBuilder var accessory: (Player) -> Accessory
@@ -20,30 +23,27 @@ struct RoundEntryDeckView<Accessory: View>: View {
     let onSubmit: ([UUID: Int]) -> String?
     let onCancel: () -> Void
 
-    @Environment(\.pipCountUsesIsland) private var usesIsland
-    @Environment(\.pipCountRailInset) private var railInset
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .subheadline) private var digitWidth: CGFloat = 11
 
     @State private var currentIndex = 0
     @State private var scores: [UUID: Int] = [:]
     @State private var clearTriggers: [UUID: Int] = [:]
     @State private var entryState: ScoreEntryState = .drawing
     @State private var manualEntry = ""
-    @State private var showTutorial = !UserDefaults.standard.bool(forKey: "hasSeenScoreDeckTutorial")
+    @State private var isNegative = false
+    @State private var hasInk = false
     @State private var captureTrigger = 0
     @State private var captureEvent = 0
     @State private var capturedImage: UIImage?
     @State private var capturedPreviewImage: UIImage?
     @State private var sourceImage: UIImage?
-    @State private var isPresented = false
     @State private var isExiting = false
     @State private var feedbackTrigger = 0
     @State private var warningFeedbackTrigger = 0
     @State private var recognitionRequestID = 0
-    @State private var manualFromRecognitionFailure = false
     @State private var submissionErrorMessage: String?
-    @FocusState private var manualEntryFocused: Bool
 
     private var player: Player {
         session.players[currentIndex]
@@ -56,7 +56,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
 
     private var canRecognize: Bool {
         switch entryState {
-        case .drawing, .noInk:
+        case .drawing, .noInk, .unreadable:
             return true
         case .recognizing(_), .confirming(_), .manual:
             return false
@@ -79,164 +79,82 @@ struct RoundEntryDeckView<Accessory: View>: View {
         GeometryReader { proxy in
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
-                    accessibleLayout
-                } else if proxy.size.width >= 760 {
-                    tabletLayout
+                    ScrollView { adaptiveContent(wide: false) }
+                        .accessibilityIdentifier("round_deck_accessible_scroll")
                 } else {
-                    phoneLayout
+                    adaptiveContent(wide: proxy.size.width > proxy.size.height && proxy.size.width >= 600)
                 }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .background(PipCountPaperBackground().ignoresSafeArea())
-        .pipCountIsland {
-            PipCountIslandButton(title: "Cancel", systemImage: "xmark", identifier: "round_deck_cancel_button") {
-                performExit(onCancel)
-            }
-        }
-        .ignoresSafeArea(.container, edges: railInset > 0 ? .trailing : [])
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if dynamicTypeSize.isAccessibilitySize && manualEntryFocused {
-                VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                    Text(player.name)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(ClubhouseTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityLabel("Score for \(player.name)")
-                        .accessibilityIdentifier("deck_keyboard_player")
-                        .padding(.horizontal, AppTheme.spacingMedium)
-                    HStack {
-                    Spacer()
-                    Button("done") { manualEntryFocused = false }
-                        .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.blue)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .padding(.horizontal, AppTheme.spacingMedium)
-                        .padding(.vertical, AppTheme.spacingSmall)
-                        .buttonStyle(PressableButtonStyle())
-                        .accessibilityIdentifier("deck_keyboard_done")
-                    }
-                }
-                .background(ClubhouseTheme.paperCard)
-            }
-        }
-        .opacity(isPresented && !isExiting ? 1 : 0)
-        .scaleEffect(isPresented && !isExiting ? 1 : 0.985)
-        .offset(y: isPresented && !isExiting || reduceMotion ? 0 : 14)
-        .animation(reduceMotion ? AppMotion.fade : AppMotion.artEntrance, value: isPresented)
-        .animation(reduceMotion ? AppMotion.fade : AppMotion.artExit, value: isExiting)
-        .overlay {
-            if showTutorial {
-                tutorial
-                    .allowsHitTesting(showTutorial)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-            }
-        }
+        .background(ClubhouseTheme.paper.ignoresSafeArea())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("round_entry_deck")
         .sensoryFeedback(.selection, trigger: feedbackTrigger)
         .sensoryFeedback(.warning, trigger: warningFeedbackTrigger)
-        .onAppear {
-            isPresented = true
-        }
-        .onDisappear {
-            invalidateRecognition()
-        }
-        .onChange(of: captureEvent) { _, eventID in
-            handleCaptureEvent(eventID)
-        }
-        .onChange(of: entryState) { _, state in
-            if state != .manual { manualEntryFocused = false }
-        }
+        .onDisappear { invalidateRecognition() }
+        .onChange(of: captureEvent) { _, eventID in handleCaptureEvent(eventID) }
         .alert("couldn’t save round", isPresented: Binding(
             get: { submissionErrorMessage != nil },
             set: { if !$0 { submissionErrorMessage = nil } }
         )) {
             Button("try again") { retrySubmission() }
             Button("ok", role: .cancel) { submissionErrorMessage = nil }
-        } message: {
-            Text(submissionErrorMessage ?? "please try again")
-        }
+        } message: { Text(submissionErrorMessage ?? "please try again") }
     }
 
-    private var tabletLayout: some View {
-        HStack(spacing: 0) {
-            tabletSidebar
-                .frame(minWidth: 310, idealWidth: 360, maxWidth: 410)
-
-            Rectangle()
-                .fill(ClubhouseTheme.rule)
-                .frame(width: 1)
-                .padding(.vertical, AppTheme.spacingLarge)
-
-            playerCard
-                .padding(.top, railInset * 2)
-                .pipCountScrollContent()
-                .padding(AppTheme.spacingLarge)
-        }
-        .padding(.horizontal, AppTheme.spacingLarge)
-        .padding(.vertical, AppTheme.spacingMedium)
-    }
-
-    private var tabletSidebar: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppTheme.spacingLarge) {
-                header
-
-
-                PipCountGeometricArtwork(scene: .handwriting)
-                    .frame(maxWidth: 340)
-                    .frame(height: 292)
-
-                playerProgressCard
-            }
-            .padding(.trailing, AppTheme.spacingLarge)
-        }
-        .scrollIndicators(.hidden)
-    }
-
-    private var phoneLayout: some View {
-        VStack(spacing: AppTheme.spacingSmall) {
-            header
-                .padding(.horizontal, AppTheme.spacingMedium)
-
-            HStack(alignment: .center, spacing: AppTheme.spacingSmall) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("draw the score")
-                        .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
+    private func adaptiveContent(wide: Bool) -> some View {
+        VStack(spacing: 0) {
+            if !inline { header }
+            if wide {
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(spacing: 8) {
+                        playerProgressCard
+                        Spacer(minLength: 0)
+                        footer
+                    }
+                    playerCard
                 }
-
-                Spacer()
-
-                PipCountGeometricArtwork(scene: .handwriting)
-                    .frame(width: 104, height: 78)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        playerProgressCard
+                        playerCard
+                    }
+                }
+                footer
             }
-            .padding(.horizontal, AppTheme.spacingMedium)
-
-            playerCard
-                .pipCountScrollContent()
-                .padding(.horizontal, AppTheme.spacingMedium)
-                .padding(.bottom, 4)
         }
-        .padding(.top, AppTheme.spacingSmall)
     }
 
-    private var accessibleLayout: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-                header
-                Text("draw the score")
-                    .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                playerCard
+    private var footer: some View {
+        HStack(spacing: 4) {
+            Button { onUndo() } label: {
+                Label("undo", systemImage: "arrow.uturn.backward")
+                    .frame(minWidth: 88, minHeight: 56)
+                    .background(ClubhouseTheme.paperSunken)
             }
-            .padding(AppTheme.spacingMedium)
-            .pipCountScrollContent()
+            .disabled(session.sortedRounds.isEmpty || !inline)
+            .accessibilityIdentifier("undo_last_round_button")
+            Button {
+                if scores.count == session.players.count { submitRetainingDraftOnFailure() }
+                else if scores[player.id] == nil { recognizeCurrent() }
+                else if let index = session.players.firstIndex(where: { scores[$0.id] == nil }) { switchPlayer(to: index) }
+            } label: {
+                Text("save round \(session.currentRoundNumber)")
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(ClubhouseTheme.yellow)
+                    .foregroundStyle(Color.black)
+            }
+            .disabled(isRecognizing || isExiting || entryState == .manual)
+            .accessibilityIdentifier("submit_round_button")
         }
-        .scrollDismissesKeyboard(.interactively)
-        .accessibilityIdentifier("round_deck_accessible_scroll")
+        .font(MallowFont.font(.subheadline, weight: .bold))
+        .foregroundStyle(ClubhouseTheme.ink)
+        .padding(.horizontal, 20)
+        .background(ClubhouseTheme.ink)
     }
 
     private var header: some View {
@@ -256,12 +174,11 @@ struct RoundEntryDeckView<Accessory: View>: View {
 
             Spacer()
 
-            if !usesIsland {
-                Button {
+            Button {
                     performExit(onCancel)
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.headline.weight(.bold))
+                        .font(MallowFont.font(.headline, weight: .bold))
                         .foregroundStyle(ClubhouseTheme.ink)
                         .frame(width: 44, height: 44)
                         .appGlass(cornerRadius: 22, isInteractive: true)
@@ -269,152 +186,120 @@ struct RoundEntryDeckView<Accessory: View>: View {
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Cancel")
                 .accessibilityIdentifier("round_deck_cancel_button")
-            }
         }
         .pipCountRailHeader()
     }
 
     private var playerProgressCard: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            Text("tonight's scores")
-                .columnHeaderStyle()
-
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("round \(session.currentRoundNumber)")
+                    .font(MallowFont.font(.largeTitle, weight: .black))
+                    .accessibilityIdentifier(inline ? "inline_round_heading" : "deck_round_heading")
+                Spacer()
+                Text(session.winCondition == .highestScore ? "highest wins" : "lowest wins")
+                    .font(AppFonts.label)
+            }
+            .foregroundStyle(ClubhouseTheme.ink)
+            .padding(.horizontal, 20)
+            .background(ClubhouseTheme.paper)
+            HStack {
+                Text("tap a player to rewrite")
+                Spacer()
+                Text("total").frame(width: 45)
+                Text("round").lineLimit(1).fixedSize().frame(width: 56)
+            }
+            .font(AppFonts.label)
+            .foregroundStyle(ClubhouseTheme.inkMuted)
+            .padding(.horizontal, 20)
+            .background(ClubhouseTheme.paper)
             ForEach(Array(session.players.enumerated()), id: \.element.id) { index, candidate in
-                let layout = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacingSmall))
-                    : AnyLayout(HStackLayout(spacing: AppTheme.spacingSmall))
-                layout {
-                    BauhausPlayerShape(colorIndex: candidate.colorIndex, size: 22)
-
-                    Text(candidate.name)
-                        .font(AppFonts.body.weight(index == currentIndex ? .bold : .regular))
-                        .foregroundStyle(ClubhouseTheme.ink)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-
-                    if let score = scores[candidate.id] {
-                        Text("\(score)")
-                            .font(AppFonts.scoreSmall)
-                            .monospacedDigit()
-                            .foregroundStyle(ClubhouseTheme.blue)
-                    } else if index == currentIndex {
-                        Text("writing")
-                            .font(AppFonts.label.weight(.bold))
-                            .foregroundStyle(ClubhouseTheme.red)
-                    } else {
-                        Circle()
-                            .strokeBorder(ClubhouseTheme.ruleStrong, lineWidth: 1)
-                            .frame(width: 10, height: 10)
-                    }
-                }
-                .padding(.vertical, 7)
-                .contentShape(Rectangle())
-                .onTapGesture {
+                let tint = [ClubhouseTheme.yellow, ClubhouseTheme.red, ClubhouseTheme.blue, Color.black, ClubhouseTheme.green][index % 5]
+                let foreground = tint == ClubhouseTheme.yellow ? ClubhouseTheme.onYellow : ClubhouseTheme.onPrimary
+                Button {
                     guard index != currentIndex, canSwitchPlayer else { return }
                     switchPlayer(to: index)
+                } label: {
+                    HStack(spacing: 8) {
+                        BauhausPlayerShape(colorIndex: candidate.colorIndex, size: 22)
+                            .padding(3)
+                            .background(Color.white, in: Circle())
+                        Text(candidate.name.lowercased())
+                            .font(MallowFont.font(.body, weight: .bold))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if session.rounds.count > 0 && GenericEngine().winners(session: session).contains(candidate.id) {
+                            Text("leads").font(MallowFont.font(.caption2, weight: .bold))
+                                .padding(.horizontal, 3).overlay(Rectangle().stroke(foreground, lineWidth: 1))
+                        }
+                        HStack(spacing: 0) {
+                            ForEach(Array(String(candidate.totalScore(in: session)).enumerated()), id: \.offset) { _, digit in
+                                Text(String(digit)).frame(width: digitWidth)
+                            }
+                        }
+                            .font(MallowFont.font(.subheadline, weight: .black))
+                            .minimumScaleFactor(0.6)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(candidate.totalScore(in: session))")
+                            .accessibilityIdentifier("running_total_\(candidate.name)")
+                            .foregroundStyle(ClubhouseTheme.ink)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(ClubhouseTheme.paper, in: Circle())
+                        Text(scores[candidate.id].map(String.init) ?? (index == currentIndex ? "writing" : "–"))
+                            .font(MallowFont.font(.caption, weight: .bold))
+                            .lineLimit(1).minimumScaleFactor(0.7).frame(width: 56)
+                    }
+                    .foregroundStyle(foreground)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 5)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(tint)
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("deck_player_\(candidate.name)")
+                .accessibilityValue(index == currentIndex ? "\(index + 1) / \(session.players.count)" : "")
+                .accessibilityLabel("\(candidate.name), total \(candidate.totalScore(in: session)), \(scores[candidate.id].map(String.init) ?? (index == currentIndex ? "writing" : "no round score"))")
             }
         }
-        .padding(AppTheme.spacingMedium)
-        .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge)
     }
 
     private var playerCard: some View {
-        VStack(spacing: AppTheme.spacingMedium) {
-            playerHeader
-
-            accessory(player)
-
-            entrySurface
-
-            if case .noInk = entryState {
-                noInkHint
-            }
-
-            if showsDrawingActions {
-                scoreActions
-            }
-        }
-        .padding(AppTheme.spacingMedium)
-        .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge, style: .continuous)
-                .strokeBorder(ClubhouseTheme.ink.opacity(0.72), lineWidth: 1.5)
-        }
-        .shadow(color: ClubhouseTheme.paperShadow, radius: 18, y: 10)
-        .animation(reduceMotion ? AppMotion.fade : AppMotion.state, value: entryState)
-        .id(player.id)
-        .transition(.asymmetric(
-            insertion: .opacity.combined(with: .offset(x: 24)),
-            removal: .opacity.combined(with: .offset(x: -24))
-        ))
-    }
-
-    @ViewBuilder
-    private var playerHeader: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                HStack(alignment: .top, spacing: AppTheme.spacingSmall) {
-                    BauhausPlayerShape(colorIndex: player.colorIndex, size: 48)
-                    Text(player.name)
-                        .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Text("running total \(player.totalScore(in: session))")
-                    .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(currentIndex + 1) / \(session.players.count)")
-                    .font(AppFonts.columnHeader)
-                    .foregroundStyle(ClubhouseTheme.blue)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } else {
-            HStack(spacing: AppTheme.spacingSmall) {
-                BauhausPlayerShape(colorIndex: player.colorIndex, size: 48)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(player.name)
-                        .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
-                        .lineLimit(1)
-
-                    Text("running total \(player.totalScore(in: session))")
-                        .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
-                        .monospacedDigit()
-                }
-
-                Spacer()
-
-                Text("\(currentIndex + 1) / \(session.players.count)")
-                    .font(AppFonts.columnHeader)
-                    .foregroundStyle(ClubhouseTheme.blue)
-                    .monospacedDigit()
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var entrySurface: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            switch entryState {
-            case .manual:
+        VStack(alignment: .leading, spacing: 8) {
+            if case .manual = entryState {
                 rejectionCard
-            case .confirming(let value):
-                confirmation(value: value, image: sourceImage)
-            default:
-                writingSurface.frame(height: 300)
+            } else {
+                HStack {
+                    Text("round points for \(player.name.lowercased())")
+                        .font(MallowFont.font(.footnote, weight: .bold))
+                    Spacer()
+                    Button(isNegative ? "minus ✓" : "minus") { isNegative.toggle() }
+                        .buttonStyle(DeckActionStyle())
+                        .accessibilityLabel("Negative score")
+                        .accessibilityValue(isNegative ? "on" : "off")
+                }
+                accessory(player)
+                writingSurface
+                    .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 240 : 170, idealHeight: 225)
+                if case .noInk = entryState { noInkHint }
+                if case .unreadable = entryState { unreadableHint }
+                if showsDrawingActions { scoreActions }
             }
-        } else {
-            writingSurface.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .foregroundStyle(ClubhouseTheme.ink)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(ClubhouseTheme.paper)
+        .id(player.id)
+    }
+
+    private var unreadableHint: some View {
+        HStack(spacing: 4) {
+            Image("WelcomeDie").resizable().scaledToFit().frame(width: 50, height: 44).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("could not read that").font(AppFonts.headline).accessibilityIdentifier("deck_invalid_value")
+                Text("write again, or tap type it").font(MallowFont.font(.footnote))
+            }
         }
     }
 
@@ -431,93 +316,46 @@ struct RoundEntryDeckView<Accessory: View>: View {
                 captureTrigger: $captureTrigger,
                 capturedImage: $capturedImage,
                 capturedPreviewImage: $capturedPreviewImage,
-                captureEvent: $captureEvent
+                captureEvent: $captureEvent,
+                hasInk: $hasInk
             )
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous))
-
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous)
-                .strokeBorder(ClubhouseTheme.ink.opacity(0.72), lineWidth: 1.5)
-                .allowsHitTesting(false)
-
+            if !hasInk && canRecognize {
+                Text(entryState == .unreadable ? "write it once more" : "write the points here")
+                    .font(AppFonts.body).foregroundStyle(ClubhouseTheme.inkMuted).allowsHitTesting(false)
+            }
             entryOverlay
         }
-        .background {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous)
-                .fill(ClubhouseTheme.paperCard)
-                .shadow(color: ClubhouseTheme.paperShadow, radius: 0, x: 4, y: 5)
-        }
-        .contentShape(Rectangle())
-        .overlay(alignment: .leading) {
-            Color.clear
-                .frame(width: 48)
-                .contentShape(Rectangle())
-                .gesture(edgeSwipe)
-        }
-        .overlay(alignment: .trailing) {
-            Color.clear
-                .frame(width: 48)
-                .contentShape(Rectangle())
-                .gesture(edgeSwipe)
-        }
+        .overlay(Rectangle().stroke(ClubhouseTheme.rule, lineWidth: 1).allowsHitTesting(false))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Drawing area for \(player.name)'s score")
-        .accessibilityHint("Draw each player's score, read it, then confirm. Swipe from either edge to move between players. Confirm the last card last to submit the round; confirm it again after returning to an earlier card")
     }
 
     private var scoreActions: some View {
-        HStack(spacing: AppTheme.spacingSmall) {
+        HStack(spacing: 4) {
+            Button("clear") { clear(for: player) }
+                .disabled(!canClear)
+                .accessibilityLabel("Clear score")
+                .accessibilityIdentifier("deck_clear_\(player.name)")
+            Button("type it") { showManualEntry() }
+                .disabled(!canRecognize)
+                .accessibilityLabel("Type score")
+                .accessibilityHint("Opens the typed score field. Enter a number from 0 to 99, then confirm with Use.")
+                .accessibilityIdentifier("deck_type_score_button")
             Spacer(minLength: 0)
-
-            Button {
-                clear(for: player)
-            } label: {
-                Image(systemName: "delete.left")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .frame(width: 48, height: 48)
-                    .background(ClubhouseTheme.paperSunken, in: Circle())
-            }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!canClear)
-            .accessibilityLabel("Clear score")
-            .accessibilityIdentifier("deck_clear_\(player.name)")
-
-            Button {
-                showManualEntry(fromRecognitionFailure: false)
-            } label: {
-                Image(systemName: "keyboard")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .frame(width: 48, height: 48)
-                    .background(ClubhouseTheme.paperSunken, in: Circle())
-            }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!canRecognize)
-            .accessibilityLabel("Type score")
-            .accessibilityHint("Opens the typed score field. Enter a number from 0 to 99, then confirm with Use.")
-            .accessibilityIdentifier("deck_type_score_button")
-
-            Button {
-                recognizeCurrent()
-            } label: {
-                Image(systemName: "checkmark")
-                    .font(.title3.weight(.black))
-                    .foregroundStyle(ClubhouseTheme.onPrimary)
-                    .frame(width: 52, height: 52)
-                    .background(ClubhouseTheme.blue, in: Circle())
-                    .shadow(color: ClubhouseTheme.blue.opacity(0.22), radius: 8, y: 5)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!canRecognize)
-            .accessibilityLabel("Recognize score")
-            .accessibilityIdentifier("recognize_score_button")
+            Button("read") { recognizeCurrent() }
+                .disabled(!canRecognize)
+                .accessibilityLabel("Recognize score")
+                .accessibilityIdentifier("recognize_score_button")
         }
+        .font(MallowFont.font(.subheadline, weight: .bold))
+        .foregroundStyle(ClubhouseTheme.ink)
+        .buttonStyle(DeckActionStyle())
     }
 
     @ViewBuilder
     private var entryOverlay: some View {
         switch entryState {
-        case .drawing, .noInk:
+        case .drawing, .noInk, .unreadable:
             EmptyView()
         case .recognizing(_):
             recognizingOverlay
@@ -548,7 +386,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
 
     private var noInkHint: some View {
         Text("draw the score first")
-            .font(AppFonts.label.weight(.semibold))
+            .font(MallowFont.font(.body, weight: .semibold))
             .foregroundStyle(ClubhouseTheme.inkMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .transition(.opacity)
@@ -625,144 +463,53 @@ struct RoundEntryDeckView<Accessory: View>: View {
     }
 
     private var rejectionCard: some View {
-        VStack(spacing: AppTheme.spacingLarge) {
-            VStack(spacing: 4) {
-                Text(manualFromRecognitionFailure ? "couldn't read that" : "type the score")
-                    .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("deck_invalid_value")
-
-            }
-
-            entryActionsLayout {
-                Button {
-                    redraw()
-                } label: {
-                    Label("redraw", systemImage: "arrow.counterclockwise")
-                        .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.blue)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        .padding(.horizontal, AppTheme.spacingSmall)
-                        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: 56)
-                        .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                                .strokeBorder(ClubhouseTheme.ruleStrong, lineWidth: 1)
-                        }
+        HStack(alignment: .top, spacing: 32) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("type \(player.name.lowercased())").font(MallowFont.font(.footnote, weight: .bold))
+                    Spacer()
+                    Button("minus") { isNegative.toggle() }.buttonStyle(DeckActionStyle())
+                        .accessibilityValue(isNegative ? "on" : "off")
                 }
-                .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel("Redraw score")
-                .accessibilityIdentifier("deck_retry_\(player.name)")
-
-                TextField("score", text: $manualEntry)
-                    .keyboardType(.numberPad)
-                    .font(AppFonts.scoreSmall)
-                    .monospacedDigit()
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .focused($manualEntryFocused)
-                    .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : 72, height: dynamicTypeSize.isAccessibilitySize ? nil : 56)
-                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: dynamicTypeSize.isAccessibilitySize ? 96 : nil)
-                    .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                            .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-                    }
-                    .accessibilityLabel("Enter score manually")
-                    .accessibilityHint("Enter a whole number from 0 to 99")
+                Text(manualEntry.isEmpty ? "points" : (isNegative ? "−" : "") + manualEntry)
+                    .font(AppFonts.body).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .padding(.horizontal, 12).overlay(Rectangle().stroke(ClubhouseTheme.rule, lineWidth: 1))
                     .accessibilityIdentifier("deck_manual_value")
-
-                Button {
-                    guard let manualScore else { return }
-                    accept(manualScore)
-                } label: {
-                    Text(manualScore.map { "use \($0)" } ?? "use")
-                        .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.onPrimary)
-                        .padding(.horizontal, AppTheme.spacingMedium)
-                        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: 56)
-                        .background(ClubhouseTheme.blue, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+                    .accessibilityLabel("Enter score manually")
+                    .accessibilityValue(manualEntry.isEmpty ? "empty" : (isNegative ? "minus " : "") + manualEntry)
+                Button("clear") { manualEntry = "" }.buttonStyle(DeckActionStyle())
+                    .accessibilityIdentifier("deck_manual_clear")
+                Button("write instead") { redraw() }.buttonStyle(DeckActionStyle())
+                    .accessibilityIdentifier("deck_retry_\(player.name)")
+                    .accessibilityLabel("Redraw score")
+            }
+            VStack(spacing: 4) {
+                ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["−", "0", "done"]], id: \.self) { row in
+                    HStack(spacing: 4) {
+                        ForEach(row, id: \.self) { key in
+                            Button {
+                                if key == "done" { if let value = manualScore { accept(value) } }
+                                else if key == "−" { isNegative.toggle() }
+                                else if manualEntry.count < 2 { manualEntry += key }
+                            } label: {
+                                Text(key).frame(maxWidth: .infinity, minHeight: 56).background(ClubhouseTheme.paperCard)
+                            }
+                            .disabled(key == "done" && manualScore == nil)
+                            .accessibilityIdentifier(key == "done" ? "deck_manual_use_\(player.name)" : "deck_key_\(key == "−" ? "minus" : key)")
+                            .accessibilityLabel(key == "done" ? (manualScore.map { "Use \($0)" } ?? "Enter a valid score") : key)
+                        }
+                    }
                 }
-                .buttonStyle(PressableButtonStyle())
-                .disabled(manualScore == nil || isExiting)
-
-                .accessibilityLabel(manualScore.map { "Use \($0)" } ?? "Enter a valid score")
-                .accessibilityIdentifier("deck_manual_use_\(player.name)")
             }
-
-            if showsManualRangeHint {
-                Text("enter a score between 0 and 99")
-                    .font(AppFonts.label.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("deck_manual_range_hint")
-            }
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : .infinity)
-        .background(ClubhouseTheme.paper.opacity(0.97))
+        .font(MallowFont.font(.footnote, weight: .bold))
+        .foregroundStyle(ClubhouseTheme.ink)
     }
 
     private var manualScore: Int? {
-        guard !manualEntry.isEmpty,
-              manualEntry.count <= 2,
-              manualEntry.allSatisfy({ ("0"..."9").contains($0) }),
-              let value = Int(manualEntry),
-              (0...99).contains(value)
-        else {
-            return nil
-        }
-        return value
-    }
-
-    private var showsManualRangeHint: Bool {
-        !manualEntry.isEmpty && manualScore == nil
-    }
-
-    private var tutorial: some View {
-        ZStack {
-            ClubhouseTheme.ink.opacity(0.22)
-                .ignoresSafeArea()
-                .onTapGesture { dismissTutorial() }
-
-            VStack(spacing: AppTheme.spacingLarge) {
-                PipCountGeometricArtwork(scene: .handwriting)
-                    .frame(width: 230, height: 190)
-
-                VStack(spacing: AppTheme.spacingSmall) {
-                    Text("score with your finger")
-                        .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
-
-                }
-
-                AppActionButton(role: .primary(ClubhouseTheme.blue), action: dismissTutorial) {
-                    Text("got it")
-                }
-
-                Button("skip", action: dismissTutorial)
-                    .font(AppFonts.label.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .padding(AppTheme.spacingLarge)
-            .frame(maxWidth: 430)
-            .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.ink.opacity(0.62), lineWidth: 1.5)
-            }
-            .shadow(color: ClubhouseTheme.paperShadow, radius: 28, y: 16)
-            .padding(AppTheme.spacingLarge)
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    private func dismissTutorial() {
-        withAnimation(reduceMotion ? AppMotion.fade : AppMotion.state) {
-            showTutorial = false
-        }
-        UserDefaults.standard.set(true, forKey: "hasSeenScoreDeckTutorial")
+        guard let value = Int(manualEntry), (0...99).contains(value) else { return nil }
+        return isNegative ? -value : value
     }
 
     private func clearBinding(for player: Player) -> Binding<Int> {
@@ -804,15 +551,16 @@ struct RoundEntryDeckView<Accessory: View>: View {
             switch result {
             case .success(let value, _):
                 sourceImage = previewImage ?? image
-                entryState = .confirming(value: value)
+                entryState = .confirming(value: isNegative ? -value : value)
                 feedbackTrigger &+= 1
             case .noInk:
                 entryState = .noInk
                 warningFeedbackTrigger &+= 1
             case .unreadable, .error:
                 sourceImage = nil
-                manualEntry = ""
-                showManualEntry(fromRecognitionFailure: true)
+                clearTriggers[player.id, default: 0] += 1
+                hasInk = false
+                entryState = .unreadable
                 warningFeedbackTrigger &+= 1
             }
         }
@@ -834,19 +582,16 @@ struct RoundEntryDeckView<Accessory: View>: View {
         capturedPreviewImage = nil
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = false
+        isNegative = false
+        hasInk = false
         entryState = .drawing
     }
 
-    private func showManualEntry(fromRecognitionFailure: Bool) {
-        guard !isExiting else { return }
-        if !fromRecognitionFailure {
-            guard canRecognize else { return }
-            invalidateRecognition()
-        }
+    private func showManualEntry() {
+        guard !isExiting, canRecognize else { return }
+        invalidateRecognition()
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = fromRecognitionFailure
         entryState = .manual
     }
 
@@ -859,7 +604,6 @@ struct RoundEntryDeckView<Accessory: View>: View {
         capturedPreviewImage = nil
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = false
         entryState = .recognizing(requestID: requestID)
         captureTrigger = requestID
     }
@@ -872,7 +616,8 @@ struct RoundEntryDeckView<Accessory: View>: View {
         capturedPreviewImage = nil
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = false
+        isNegative = false
+        hasInk = false
         entryState = .drawing
     }
 
@@ -882,7 +627,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
             guard confirmedValue == value else { return }
         case .manual:
             guard let manualScore, manualScore == value else { return }
-        case .drawing, .recognizing(_), .noInk:
+        case .drawing, .recognizing(_), .noInk, .unreadable:
             return
         }
 
@@ -892,22 +637,17 @@ struct RoundEntryDeckView<Accessory: View>: View {
         capturedPreviewImage = nil
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = false
+        isNegative = false
+        hasInk = false
         entryState = .drawing
         feedbackTrigger &+= 1
 
-        if currentIndex == session.players.count - 1 {
-            // The last card is confirmed. A round may only submit once every
-            // player has a confirmed score, so return to the first unscored
-            // card instead of handing a partial round to the save boundary.
-            if let firstUnscored = session.players.firstIndex(where: { scores[$0.id] == nil }) {
-                warningFeedbackTrigger &+= 1
-                switchPlayer(to: firstUnscored)
-            } else {
-                submitRetainingDraftOnFailure()
-            }
-        } else {
-            switchPlayer(to: currentIndex + 1)
+        isNegative = false
+        hasInk = false
+        if let next = session.players.firstIndex(where: { scores[$0.id] == nil }) {
+            switchPlayer(to: next)
+        } else if !inline {
+            submitRetainingDraftOnFailure()
         }
     }
 
@@ -944,7 +684,8 @@ struct RoundEntryDeckView<Accessory: View>: View {
         capturedPreviewImage = nil
         sourceImage = nil
         manualEntry = ""
-        manualFromRecognitionFailure = false
+        isNegative = false
+        hasInk = false
         entryState = .drawing
 
         if reduceMotion {
@@ -954,20 +695,6 @@ struct RoundEntryDeckView<Accessory: View>: View {
                 currentIndex = index
             }
         }
-    }
-
-    private var edgeSwipe: some Gesture {
-        DragGesture(minimumDistance: 44)
-            .onEnded { value in
-                guard canSwitchPlayer else { return }
-                guard abs(value.translation.width) > abs(value.translation.height) * 1.4 else { return }
-
-                if value.translation.width < 0, currentIndex < session.players.count - 1 {
-                    switchPlayer(to: currentIndex + 1)
-                } else if value.translation.width > 0, currentIndex > 0 {
-                    switchPlayer(to: currentIndex - 1)
-                }
-            }
     }
 
     private func performExit(_ completion: @escaping () -> Void) {
@@ -992,14 +719,28 @@ extension RoundEntryDeckView where Accessory == EmptyView {
     /// The deck as every game used to present it: no per-player accessory.
     init(
         session: GameSession,
+        inline: Bool = false,
         onSubmit: @escaping ([UUID: Int]) -> String?,
-        onCancel: @escaping () -> Void
+        onCancel: @escaping () -> Void,
+        onUndo: @escaping () -> Void = {}
     ) {
         self.init(
             session: session,
+            inline: inline,
+            onUndo: onUndo,
             accessory: { _ in EmptyView() },
             onSubmit: onSubmit,
             onCancel: onCancel
         )
+    }
+}
+
+private struct DeckActionStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 12)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(ClubhouseTheme.paperSunken)
+            .opacity(configuration.isPressed ? 0.65 : 1)
     }
 }

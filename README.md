@@ -36,7 +36,7 @@ The accessibility acceptance pass uses the largest system Dynamic Type size toge
 
 - macOS with Xcode and an iOS 26 or later SDK.
 - An iOS 26 or later simulator runtime, or a compatible iPhone or iPad.
-- Node.js 22.12 or later and npm for the development preview and TesterArmy tools.
+- Node.js 22.22.3 or later in the 22.x line, or 24.8 or later, and npm for the development preview and TesterArmy tools.
 
 The app targets iOS 26.0 and uses Swift 6. The current Duo and system-accessibility suites target Xcode 27.1 beta. The accessibility helper currently selects `/Applications/Xcode-27.1-beta.app/Contents/Developer` for system text-size queries.
 

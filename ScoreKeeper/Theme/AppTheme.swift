@@ -49,78 +49,10 @@ extension EnvironmentValues {
 }
 
 struct PipCountPaperBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        ZStack {
-            ClubhouseTheme.paper
-
-            LinearGradient(
-                colors: [
-                    ClubhouseTheme.warmHighlight.opacity(colorScheme == .light ? 0.72 : 0.055),
-                    Color.clear,
-                    ClubhouseTheme.yellow.opacity(colorScheme == .light ? 0.025 : 0.012)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            // Very quiet geometry connects every screen without competing
-            // with the foreground kinetic compositions.
-            Circle()
-                .stroke(ClubhouseTheme.blue.opacity(colorScheme == .light ? 0.045 : 0.028), lineWidth: 1)
-                .frame(width: 430, height: 430)
-                .offset(x: -225, y: -330)
-
-            Circle()
-                .stroke(ClubhouseTheme.ink.opacity(colorScheme == .light ? 0.035 : 0.025), lineWidth: 1)
-                .frame(width: 620, height: 620)
-                .offset(x: 270, y: 430)
-
-            Rectangle()
-                .fill(ClubhouseTheme.red.opacity(colorScheme == .light ? 0.024 : 0.012))
-                .frame(width: 210, height: 210)
-                .rotationEffect(.degrees(16))
-                .blur(radius: 34)
-                .offset(x: 240, y: -350)
-
-            PaperGrain()
-                .blendMode(colorScheme == .light ? .multiply : .screen)
-                .opacity(colorScheme == .light ? 0.22 : 0.08)
-        }
-        // Decorative layer only: never intercept touches or expose AX nodes.
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct PaperGrain: View {
-    var body: some View {
-        Canvas { context, size in
-            var row = 0
-            var y: CGFloat = 4
-            while y < size.height {
-                var column = 0
-                var x: CGFloat = 4
-                while x < size.width {
-                    let phase = CGFloat((row * 7 + column * 11) % 9)
-                    let diameter: CGFloat = Int(phase).isMultiple(of: 3) ? 0.85 : 0.48
-                    let rect = CGRect(
-                        x: x + phase.truncatingRemainder(dividingBy: 2.4),
-                        y: y + phase.truncatingRemainder(dividingBy: 1.8),
-                        width: diameter,
-                        height: diameter
-                    )
-                    context.fill(Path(ellipseIn: rect), with: .color(ClubhouseTheme.ink.opacity(0.10)))
-                    column += 1
-                    x += 14
-                }
-                row += 1
-                y += 14
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        ClubhouseTheme.paper
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

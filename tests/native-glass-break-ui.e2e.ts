@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {tapOpenDuoTab,screenshotPath} from './handwriting-duo-input';
+import {tapOpenDuoTab} from './handwriting-duo-input';
 import {scrollMainContent} from './handwriting-layout-scroll';
 import {test, type Device} from '@e2e-dev/mobile';
 import {expect, type Screen} from 'e2e';
@@ -178,10 +178,15 @@ test('break-ui invalid manual values and recoverable store failure',{timeout:600
   await captureState(app,'break-target-invalid-'+invalid,'Invalid target score '+invalid+' cannot start');
  }
  await target.fill('1000000');await expect(target).toHaveValue('1000000');await expect(screen.getByTestId('target_score_error')).toBeHidden();
- const startCapture=await captureState(app,'break-target-large-keyboard','Actual Start Game remains above the number keyboard');
- const png=await readFile(await screenshotPath(startCapture));expect(png.readUInt32BE(16)).toBe(402);expect(png.readUInt32BE(20)).toBe(874);
- await expect(screen.getByTestId('start_game_button').last()).toBeEnabled();
- await screen.tapAt({x:201,y:523});
+ await captureState(app,'break-target-large-keyboard','Actual Start Game remains above the number keyboard');
+ const start=screen.getByTestId('start_game_button').last();
+ await expect(start).toBeEnabled();
+ const startFrame=await start.boundingBox();
+ const keyboardFrame=await screen.getByTestId('inputView').boundingBox();
+ if(!startFrame || !keyboardFrame)throw new Error('Start or the visible keyboard has no current frame');
+ expect(startFrame.width).toBeGreaterThanOrEqual(44);expect(startFrame.height).toBeGreaterThanOrEqual(44);
+ expect(startFrame.y+startFrame.height).toBeLessThanOrEqual(keyboardFrame.y);
+ await tapNativeControl(screen,start);
  await expect(screen.getByTestId('submit_round_button').last()).toBeVisible();
  const current=await openRoundDeck(app,screen,['J','Đặng Thị Ngọc Hân'],'break-boundary');
  await tapNativeControl(screen,screen.getByTestId('deck_type_score_button'));

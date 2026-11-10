@@ -181,27 +181,21 @@ enum ScoreDeckUITestSupport {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let field = app.textFields["deck_manual_value"]
+        if rejectionCard(in: app).exists {
+            app.buttons["deck_type_score_button"].tap()
+        }
+        let field = app.staticTexts["deck_manual_value"]
         guard field.waitForExistence(timeout: 5) else {
-            XCTFail("deck_manual_value text field missing", file: file, line: line)
+            XCTFail("manual score display missing", file: file, line: line)
             return
         }
-        field.tap()
-        field.press(forDuration: 1)
-        if app.menuItems["Select All"].waitForExistence(timeout: 1) {
-            app.menuItems["Select All"].tap()
-        } else {
-            field.tap(withNumberOfTaps: 3, numberOfTouches: 1)
-            app.typeText(XCUIKeyboardKey.delete.rawValue)
+        app.buttons["deck_manual_clear"].tap()
+        for digit in value {
+            let key = app.buttons["deck_key_\(digit)"]
+            XCTAssertTrue(key.waitForExistence(timeout: 5), file: file, line: line)
+            key.tap()
         }
-        app.typeText(value)
-        XCTAssertEqual(
-            field.value as? String,
-            value,
-            "Manual score field did not contain the requested value",
-            file: file,
-            line: line
-        )
+        XCTAssertEqual(field.value as? String, value, file: file, line: line)
         let use = manualUseButton(in: app)
         guard use.waitForExistence(timeout: 5) else {
             XCTFail("deck_manual_use button missing", file: file, line: line)
@@ -282,16 +276,23 @@ enum ScoreDeckUITestSupport {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let deck = app.descendants(matching: .any)["round_entry_deck"]
-        let deadline = Date().addingTimeInterval(10)
-        while deck.exists && Date() < deadline {
-            usleep(100_000)
+        let heading = app.staticTexts["inline_round_heading"]
+        if heading.exists {
+            let previous = heading.label
+            app.buttons["submit_round_button"].tap()
+            let changed = NSPredicate { _, _ in
+                heading.label != previous || app.staticTexts["winner_text"].exists
+            }
+            let expectation = XCTNSPredicateExpectation(predicate: changed, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed, "Round did not save", file: file, line: line)
+            return
         }
-        XCTAssertFalse(deck.exists, "Score deck did not close", file: file, line: line)
+        let deck = app.descendants(matching: .any)["round_entry_deck"]
+        XCTAssertTrue(deck.waitForNonExistence(timeout: 10), "Score deck did not close", file: file, line: line)
     }
 
     static func playerPosition(_ position: Int, of total: Int, in app: XCUIApplication) -> XCUIElement {
-        app.staticTexts["\(position) / \(total)"]
+        app.buttons.matching(NSPredicate(format: "value == %@", "\(position) / \(total)")).firstMatch
     }
 }
 
@@ -321,8 +322,7 @@ final class ScoreRecognitionE2ETests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-in-memory-store"]
-        app.launch()
+        UITestLaunch.launch(app, account: .unlocked)
     }
 
     override func tearDown() async throws {
@@ -411,13 +411,13 @@ final class ScoreRecognitionE2ETests: XCTestCase {
         openScoreDeck()
 
         XCTAssertTrue(app.buttons["deck_type_score_button"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["couldn't read that"].exists)
+        XCTAssertFalse(app.staticTexts["could not read that"].exists)
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("12", in: app)
         XCTAssertTrue(
             ScoreDeckUITestSupport.playerPosition(2, of: 2, in: app).waitForExistence(timeout: 10),
             "Direct typed score did not advance to player 2"
         )
-        XCTAssertFalse(app.staticTexts["couldn't read that"].exists)
+        XCTAssertFalse(app.staticTexts["could not read that"].exists)
     }
 
     func testManualZeroFromUnreadableScribbleEnablesUseZeroAndAdvancesPlayer() {
@@ -455,21 +455,18 @@ final class ScoreRecognitionE2ETests: XCTestCase {
 
         let rejection = ScoreDeckUITestSupport.rejectionCard(in: app)
         XCTAssertTrue(rejection.waitForExistence(timeout: 20), "Rejection card did not appear for scribbled ink")
-        XCTAssertTrue(app.staticTexts["couldn't read that"].exists)
+        XCTAssertTrue(app.staticTexts["could not read that"].exists)
+        XCTAssertTrue(app.buttons["deck_type_score_button"].exists)
+        attachEvidenceScreenshot(named: "iphone-unreadable")
+        app.buttons["deck_type_score_button"].tap()
         let use = ScoreDeckUITestSupport.manualUseButton(in: app)
-        XCTAssertTrue(use.waitForExistence(timeout: 5), "Manual Use button missing")
-        XCTAssertFalse(use.isEnabled, "Use button was enabled before a score was entered")
-        XCTAssertEqual(ScoreDeckUITestSupport.retryButton(in: app).label, "Redraw score")
-        attachEvidenceScreenshot(named: "iphone-manual-entry-empty")
-
-        let manualField = app.textFields["deck_manual_value"]
-        manualField.tap()
-        manualField.typeText("100")
-        XCTAssertFalse(use.isEnabled, "Use button was enabled for an out-of-range three-digit score")
-        XCTAssertTrue(
-            app.staticTexts["enter a score between 0 and 99"].waitForExistence(timeout: 2),
-            "Invalid typed score did not explain the 0 to 99 range"
-        )
+        XCTAssertTrue(use.waitForExistence(timeout: 5))
+        XCTAssertFalse(use.isEnabled)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        app.buttons["deck_key_1"].tap()
+        app.buttons["deck_key_0"].tap()
+        app.buttons["deck_key_0"].tap()
+        XCTAssertEqual(app.staticTexts["deck_manual_value"].value as? String, "10")
 
         ScoreDeckUITestSupport.useManualValue("25", in: app)
 
@@ -501,7 +498,7 @@ final class ScoreRecognitionE2ETests: XCTestCase {
         let rejection = ScoreDeckUITestSupport.rejectionCard(in: app)
         XCTAssertTrue(rejection.waitForExistence(timeout: 20), "Rejection card did not appear for scribbled ink")
 
-        ScoreDeckUITestSupport.retryButton(in: app).tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'deck_clear_'")).firstMatch.tap()
 
         // Recognizing immediately after Redraw proves positively that the old
         // scribble was cleared rather than relying on a timed absence check.
@@ -549,15 +546,13 @@ final class ScoreRecognitionE2ETests: XCTestCase {
             message: "Rejection card did not appear for deliberate unreadable scribble",
             in: app
         )
-        XCTAssertTrue(app.staticTexts["couldn't read that"].exists)
-        XCTAssertTrue(
-            app.textFields["deck_manual_value"].waitForExistence(timeout: 5),
-            "Manual fallback field did not appear after unreadable scribble"
-        )
+        XCTAssertTrue(app.staticTexts["could not read that"].exists)
+        app.buttons["deck_type_score_button"].tap()
+        XCTAssertTrue(app.staticTexts["deck_manual_value"].waitForExistence(timeout: 5))
     }
 
     private func openScoreDeck() {
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(
             app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10),
             "Round entry deck did not open"

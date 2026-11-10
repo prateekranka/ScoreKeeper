@@ -84,7 +84,7 @@ struct PlayerRosterSheet: View {
                     PlayerBadge(name: player.name, colorIndex: player.colorIndex, size: .small, showName: false)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(player.displayName)
-                            .font(AppFonts.body.weight(.semibold))
+                            .font(MallowFont.font(.body, weight: .semibold))
                             .foregroundStyle(ClubhouseTheme.ink)
                             .lineLimit(1)
                         Text("\(player.gamesPlayed) games")
@@ -94,7 +94,7 @@ struct PlayerRosterSheet: View {
                     Spacer(minLength: 0)
                     Image(systemName: selectedNames.contains(player.name) ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(selectedNames.contains(player.name) ? ClubhouseTheme.blue : ClubhouseTheme.inkMuted)
-                        .font(.title3)
+                        .font(MallowFont.font(.title3))
                         .accessibilityHidden(true)
                 }
                 .padding(.vertical, 10)
@@ -119,7 +119,7 @@ struct PlayerRosterSheet: View {
                 showDeleteConfirmation = true
             } label: {
                 Image(systemName: "trash")
-                    .font(.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

@@ -44,12 +44,6 @@ class NavigationRouter {
             case .gamePicker:
                 self.selectedTab = .games
                 self.path = NavigationPath()
-            case .players:
-                self.selectedTab = .players
-                self.path = NavigationPath()
-            case .legalSupport:
-                self.selectedTab = .more
-                self.path = NavigationPath()
             default:
                 self.path.append(destination)
             }
@@ -127,18 +121,23 @@ struct ContentView: View {
 
     var body: some View {
         PipCountRootSurface(statusCapsule: statusCapsule) {
-            TabView(selection: $router.selectedTab) {
-                ForEach(PipCountTab.allCases, id: \.self) { tab in
-                    PipCountNavigationRoot(tab: tab, router: router)
-                        .background(NativeTabIdentifiers().frame(width: 0, height: 0))
-                        .tabItem {
-                            Label(tab.title, systemImage: tab.systemImage)
-                                .accessibilityIdentifier(tab.accessibilityIdentifier)
-                        }
-                        .tag(tab)
+            if shouldShowOnboarding {
+                OnboardingView { hasCompletedOnboarding = true }
+            } else {
+                TabView(selection: $router.selectedTab) {
+                    ForEach(PipCountTab.allCases, id: \.self) { tab in
+                        PipCountNavigationRoot(tab: tab, router: router)
+                            .tabItem {
+                                Label(tab.title, systemImage: tab.systemImage)
+                                    .accessibilityIdentifier(tab.accessibilityIdentifier)
+                            }
+                            .tag(tab)
+                    }
                 }
+                .tabViewStyle(.tabBarOnly)
+                .allowsHitTesting(storeManager.paywallRoute == nil)
+                .accessibilityHidden(storeManager.paywallRoute != nil)
             }
-            .tabViewStyle(.tabBarOnly)
         }
         .appBackground()
         .tint(ClubhouseTheme.blue)
@@ -146,9 +145,7 @@ struct ContentView: View {
         .environment(\.pipCountPageIsExiting, router.isPageExiting)
         .fullScreenCover(isPresented: presentationBinding, onDismiss: presentationDidDismiss) {
             PipCountRootSurface(statusCapsule: statusCapsule, priority: 1) {
-                if shouldShowOnboarding {
-                    OnboardingView { hasCompletedOnboarding = true }
-                } else if let route = storeManager.paywallRoute {
+                if let route = storeManager.paywallRoute {
                     PaywallView(route: route)
                 }
             }
@@ -187,7 +184,7 @@ struct ContentView: View {
 
     private var presentationBinding: Binding<Bool> {
         Binding(
-            get: { shouldShowOnboarding || storeManager.paywallRoute != nil },
+            get: { !shouldShowOnboarding && storeManager.paywallRoute != nil },
             set: { _ in }
         )
     }
@@ -257,7 +254,7 @@ private struct PipCountRootSurface<Content: View>: View {
             let railInset = proxy.safeAreaInsets.trailing >= 60 && proxy.safeAreaInsets.leading <= 1
                 ? proxy.safeAreaInsets.trailing : 0
             content
-                .environment(\.pipCountUsesIsland, horizontalSizeClass == .regular || railInset > 0)
+                .environment(\.pipCountUsesIsland, (horizontalSizeClass == .regular || railInset > 0 || (proxy.size.width >= 600 && proxy.size.width > proxy.size.height)) && colorScheme == .light)
                 .environment(\.pipCountRailInset, railInset)
                 .background {
                     PipCountStatusCapsuleHost(controller: statusCapsule, priority: priority, railInset: railInset, colorScheme: colorScheme, reduceTransparency: reduceTransparency)
@@ -301,7 +298,12 @@ private struct PipCountStatusCapsuleHost: UIViewRepresentable {
     let colorScheme: ColorScheme
     let reduceTransparency: Bool
 
-    func makeUIView(context: Context) -> HostView { HostView() }
+    func makeUIView(context: Context) -> HostView {
+        let view = HostView()
+        view.isUserInteractionEnabled = false
+        view.accessibilityElementsHidden = true
+        return view
+    }
 
     func updateUIView(_ view: HostView, context: Context) {
         view.controller = controller
@@ -405,61 +407,6 @@ private final class PipCountStatusCapsuleController {
     }
 }
 
-/// SwiftUI does not forward tab-label identifiers to native tab items.
-/// Set accessibility metadata through public UIKit APIs; leave rendering native.
-private struct NativeTabIdentifiers: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> Controller { Controller() }
-
-    func updateUIViewController(_ controller: Controller, context: Context) {
-        controller.updateIdentifiers()
-    }
-
-    final class Controller: UIViewController {
-        override func loadView() {
-            view = UIView()
-            view.isUserInteractionEnabled = false
-            view.backgroundColor = .clear
-        }
-
-        override func didMove(toParent parent: UIViewController?) {
-            super.didMove(toParent: parent)
-            updateIdentifiers()
-        }
-
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            updateIdentifiers()
-        }
-
-        override func viewDidLayoutSubviews() {
-            super.viewDidLayoutSubviews()
-            updateIdentifiers()
-        }
-
-        override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
-            super.viewWillTransition(to: size, with: coordinator)
-            coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-                self?.updateIdentifiers()
-            }
-        }
-
-        func updateIdentifiers() {
-            var ancestor = parent
-            while let controller = ancestor {
-                if let tabs = controller as? UITabBarController,
-                   let items = tabs.tabBar.items,
-                   items.count == PipCountTab.allCases.count {
-                    for (item, tab) in zip(items, PipCountTab.allCases) {
-                        item.accessibilityIdentifier = tab.accessibilityIdentifier
-                    }
-                    return
-                }
-                ancestor = controller.parent
-            }
-        }
-    }
-}
-
 struct PipCountNavigationRoot: View {
     let tab: PipCountTab
     @Bindable var router: NavigationRouter
@@ -469,20 +416,24 @@ struct PipCountNavigationRoot: View {
     var body: some View {
         NavigationStack(path: router.pathBinding(for: tab)) {
             root
-                .pipCountIsland {
+                .pipCountIsland(reservesSpace: tab != .home) {
                     ForEach(PipCountTab.allCases, id: \.self) { destination in
                         PipCountIslandButton(
                             title: destination.title,
                             systemImage: router.selectedTab == destination ? selectedSymbol(for: destination) : destination.systemImage,
                             identifier: destination.accessibilityIdentifier,
-                            isSelected: router.selectedTab == destination
+                            isSelected: router.selectedTab == destination,
+                            showTitle: true
                         ) {
                             router.selectedTab = destination
                         }
                     }
                 }
-                .toolbarVisibility(usesIsland ? .hidden : .automatic, for: .tabBar)
-                .toolbarVisibility(usesIsland || tab != .more ? .hidden : .automatic, for: .navigationBar)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if !usesIsland { flatTabBar }
+                }
+                .toolbarVisibility(.hidden, for: .tabBar)
+                .toolbarVisibility(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppDestination.self) { destination in
                     destinationView(destination)
                         .pipCountIsland(isPresented: !destination.hasIslandActions) {
@@ -496,12 +447,37 @@ struct PipCountNavigationRoot: View {
         .appBackground()
     }
 
+    private var flatTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(PipCountTab.allCases, id: \.self) { destination in
+                Button {
+                    router.selectedTab = destination
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: destination.systemImage)
+                            .font(.system(size: 19, weight: .regular))
+                        Text(destination.title)
+                            .font(MallowFont.font(.caption))
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(destination.accessibilityIdentifier)
+                .accessibilityAddTraits(router.selectedTab == destination ? .isSelected : [])
+            }
+        }
+        .foregroundStyle(ClubhouseTheme.ink)
+        .background(ClubhouseTheme.paper)
+        .overlay(alignment: .top) { Rectangle().fill(Color(light: 0x141414, dark: 0x101010)).frame(height: 3) }
+    }
+
     private func selectedSymbol(for tab: PipCountTab) -> String {
         switch tab {
         case .home: "house.fill"
         case .games: "square.grid.2x2.fill"
-        case .players: "person.2.fill"
-        case .more: "ellipsis.circle.fill"
+        case .history: "clock.arrow.circlepath"
+        case .stats: "chart.bar"
         }
     }
 
@@ -510,8 +486,8 @@ struct PipCountNavigationRoot: View {
         switch tab {
         case .home: HomeView()
         case .games: GamePickerView()
-        case .players: SavedPlayersView()
-        case .more: LegalSupportView()
+        case .history: GameHistoryListView()
+        case .stats: SavedPlayersView()
         }
     }
 
@@ -560,6 +536,7 @@ private struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if selectedPage != 0 {
             HStack(spacing: 8) {
                 Text("pipcount")
                     .font(AppFonts.title)
@@ -573,12 +550,13 @@ private struct OnboardingView: View {
             .padding(.top, AppTheme.spacingSmall)
             .padding(.trailing, railInset)
             .pipCountPageContent()
+            }
 
             GeometryReader { proxy in
                 ScrollView(.horizontal) {
                     HStack(spacing: 0) {
                         ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                            OnboardingPageView(page: page, highlightsVisible: selectedPage == index)
+                            OnboardingPageView(page: page, highlightsVisible: selectedPage == index, advance: primaryAction, skip: finish)
                                 .frame(width: proxy.size.width, height: proxy.size.height)
                                 .accessibilityHidden(selectedPage != index)
                                 .id(index)
@@ -597,6 +575,7 @@ private struct OnboardingView: View {
                 .clipped()
             }
 
+            if selectedPage != 0 {
             VStack(spacing: AppTheme.spacingMedium) {
                 OnboardingPageDots(count: pages.count, selectedPage: selectedPage)
 
@@ -609,7 +588,7 @@ private struct OnboardingView: View {
                 .accessibilityIdentifier("onboarding_primary_button")
 
                 Button("skip", action: finish)
-                    .font(AppFonts.body.weight(.semibold))
+                    .font(MallowFont.font(.body, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("onboarding_skip_button")
@@ -619,6 +598,7 @@ private struct OnboardingView: View {
             .padding(.horizontal, AppTheme.spacingMedium)
             .padding(.bottom, AppTheme.spacingSmall)
             .pipCountPageContent(maxWidth: AppTheme.formMaxWidth)
+            }
         }
         .appBackground()
     }
@@ -635,14 +615,143 @@ private struct OnboardingView: View {
     }
 }
 
+private struct WelcomeScreen: View {
+    let advance: () -> Void
+    let skip: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.pipCountRailInset) private var railInset
+
+    var body: some View {
+        GeometryReader { geometry in
+            let landscape = geometry.size.width > geometry.size.height && !dynamicTypeSize.isAccessibilitySize
+            ScrollView {
+                VStack(spacing: 4) {
+                    brandHeader
+                    if landscape {
+                        HStack(alignment: .bottom, spacing: 4) {
+                            welcomeField(landscape: true)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            VStack(spacing: 4) {
+                                Spacer(minLength: 0)
+                                steps
+                                actions
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .frame(minHeight: max(280, geometry.size.height - 52))
+                    } else {
+                        welcomeField(landscape: false)
+                            .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 350 : max(360, geometry.size.height - 250))
+                        steps
+                        actions
+                    }
+                }
+                .padding(.trailing, railInset)
+                .frame(maxWidth: AppTheme.contentMaxWidth)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .background(ClubhouseTheme.paperSunken)
+    }
+
+    private var brandHeader: some View {
+        HStack(spacing: 8) {
+            VStack(spacing: 2) {
+                HStack(spacing: 2) {
+                    Rectangle().fill(ClubhouseTheme.red)
+                    Circle().fill(ClubhouseTheme.blue)
+                }
+                HStack(spacing: 2) {
+                    Image(systemName: "triangle.fill").resizable().foregroundStyle(ClubhouseTheme.yellow)
+                    UnevenRoundedRectangle(topLeadingRadius: 8, topTrailingRadius: 8).fill(ClubhouseTheme.ink)
+                }
+            }
+            .frame(width: 18, height: 18)
+            .accessibilityHidden(true)
+            Text("pipcount").font(MallowFont.font(size: 22, weight: .black))
+            Spacer()
+            Text("game night").font(MallowFont.font(.caption, weight: .bold))
+        }
+        .foregroundStyle(ClubhouseTheme.ink)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 48)
+        .background(ClubhouseTheme.paperCard)
+    }
+
+    private func welcomeField(landscape: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("more play\nless maths")
+                .font(MallowFont.font(size: 38, weight: .black, relativeTo: .largeTitle))
+                .tracking(-1.2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("onboarding_page_title")
+            Text("write the points, we’ll keep the score")
+                .padding(.top, 18)
+            Text("you keep the game going")
+                .padding(.top, 5)
+            Image("WelcomeDie")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: landscape ? 140 : 190, maxHeight: landscape ? 125 : 185)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.top, 8)
+                .accessibilityHidden(true)
+        }
+        .font(MallowFont.font(.footnote, weight: .semibold))
+        .foregroundStyle(Color.black)
+        .padding(22)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(ClubhouseTheme.yellow, in: UnevenRoundedRectangle(bottomTrailingRadius: 115))
+    }
+
+    private var steps: some View {
+        HStack(alignment: .top, spacing: 8) {
+            step("01", "pick a game")
+            step("02", "write the points")
+            step("03", "keep the story")
+        }
+        .padding(12)
+        .background(ClubhouseTheme.paperCard)
+    }
+
+    private func step(_ number: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(number).font(MallowFont.font(size: 22, weight: .heavy)).foregroundStyle(ClubhouseTheme.blue)
+            Text(label).font(MallowFont.font(.caption, weight: .semibold)).foregroundStyle(ClubhouseTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 0) {
+            AppActionButton(role: .primary(ClubhouseTheme.blue), action: advance) {
+                HStack { Text("let’s play"); Spacer(); Image(systemName: "arrow.right") }
+            }
+            .accessibilityIdentifier("onboarding_primary_button")
+            Button("skip", action: skip)
+                .font(MallowFont.font(.caption, weight: .semibold))
+                .foregroundStyle(ClubhouseTheme.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(ClubhouseTheme.paperCard)
+                .accessibilityIdentifier("onboarding_skip_button")
+        }
+    }
+}
+
 private struct OnboardingPageView: View {
     let page: OnboardingPage
     let highlightsVisible: Bool
+    let advance: () -> Void
+    let skip: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
+        if page == .scoreFast {
+            WelcomeScreen(advance: advance, skip: skip)
+        } else {
         ScrollView {
             Group {
                 if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
@@ -671,6 +780,7 @@ private struct OnboardingPageView: View {
             .pipCountPageContent()
         }
         .accessibilityElement(children: .contain)
+        }
     }
 
     private var onboardingCopy: some View {
@@ -847,7 +957,7 @@ private struct OnboardingRosterLine: View {
         HStack(spacing: AppTheme.spacingSmall) {
             PlayerColorPip(colorIndex: colorIndex)
             Text(name)
-                .font(AppFonts.body.weight(.semibold))
+                .font(MallowFont.font(.body, weight: .semibold))
                 .foregroundStyle(ClubhouseTheme.ink)
                 .lineLimit(1)
             Spacer()
@@ -915,7 +1025,7 @@ private struct OnboardingWritingMock: View {
                     .frame(width: 34, height: 34)
 
                 Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .black))
+                    .font(MallowFont.font(size: 15, weight: .black))
                     .foregroundStyle(ClubhouseTheme.onPrimary)
             }
         }
