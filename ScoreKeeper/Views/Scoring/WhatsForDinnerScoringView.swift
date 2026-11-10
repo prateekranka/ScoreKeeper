@@ -94,6 +94,7 @@ struct WhatsForDinnerScoringView: View {
     /// a user-facing message when the round cannot be saved, so the deck can
     /// stay open with the confirmed scores intact (PC17-003).
     private func submitRound(using roundScores: [UUID: Int]) -> String? {
+        guard !session.isComplete else { return "this game is already complete" }
         // The save boundary rejects incomplete dictionaries; it never
         // substitutes zero for a player who did not confirm a score.
         guard session.players.allSatisfy({ roundScores[$0.id] != nil }) else {

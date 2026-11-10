@@ -3,11 +3,11 @@ import SwiftData
 
 struct GenericScoringView: View {
     @Bindable var session: GameSession
+    let showResult: () -> Void
     @Environment(\.modelContext) private var modelContext
     @Environment(NavigationRouter.self) private var router
     @State private var scoreHapticTrigger = 0
     @State private var saveError: String?
-    @State private var didRouteToGameOver = false
     @State private var entryRevision = 0
 
     var body: some View {
@@ -30,7 +30,7 @@ struct GenericScoringView: View {
     }
 
     private func undoLastRound() {
-        guard let lastRound = session.sortedRounds.last else { return }
+        guard !session.isComplete, let lastRound = session.sortedRounds.last else { return }
         modelContext.delete(lastRound)
         do {
             try modelContext.save()
@@ -58,25 +58,19 @@ struct GenericScoringView: View {
         }
         scoreHapticTrigger += 1
         entryRevision += 1
-        if session.isComplete { router.push(.gameOver(session.persistentModelID)); didRouteToGameOver = true }
+        if session.isComplete { showResult() }
         return nil
     }
 
     private func reconcileOnResume() {
-        guard !didRouteToGameOver else { return }
         do {
             try GenericRoundPersistence.reconcile(session: session, context: modelContext)
-            routeToGameOverIfComplete()
+            if session.isComplete { showResult() }
         } catch {
             saveError = error.localizedDescription
         }
     }
 
-    private func routeToGameOverIfComplete() {
-        guard session.isComplete, !didRouteToGameOver else { return }
-        didRouteToGameOver = true
-        router.push(.gameOver(session.persistentModelID))
-    }
 }
 
 @MainActor

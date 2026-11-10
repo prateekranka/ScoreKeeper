@@ -138,6 +138,31 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 5))
     }
 
+    func testGameFinishedElsewhereRoutesDinnerScoringToResult() throws {
+        assertGameFinishedElsewhereRoutesToResult(gameTileID: "game_tile_whatsForDinner", gameType: "whatsForDinner")
+    }
+
+    func testGameFinishedElsewhereRoutesTenPhasesScoringToResult() throws {
+        assertGameFinishedElsewhereRoutesToResult(gameTileID: "game_tile_phase10", gameType: "phase10")
+    }
+
+    private func assertGameFinishedElsewhereRoutesToResult(gameTileID: String, gameType: String) {
+        relaunch(arguments: ["-end-game-elsewhere"])
+        navigateToScoring(gameTileID: gameTileID, playerNames: ["mina", "omar"])
+        completeRound(playerNames: ["mina", "omar"], gameType: gameType)
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 10))
+        let roundCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '1 round'")).firstMatch
+        XCTAssertTrue(roundCount.waitForExistence(timeout: 5))
+        let home = app.buttons["home_button"]
+        if !home.isHittable { app.swipeUp() }
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        home.tap()
+        XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 5))
+        let activeGames = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'active_game_'"))
+        XCTAssertEqual(activeGames.count, 0)
+    }
+
     // MARK: - Test 5: Game history
 
     func testGameHistory() throws {

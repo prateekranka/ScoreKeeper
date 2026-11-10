@@ -90,11 +90,11 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
         .pipCountIsland {
             PipCountBackButton()
             PipCountIslandButton(title: actionTitle, systemImage: actionSystemImage ?? "plus", identifier: "submit_round_button", isSelected: true, action: performAction)
-                .disabled(isActionLocked)
+                .disabled(isActionLocked || session.isComplete)
             PipCountIslandButton(title: "undo", systemImage: "arrow.uturn.backward", identifier: "undo_last_round_button") {
                 if undoLastRound() { undoTrigger &+= 1 }
             }
-            .disabled(session.sortedRounds.isEmpty)
+            .disabled(session.isComplete || session.sortedRounds.isEmpty)
             .sensoryFeedback(.warning, trigger: undoTrigger)
             PipCountIslandButton(title: "round log", systemImage: "list.bullet", identifier: "round_log_button") {
                 selectedTool = .log
@@ -187,7 +187,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
                         Text(actionTitle)
                     }
                 }
-                .disabled(isActionLocked)
+                .disabled(isActionLocked || session.isComplete)
                 .accessibilityIdentifier("submit_round_button")
 
                 let utilityLayout = dynamicTypeSize.isAccessibilitySize
@@ -202,7 +202,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
                         compactActionLabel("undo", systemImage: "arrow.uturn.backward")
                     }
                     .buttonStyle(PressableButtonStyle())
-                    .disabled(session.sortedRounds.isEmpty)
+                    .disabled(session.isComplete || session.sortedRounds.isEmpty)
                     .sensoryFeedback(.warning, trigger: undoTrigger)
                     .accessibilityIdentifier("undo_last_round_button")
 
@@ -244,7 +244,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
     }
 
     private func performAction() {
-        guard !isActionLocked else { return }
+        guard !isActionLocked, !session.isComplete else { return }
 
         isActionLocked = true
         action()
@@ -258,7 +258,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
     }
 
     private func undoLastRound() -> Bool {
-        guard let lastRound = session.sortedRounds.last else {
+        guard !session.isComplete, let lastRound = session.sortedRounds.last else {
             return false
         }
 

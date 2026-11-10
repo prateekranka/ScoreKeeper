@@ -17,6 +17,7 @@ struct GameOverView: View {
     @State private var contentVisible = false
     @State private var didEvaluateReviewAsk = false
     @State private var saveError: String?
+    @State private var isStartingGame = false
 
     var body: some View {
         SessionLoader(sessionID: sessionID) { session in
@@ -287,11 +288,13 @@ struct GameOverView: View {
     }
 
     private func playAgain(_ session: GameSession) {
+        guard !isStartingGame else { return }
         guard storeManager.canStartNewGame else {
             storeManager.presentPaywall(afterPurchase: { playAgain(session) })
             return
         }
 
+        isStartingGame = true
         let newSession = GameSession(gameType: session.gameType)
         newSession.winCondition = session.winCondition
         newSession.targetScore = session.targetScore
@@ -310,6 +313,7 @@ struct GameOverView: View {
             let message = error.localizedDescription
             modelContext.rollback()
             saveError = message
+            isStartingGame = false
             return
         }
 

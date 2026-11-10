@@ -3,8 +3,8 @@ import SwiftData
 
 struct Phase10ScoringView: View {
     @Bindable var session: GameSession
+    let showResult: () -> Void
     @Environment(\.modelContext) private var modelContext
-    @Environment(NavigationRouter.self) private var router
 
     @State private var completedPhase: [UUID: Bool] = [:]
     @State private var showGameCompleteAlert = false
@@ -169,6 +169,7 @@ struct Phase10ScoringView: View {
     /// a user-facing message when the round cannot be saved, so the deck can
     /// stay open with the confirmed scores intact (PC17-003).
     private func submitRound(using roundScores: [UUID: Int]) -> String? {
+        guard !session.isComplete else { return "this game is already complete" }
         // The save boundary rejects incomplete dictionaries; it never
         // substitutes zero for a player who did not confirm a score.
         guard session.players.allSatisfy({ roundScores[$0.id] != nil }) else {
@@ -229,6 +230,10 @@ struct Phase10ScoringView: View {
     }
 
     private func finishGame() {
+        guard !session.isComplete else {
+            showResult()
+            return
+        }
         session.isComplete = true
         session.completedAt = .now
         session.winnerID = engine.winners(session: session).first
@@ -240,7 +245,7 @@ struct Phase10ScoringView: View {
             saveError = message
             return
         }
-        router.push(.gameOver(session.persistentModelID))
+        showResult()
     }
 }
 

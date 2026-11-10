@@ -136,7 +136,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
                     .frame(minWidth: 88, minHeight: 56)
                     .background(ClubhouseTheme.paperSunken)
             }
-            .disabled(session.sortedRounds.isEmpty || !inline)
+            .disabled(session.isComplete || session.sortedRounds.isEmpty || !inline)
             .accessibilityIdentifier("undo_last_round_button")
             Button {
                 if scores.count == session.players.count { submitRetainingDraftOnFailure() }
@@ -701,15 +701,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
         guard !isExiting else { return }
         invalidateRecognition()
 
-        if reduceMotion {
-            completion()
-            return
-        }
-
-        // Animate the deck out, but tear down the presenting cover FIRST.
-        // Dismissing from inside a deferred Task used to leave an empty
-        // full-screen presentation window installed above the app, which then
-        // swallowed every subsequent touch on the underlying screen.
+        // Lock before completion so a successful save cannot submit twice, with or without motion.
         isExiting = true
         completion()
     }
