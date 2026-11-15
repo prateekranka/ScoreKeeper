@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AppTheme {
+    static let cornerRadiusXSmall: CGFloat = 8
     static let cornerRadiusSmall: CGFloat = 12
     static let cornerRadiusMedium: CGFloat = 18
     static let cornerRadiusLarge: CGFloat = 28
