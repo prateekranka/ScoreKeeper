@@ -31,7 +31,6 @@ struct GameHistoryListView: View {
                             .historyEntrance(contentVisible, index: 1, reduceMotion: reduceMotion)
                     } else {
                         gameList
-                            .historyEntrance(contentVisible, index: 1, reduceMotion: reduceMotion)
                     }
                     Spacer(minLength: 24)
                     Text("your history stays open after the trial")
@@ -121,6 +120,7 @@ struct GameHistoryListView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(completedSessions.enumerated()), id: \.element.id) { index, session in
                 gameRow(session)
+                    .historyEntrance(contentVisible, index: index, reduceMotion: reduceMotion)
                     .accessibilityIdentifier("history_card_\(index)")
             }
         }
