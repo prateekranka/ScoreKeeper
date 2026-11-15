@@ -6,7 +6,7 @@ struct ClubhouseTheme {
     static let paper = Color(light: 0xF6F5F0, dark: 0x161616)
     static let paperCard = Color(light: 0xFFFFFF, dark: 0x242424)
     static let paperSunken = Color(light: 0xE9E7E0, dark: 0x303030)
-    static let paperElevated = Color(light: 0xFFFFFF, dark: 0x242424)
+    static let paperElevated = Color(light: 0xFFFDF8, dark: 0x2E2E2E)
     static let ink = Color(light: 0x141414, dark: 0xF6F5F0)
     static let inkMuted = Color(light: 0x5E5D58, dark: 0xB7B6AE)
 
