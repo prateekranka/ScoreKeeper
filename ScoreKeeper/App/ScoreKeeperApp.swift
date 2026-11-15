@@ -13,7 +13,13 @@ struct ScoreKeeperApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if let container = containerResult.container {
+                if Self.showComponentGallery {
+                    #if DEBUG
+                    ComponentGallery()
+                    #else
+                    EmptyView()
+                    #endif
+                } else if let container = containerResult.container {
                     PipCountRootView()
                         .environment(themeManager)
                         .environment(storeManager)
@@ -36,6 +42,14 @@ struct ScoreKeeperApp: App {
             }
             .font(AppFonts.body)
         }
+    }
+
+    private static var showComponentGallery: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-component-gallery")
+        #else
+        false
+        #endif
     }
 
     private struct ModelContainerResult {

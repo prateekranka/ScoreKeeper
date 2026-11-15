@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AA0000000000000000000201 /* ScoreKeeperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000101 /* ScoreKeeperApp.swift */; };
+		F19A15A00000000000000006 /* ComponentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000005 /* ComponentGallery.swift */; };
 		AA0000000000000000000202 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000102 /* ContentView.swift */; };
 		AA0000000000000000000203 /* GameType.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000103 /* GameType.swift */; };
 		AA0000000000000000000204 /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000104 /* GameSession.swift */; };
@@ -135,6 +136,7 @@
 /* Begin PBXFileReference section */
 		AA000000000000000000000E /* ScoreKeeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScoreKeeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000101 /* ScoreKeeperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreKeeperApp.swift; sourceTree = "<group>"; };
+		F19A15A00000000000000005 /* ComponentGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentGallery.swift; sourceTree = "<group>"; };
 		AA0000000000000000000102 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000103 /* GameType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameType.swift; sourceTree = "<group>"; };
 		AA0000000000000000000104 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
@@ -305,6 +307,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000101 /* ScoreKeeperApp.swift */,
+				F19A15A00000000000000005 /* ComponentGallery.swift */,
 				AA0000000000000000000102 /* ContentView.swift */,
 			);
 			path = App;
@@ -653,6 +656,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000201 /* ScoreKeeperApp.swift in Sources */,
+				F19A15A00000000000000006 /* ComponentGallery.swift in Sources */,
 				AA0000000000000000000202 /* ContentView.swift in Sources */,
 				AA0000000000000000000203 /* GameType.swift in Sources */,
 				AA0000000000000000000204 /* GameSession.swift in Sources */,
