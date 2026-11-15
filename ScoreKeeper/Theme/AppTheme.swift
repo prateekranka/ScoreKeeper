@@ -6,12 +6,17 @@ struct AppTheme {
     static let cornerRadiusLarge: CGFloat = 28
     static let cornerRadiusXLarge: CGFloat = 36
 
+    static let spacing4: CGFloat = 4
     static let spacingXSmall: CGFloat = 6
+    static let spacing8: CGFloat = 8
     static let spacingSmall: CGFloat = 10
+    static let spacing12: CGFloat = 12
     static let spacingMedium: CGFloat = 16
+    static let spacing20: CGFloat = 20
     static let spacingLarge: CGFloat = 24
     static let spacingXLarge: CGFloat = 32
     static let spacingXXLarge: CGFloat = 44
+    static let spacing56: CGFloat = 56
 
     /// Keeps phone layouts generous while allowing iPad screens to use the
     /// extra room instead of stretching every card edge to edge.
