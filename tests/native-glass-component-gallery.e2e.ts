@@ -42,6 +42,7 @@ test('component gallery supports eight and fifteen seats in both appearances at 
         const leader = screen.getByLabel(/Alexandria Longname.*rank 1.*score.*1,250.*leading/i);
         await expect(leader).toBeVisible();
         await captureState(app, `component-gallery-${appearance}-${count}-leader`, 'Long name, negative total and leader label');
+        await screen.getByTestId('component_gallery_scroll').scrollUntilVisible(screen.getByTestId('component_gallery_end'));
         const last = screen.getByLabel(new RegExp(`Player ${count}.*rank ${count}.*score`, 'i'));
         await bands.scrollUntilVisible(last);
         await expect(last).toBeVisible();

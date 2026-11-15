@@ -55,10 +55,14 @@ struct ComponentGallery: View {
                 PlayerBandStack(players: players)
                     .frame(height: 480)
                     .accessibilityIdentifier("component_gallery_bands")
+                Text("end of gallery")
+                    .font(AppFonts.caption)
+                    .accessibilityIdentifier("component_gallery_end")
             }
             .padding(AppTheme.spacingMedium)
             .frame(maxWidth: .infinity, alignment: .top)
         }
+        .accessibilityIdentifier("component_gallery_scroll")
         .background(ClubhouseTheme.paper.ignoresSafeArea())
     }
 }

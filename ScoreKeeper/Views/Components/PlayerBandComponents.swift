@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlayerSetupRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let seat: Int
     let name: String
     var onChangeShape: () -> Void = {}
@@ -19,10 +20,12 @@ struct PlayerSetupRow: View {
                 .font(AppFonts.body)
                 .foregroundStyle(ClubhouseTheme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(2)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Button(action: onRemove) {
                 Image(systemName: "xmark")
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(ClubhouseTheme.ink)
                     .frame(width: 44, height: 44)
             }
@@ -47,6 +50,7 @@ struct ScoreBandData: Identifiable {
 }
 
 struct ScoreBand: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let player: ScoreBandData
     var onSelect: () -> Void = {}
 
@@ -57,6 +61,52 @@ struct ScoreBand: View {
 
     var body: some View {
         Button(action: onSelect) {
+            bandContent
+            .foregroundStyle(ClubhouseTheme.ink)
+            .padding(.horizontal, AppTheme.spacingMedium)
+            .padding(.vertical, AppTheme.spacingSmall)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background {
+                ClubhouseTheme.paper
+                    .overlay(PlayerColors.color(for: max(1, min(player.seat, 15)) - 1).opacity(ClubhouseTheme.bandMix))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(player.name), rank \(player.id), score \(player.total.formatted()), \(player.isTied ? "tied for lead" : player.isLeader ? "leading" : "not leading"), \(lastRound)")
+    }
+
+    @ViewBuilder
+    private var bandContent: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
+                HStack(spacing: AppTheme.spacingSmall) {
+                    Text("\(player.id)")
+                        .font(AppFonts.label)
+                        .monospacedDigit()
+                    PlayerMark(seat: player.seat, mode: .mono, size: 24)
+                }
+                Text(player.name)
+                    .font(AppFonts.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(player.total.formatted())
+                    .font(AppFonts.scoreMedium)
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(player.total)))
+                if player.isLeader || player.isTied {
+                    Label(player.isTied ? "tied for lead" : "leading", systemImage: "crown.fill")
+                        .font(AppFonts.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !player.isCollapsed {
+                    Text(lastRound)
+                        .font(AppFonts.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
             HStack(alignment: .center, spacing: AppTheme.spacingSmall) {
                 Text("\(player.id)")
                     .font(AppFonts.label)
@@ -87,19 +137,7 @@ struct ScoreBand: View {
                     .contentTransition(.numericText(value: Double(player.total)))
                     .multilineTextAlignment(.trailing)
             }
-            .foregroundStyle(ClubhouseTheme.ink)
-            .padding(.horizontal, AppTheme.spacingMedium)
-            .padding(.vertical, AppTheme.spacingSmall)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background {
-                ClubhouseTheme.paper
-                    .overlay(PlayerColors.color(for: max(1, min(player.seat, 15)) - 1).opacity(ClubhouseTheme.bandMix))
-            }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(player.name), rank \(player.id), score \(player.total.formatted()), \(player.isTied ? "tied for lead" : player.isLeader ? "leading" : "not leading"), \(lastRound)")
     }
 }
 
