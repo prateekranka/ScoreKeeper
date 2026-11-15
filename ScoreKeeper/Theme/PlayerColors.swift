@@ -19,7 +19,7 @@ struct PlayerColors {
         Color(light: 0x9E197F, dark: 0xE55AC4),
     ]
 
-    private static let glyphs = ["●", "■", "▲", "◆", "✦", "✚", "◗", "⬢", "⬟", "⬡", "⬣", "▼", "◀", "▶", "✕"]
+    private static let glyphs = ["●", "■", "▲", "◆", "✚", "★", "⬢", "▼", "⬮", "⬭", "∩", "⬟", "✕", "⌄", "⬠"]
 
     static func color(for index: Int) -> Color {
         palette[max(0, min(index, palette.count - 1))]
