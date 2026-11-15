@@ -26,13 +26,13 @@ enum AppMotion {
     static let pressIn = Animation.spring(response: 0.16, dampingFraction: 0.90)
     static let pressOut = Animation.spring(response: 0.28, dampingFraction: 0.78)
     static let fade = Animation.easeOut(duration: 0.18)
-    static let state = Animation.spring(response: 0.38, dampingFraction: 0.84)
-    static let page = Animation.spring(response: 0.52, dampingFraction: 0.88)
+    static let state = Animation.spring(duration: 0.3, bounce: 0.1)
+    static let page = Animation.spring(duration: 0.4, bounce: 0)
     static let theme = Animation.spring(response: 0.44, dampingFraction: 0.82)
-    static let criticallyDamped = Animation.spring(response: 0.34, dampingFraction: 1)
     static let celebration = Animation.spring(response: 0.58, dampingFraction: 0.74)
     static let artEntrance = Animation.spring(response: 0.68, dampingFraction: 0.78)
-    static let artExit = Animation.easeInOut(duration: 0.18)
+    static let artExit = Animation.easeOut(duration: 0.18)
+    static let stagger = Animation.easeOut(duration: 0.2)
 }
 
 private struct PipCountPageIsExitingKey: EnvironmentKey {

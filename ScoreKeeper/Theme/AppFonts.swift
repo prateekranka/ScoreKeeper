@@ -37,6 +37,9 @@ struct AppFonts {
     static let caption = label
     static let columnHeader = MallowFont.font(.body, weight: .black)
     static let scoreDisplay = MallowFont.font(.largeTitle, weight: .black)
+    static func scoreHero(_ size: CGFloat) -> Font {
+        MallowFont.font(size: size, weight: .black, relativeTo: .largeTitle)
+    }
     static let scoreMedium = MallowFont.font(.title, weight: .black)
     static let scoreSmall = MallowFont.font(.title2, weight: .black)
 }

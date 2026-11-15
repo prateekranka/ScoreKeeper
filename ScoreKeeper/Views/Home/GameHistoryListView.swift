@@ -205,9 +205,8 @@ private struct GameHistoryEntranceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(visible ? 1 : 0)
-            .offset(y: visible || reduceMotion ? 0 : 16)
             .animation(
-                reduceMotion ? AppMotion.fade : AppMotion.artEntrance.delay(Double(index) * 0.055),
+                reduceMotion ? AppMotion.fade : AppMotion.stagger.delay(Double(min(index, 5)) * 0.04),
                 value: visible
             )
     }
