@@ -36,6 +36,12 @@ struct ClubhouseTheme {
     static let lacquer = red
     static let brass = Color(light: 0x704A00, dark: 0xFFD45D)
     static let onYellow = Color(light: 0x0B0B0B, dark: 0x0B0B0B)
+    static let stampText = Color(light: 0xB81D15, dark: 0xFF6B60)
+    static let blueText = Color(light: 0x1F44B5, dark: 0x7C9BFF)
+    static let focusRing = Color(light: 0x1F44B5, dark: 0xF6F5F0)
+    static let selected = ink
+    static var leaderWash: Color { brass.opacity(0.12) }
+    static var seatEdge: Color { ink.opacity(0.25) }
     static let onFelt = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let primaryFill = blue
     static let onPrimary = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
