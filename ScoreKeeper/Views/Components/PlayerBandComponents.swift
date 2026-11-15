@@ -93,7 +93,7 @@ struct ScoreBand: View {
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .background {
                 ClubhouseTheme.paper
-                    .overlay(PlayerColors.color(for: max(1, min(player.seat, 15)) - 1).opacity(0.35))
+                    .overlay(PlayerColors.color(for: max(1, min(player.seat, 15)) - 1).opacity(ClubhouseTheme.bandMix))
             }
             .contentShape(Rectangle())
         }
