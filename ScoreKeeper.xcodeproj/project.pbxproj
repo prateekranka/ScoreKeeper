@@ -31,6 +31,7 @@
 		AA0000000000000000000216 /* GameDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000116 /* GameDetailView.swift */; };
 		AA0000000000000000000217 /* PlayerBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000117 /* PlayerBadge.swift */; };
 		F19A15A00000000000000002 /* PlayerMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000001 /* PlayerMark.swift */; };
+		F19A15A00000000000000004 /* PlayerBandComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000003 /* PlayerBandComponents.swift */; };
 		AA0000000000000000000218 /* ScoreCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000118 /* ScoreCard.swift */; };
 		AA000000000000000000021B /* GameTypeTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011B /* GameTypeTile.swift */; };
 		AA000000000000000000021D /* ConfettiOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011D /* ConfettiOverlay.swift */; };
@@ -157,6 +158,7 @@
 		AA0000000000000000000116 /* GameDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameDetailView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000117 /* PlayerBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBadge.swift; sourceTree = "<group>"; };
 		F19A15A00000000000000001 /* PlayerMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerMark.swift; sourceTree = "<group>"; };
+		F19A15A00000000000000003 /* PlayerBandComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBandComponents.swift; sourceTree = "<group>"; };
 		AA0000000000000000000118 /* ScoreCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreCard.swift; sourceTree = "<group>"; };
 		AA000000000000000000011B /* GameTypeTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTypeTile.swift; sourceTree = "<group>"; };
 		AA000000000000000000011D /* ConfettiOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfettiOverlay.swift; sourceTree = "<group>"; };
@@ -396,6 +398,7 @@
 				AA00000000000000C0DE0002 /* ScorecardShareCard.swift */,
 				AA0000000000000000000117 /* PlayerBadge.swift */,
 				F19A15A00000000000000001 /* PlayerMark.swift */,
+				F19A15A00000000000000003 /* PlayerBandComponents.swift */,
 				AA0000000000000000000118 /* ScoreCard.swift */,
 				AA000000000000000000011B /* GameTypeTile.swift */,
 				AA0000000000000003000901 /* Phase10TileArt.swift */,
@@ -679,6 +682,7 @@
 				AA0000000000000000000216 /* GameDetailView.swift in Sources */,
 				AA0000000000000000000217 /* PlayerBadge.swift in Sources */,
 				F19A15A00000000000000002 /* PlayerMark.swift in Sources */,
+				F19A15A00000000000000004 /* PlayerBandComponents.swift in Sources */,
 				AA0000000000000000000218 /* ScoreCard.swift in Sources */,
 				AA000000000000000000021B /* GameTypeTile.swift in Sources */,
 				AA0000000000000003000902 /* Phase10TileArt.swift in Sources */,
