@@ -36,6 +36,9 @@ test('component gallery supports eight and fifteen seats in both appearances at 
         if (count === 15) launchArguments.push('-gallery-15');
         await device.openApp(bundle, { relaunch: true, launchArguments });
         await expect(screen.getByTestId('component_gallery_title')).toBeVisible();
+        for (let seat = 1; seat <= 15; seat++) {
+          await expect(screen.getByTestId(`component_gallery_seat_${seat}`)).toBeVisible();
+        }
         await captureState(app, `component-gallery-${appearance}-${count}-top`, `Gallery at largest system text with ${count} players in ${appearance}`);
         const bands = screen.getByTestId('component_gallery_bands');
         await screen.scrollUntilVisible(bands);

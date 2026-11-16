@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ComponentGallery: View {
     @State private var playerCount = ProcessInfo.processInfo.arguments.contains("-gallery-15") ? 15 : 8
-    @ScaledMetric(relativeTo: .body) private var markStripHeight: CGFloat = 90
+    private let markColumns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
 
     private var players: [ScoreBandData] {
         (1...playerCount).map { seat in
@@ -33,20 +33,18 @@ struct ComponentGallery: View {
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("component_gallery_player_count")
     
-                ScrollView(.horizontal) {
-                    HStack(spacing: AppTheme.spacingSmall) {
-                        ForEach(1...15, id: \.self) { seat in
-                            VStack(spacing: AppTheme.spacing4) {
-                                PlayerMark(seat: seat, size: 32)
-                                PlayerMark(seat: seat, size: 18)
-                                Text("\(seat)").font(AppFonts.caption)
-                            }
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("Seat \(seat)")
+                LazyVGrid(columns: markColumns, spacing: AppTheme.spacingSmall) {
+                    ForEach(1...15, id: \.self) { seat in
+                        VStack(spacing: AppTheme.spacing4) {
+                            PlayerMark(seat: seat, size: 24)
+                            PlayerMark(seat: seat, size: 12)
+                            Text("\(seat)").font(.system(size: 12, weight: .semibold))
                         }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Seat \(seat)")
+                        .accessibilityIdentifier("component_gallery_seat_\(seat)")
                     }
                 }
-                .frame(height: markStripHeight)
                 .accessibilityIdentifier("component_gallery_marks")
     
                 PlayerSetupRow(seat: 5, name: "Alexandria Longname")
