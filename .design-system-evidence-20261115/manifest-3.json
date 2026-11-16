@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "item": "QA: Seats 9-15 recoloured with 15 distinct colour names, contrast and CVD rerun, palette report and simulation updated",
+      "status": "done",
+      "evidence": "palette-report.md; palette-simulation.png; contrast-qa3.stdout; canvas/Z9bAjjj8If-qa-final.png"
+    },
+    {
+      "item": "QA: 15 distinct silhouettes at 12px, canvas and Swift updated, shape sheet saved",
+      "status": "done",
+      "evidence": "canvas/q4GwjkUr0D-shape-sheet.png; ScoreKeeper/Views/Components/PlayerMark.swift; ScoreKeeper/Theme/PlayerColors.swift; Doop component c4zc65l9bh"
+    },
+    {
+      "item": "QA: Swift gallery shows all 15 marks, gallery test screenshots refreshed and passing",
+      "status": "done",
+      "evidence": "swift/gallery-qa3.stdout; swift/gallery-qa3/results/native-glass-component-gallery-component-gallery-supports-eight-07d6751e640cac0a/attempt-1/screenshots/"
+    },
+    {
+      "item": "QA: Canvas page 02 and 15-player band stack updated with screenshots; build passes; manifest-3.json written",
+      "status": "done",
+      "evidence": "canvas/a29TgfKjIw-qa-shapes.png; canvas/gKrqHzfQyi-qa-shapes.png; canvas/k6oUTv2vJ1-qa-15-stack-final.png; build-qa3.stdout; manifest-3.json"
+    }
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "tokens": [
+    {
+      "name": "--pc-paper",
+      "type": "color",
+      "value": "#F6F5F0",
+      "themes": {
+        "dark": "#161616"
+      },
+      "description": "ClubhouseTheme.paper. Screen ground."
+    },
+    {
+      "name": "--pc-paper-card",
+      "type": "color",
+      "value": "#FFFFFF",
+      "themes": {
+        "dark": "#242424"
+      },
+      "description": "ClubhouseTheme.paperCard. Cards and rows."
+    },
+    {
+      "name": "--pc-paper-sunken",
+      "type": "color",
+      "value": "#E9E7E0",
+      "themes": {
+        "dark": "#303030"
+      },
+      "description": "ClubhouseTheme.paperSunken. Wells, hover, stamps."
+    },
+    {
+      "name": "--pc-paper-elevated",
+      "type": "color",
+      "value": "#FFFDF8",
+      "themes": {
+        "dark": "#2E2E2E"
+      },
+      "description": "Elevated paper surface, distinct from paper-card."
+    },
+    {
+      "name": "--pc-ink",
+      "type": "color",
+      "value": "#141414",
+      "themes": {
+        "dark": "#F6F5F0"
+      },
+      "description": "ClubhouseTheme.ink. Primary text and ink fills."
+    },
+    {
+      "name": "--pc-ink-muted",
+      "type": "color",
+      "value": "#5E5D58",
+      "themes": {
+        "dark": "#B7B6AE"
+      },
+      "description": "ClubhouseTheme.inkMuted. Secondary text."
+    },
+    {
+      "name": "--pc-blue",
+      "type": "color",
+      "value": "#1F44B5",
+      "themes": {
+        "dark": "#2E54CC"
+      },
+      "description": "ClubhouseTheme.blue. Primary action and seat 1."
+    },
+    {
+      "name": "--pc-red",
+      "type": "color",
+      "value": "#E1251B",
+      "themes": {
+        "dark": "#D2281F"
+      },
+      "description": "ClubhouseTheme.red. Destructive and seat 2."
+    },
+    {
+      "name": "--pc-yellow",
+      "type": "color",
+      "value": "#F7C400",
+      "themes": {
+        "dark": "#EDBB00"
+      },
+      "description": "ClubhouseTheme.yellow. Leader and seat 3. Text on it is --pc-on-yellow."
+    },
+    {
+      "name": "--pc-green",
+      "type": "color",
+      "value": "#005D2D",
+      "themes": {
+        "dark": "#76D69D"
+      },
+      "description": "ClubhouseTheme.green. Seat 4."
+    },
+    {
+      "name": "--pc-sky",
+      "type": "color",
+      "value": "#D7E7F7",
+      "themes": {
+        "dark": "#243246"
+      },
+      "description": "ClubhouseTheme.sky. Art and tile wells."
+    },
+    {
+      "name": "--pc-brass",
+      "type": "color",
+      "value": "#704A00",
+      "themes": {
+        "dark": "#FFD45D"
+      },
+      "description": "ClubhouseTheme.brass. Crown and leader score."
+    },
+    {
+      "name": "--pc-panel-border",
+      "type": "color",
+      "value": "#CDCBC3",
+      "themes": {
+        "dark": "#50504B"
+      },
+      "description": "ClubhouseTheme.panelBorder."
+    },
+    {
+      "name": "--pc-rule",
+      "type": "color",
+      "value": "rgba(20,20,20,.115)",
+      "themes": {
+        "dark": "rgba(246,245,240,.115)"
+      },
+      "description": "ClubhouseTheme.rule: ink at 11.5%."
+    },
+    {
+      "name": "--pc-rule-strong",
+      "type": "color",
+      "value": "rgba(20,20,20,.40)",
+      "themes": {
+        "dark": "rgba(246,245,240,.40)"
+      },
+      "description": "ClubhouseTheme.ruleStrong: ink at 40%."
+    },
+    {
+      "name": "--pc-paper-shadow",
+      "type": "color",
+      "value": "rgba(65,53,42,.17)",
+      "themes": {
+        "dark": "rgba(0,0,0,.17)"
+      },
+      "description": "ClubhouseTheme.paperShadow."
+    },
+    {
+      "name": "--pc-on-primary",
+      "type": "color",
+      "value": "#FFFFFF",
+      "description": "ClubhouseTheme.onPrimary. Text on blue, red and green."
+    },
+    {
+      "name": "--pc-highlight",
+      "type": "color",
+      "value": "rgba(255,255,255,.68)",
+      "description": "ClubhouseTheme.warmHighlight."
+    },
+    {
+      "name": "--pc-grain",
+      "type": "color",
+      "value": "rgba(20,20,20,.10)",
+      "themes": {
+        "dark": "rgba(246,245,240,.08)"
+      }
+    },
+    {
+      "name": "--pc-coral",
+      "type": "color",
+      "value": "#FF775E",
+      "themes": {
+        "dark": "#FF9A85"
+      },
+      "description": "ClubhouseTheme.coral."
+    },
+    {
+      "name": "--pc-lilac",
+      "type": "color",
+      "value": "#A79AD1",
+      "themes": {
+        "dark": "#C8BDF0"
+      },
+      "description": "ClubhouseTheme.lilac."
+    },
+    {
+      "name": "--pc-woodgrain",
+      "type": "color",
+      "value": "#C9B99F",
+      "themes": {
+        "dark": "#40372F"
+      },
+      "description": "ClubhouseTheme.woodgrain."
+    },
+    {
+      "name": "--pc-p4",
+      "type": "color",
+      "value": "var(--pc-seat-5)",
+      "description": "Compatibility alias for --pc-seat-5."
+    },
+    {
+      "name": "--pc-p5",
+      "type": "color",
+      "value": "var(--pc-seat-6)",
+      "description": "Compatibility alias for --pc-seat-6."
+    },
+    {
+      "name": "--pc-p6",
+      "type": "color",
+      "value": "var(--pc-seat-7)",
+      "description": "Compatibility alias for --pc-seat-7."
+    },
+    {
+      "name": "--pc-p7",
+      "type": "color",
+      "value": "var(--pc-seat-8)",
+      "description": "Compatibility alias for --pc-seat-8."
+    },
+    {
+      "name": "--pc-art-shadow",
+      "type": "color",
+      "value": "rgba(43,36,29,.20)",
+      "themes": {
+        "dark": "rgba(0,0,0,.20)"
+      },
+      "description": "ClubhouseTheme.artShadow."
+    },
+    {
+      "name": "--pc-on-yellow",
+      "type": "color",
+      "value": "#0B0B0B",
+      "description": "ClubhouseTheme.onYellow. Text and icons on yellow fills."
+    },
+    {
+      "name": "--pc-seat-1",
+      "type": "color",
+      "value": "#1F44B5",
+      "themes": {
+        "dark": "#2E54CC"
+      },
+      "description": "Player seat 1; pair with shape 1."
+    },
+    {
+      "name": "--pc-seat-2",
+      "type": "color",
+      "value": "#E1251B",
+      "themes": {
+        "dark": "#D2281F"
+      },
+      "description": "Player seat 2; pair with shape 2."
+    },
+    {
+      "name": "--pc-seat-3",
+      "type": "color",
+      "value": "#F7C400",
+      "themes": {
+        "dark": "#EDBB00"
+      },
+      "description": "Player seat 3; pair with shape 3."
+    },
+    {
+      "name": "--pc-seat-4",
+      "type": "color",
+      "value": "#005D2D",
+      "themes": {
+        "dark": "#76D69D"
+      },
+      "description": "Player seat 4; pair with shape 4."
+    },
+    {
+      "name": "--pc-seat-5",
+      "type": "color",
+      "value": "#E75C16",
+      "themes": {
+        "dark": "#FF8B4A"
+      },
+      "description": "Player seat 5; pair with shape 5."
+    },
+    {
+      "name": "--pc-seat-6",
+      "type": "color",
+      "value": "#8A4B24",
+      "themes": {
+        "dark": "#D99762"
+      },
+      "description": "Player seat 6; pair with shape 6."
+    },
+    {
+      "name": "--pc-seat-7",
+      "type": "color",
+      "value": "#00838F",
+      "themes": {
+        "dark": "#56C8D2"
+      },
+      "description": "Player seat 7; pair with shape 7."
+    },
+    {
+      "name": "--pc-seat-8",
+      "type": "color",
+      "value": "#D43A73",
+      "themes": {
+        "dark": "#F27AA4"
+      },
+      "description": "Player seat 8; pair with shape 8."
+    },
+    {
+      "name": "--pc-seat-9",
+      "type": "color",
+      "value": "#7145B8",
+      "themes": {
+        "dark": "#B89AEE"
+      },
+      "description": "Player 9: violet. Pair with shape 9."
+    },
+    {
+      "name": "--pc-seat-10",
+      "type": "color",
+      "value": "#8CB51D",
+      "themes": {
+        "dark": "#81A800"
+      },
+      "description": "Player 10: lime. Pair with shape 10."
+    },
+    {
+      "name": "--pc-seat-11",
+      "type": "color",
+      "value": "#14234E",
+      "themes": {
+        "dark": "#355487"
+      },
+      "description": "Player 11: navy. Pair with shape 11."
+    },
+    {
+      "name": "--pc-seat-12",
+      "type": "color",
+      "value": "#722239",
+      "themes": {
+        "dark": "#C45B68"
+      },
+      "description": "Player 12: wine. Pair with shape 12."
+    },
+    {
+      "name": "--pc-seat-13",
+      "type": "color",
+      "value": "#63717B",
+      "themes": {
+        "dark": "#A7B5C2"
+      },
+      "description": "Player 13: slate. Pair with shape 13."
+    },
+    {
+      "name": "--pc-seat-14",
+      "type": "color",
+      "value": "#BD9A61",
+      "themes": {
+        "dark": "#BB9B6C"
+      },
+      "description": "Player 14: sand. Pair with shape 14."
+    },
+    {
+      "name": "--pc-seat-15",
+      "type": "color",
+      "value": "#A10093",
+      "themes": {
+        "dark": "#E35FCF"
+      },
+      "description": "Player 15: magenta. Pair with shape 15."
+    },
+    {
+      "name": "--pc-stamp-text",
+      "type": "color",
+      "value": "#B81D15",
+      "themes": {
+        "dark": "#FF6B60"
+      }
+    },
+    {
+      "name": "--pc-blue-text",
+      "type": "color",
+      "value": "#1F44B5",
+      "themes": {
+        "dark": "#7C9BFF"
+      }
+    },
+    {
+      "name": "--pc-focus-ring",
+      "type": "color",
+      "value": "#1F44B5",
+      "themes": {
+        "dark": "#F6F5F0"
+      }
+    },
+    {
+      "name": "--pc-leader-wash",
+      "type": "color",
+      "value": "rgba(112,74,0,.12)",
+      "themes": {
+        "dark": "rgba(255,212,93,.12)"
+      }
+    },
+    {
+      "name": "--pc-selected",
+      "type": "color",
+      "value": "#141414",
+      "themes": {
+        "dark": "#F6F5F0"
+      }
+    },
+    {
+      "name": "--pc-seat-edge",
+      "type": "color",
+      "value": "rgba(20,20,20,.25)",
+      "themes": {
+        "dark": "rgba(246,245,240,.25)"
+      }
+    },
+    {
+      "name": "--pc-dark-blue-text",
+      "type": "color",
+      "value": "#1F44B5",
+      "themes": {
+        "dark": "#7C9BFF"
+      },
+      "description": "Accessible blue text on paper; use in both themes."
+    },
+    {
+      "name": "--pc-band-mix",
+      "type": "opacity",
+      "value": "35%",
+      "themes": {
+        "dark": "35%"
+      },
+      "description": "Seat colour mixed into paper for score bands; full ink on every band."
+    },
+    {
+      "name": "--pc-radius-sm",
+      "type": "radius",
+      "value": "12px"
+    },
+    {
+      "name": "--pc-radius-md",
+      "type": "radius",
+      "value": "18px"
+    },
+    {
+      "name": "--pc-radius-lg",
+      "type": "radius",
+      "value": "28px"
+    },
+    {
+      "name": "--pc-radius-xl",
+      "type": "radius",
+      "value": "36px"
+    },
+    {
+      "name": "--pc-radius-xs",
+      "type": "radius",
+      "value": "8px",
+      "description": "Small corner for compact badges."
+    },
+    {
+      "name": "--pc-space-4",
+      "type": "spacing",
+      "value": "4px"
+    },
+    {
+      "name": "--pc-space-6",
+      "type": "spacing",
+      "value": "6px"
+    },
+    {
+      "name": "--pc-space-8",
+      "type": "spacing",
+      "value": "8px"
+    },
+    {
+      "name": "--pc-space-10",
+      "type": "spacing",
+      "value": "10px"
+    },
+    {
+      "name": "--pc-space-12",
+      "type": "spacing",
+      "value": "12px"
+    },
+    {
+      "name": "--pc-space-16",
+      "type": "spacing",
+      "value": "16px"
+    },
+    {
+      "name": "--pc-space-20",
+      "type": "spacing",
+      "value": "20px"
+    },
+    {
+      "name": "--pc-space-24",
+      "type": "spacing",
+      "value": "24px"
+    },
+    {
+      "name": "--pc-space-32",
+      "type": "spacing",
+      "value": "32px"
+    },
+    {
+      "name": "--pc-space-44",
+      "type": "spacing",
+      "value": "44px"
+    },
+    {
+      "name": "--pc-space-56",
+      "type": "spacing",
+      "value": "56px"
+    },
+    {
+      "name": "--pc-font-ui",
+      "type": "fontFamily",
+      "value": "\"Mallow\", sans-serif"
+    },
+    {
+      "name": "--pc-font-mono",
+      "type": "fontFamily",
+      "value": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+      "description": "Imported from component-library/index.html · --font-mono"
+    },
+    {
+      "name": "--pc-text-12",
+      "type": "fontSize",
+      "value": "12px"
+    },
+    {
+      "name": "--pc-text-13",
+      "type": "fontSize",
+      "value": "13px"
+    },
+    {
+      "name": "--pc-text-15",
+      "type": "fontSize",
+      "value": "15px"
+    },
+    {
+      "name": "--pc-text-17",
+      "type": "fontSize",
+      "value": "17px"
+    },
+    {
+      "name": "--pc-text-22",
+      "type": "fontSize",
+      "value": "22px"
+    },
+    {
+      "name": "--pc-text-28",
+      "type": "fontSize",
+      "value": "28px"
+    },
+    {
+      "name": "--pc-text-34",
+      "type": "fontSize",
+      "value": "34px"
+    },
+    {
+      "name": "--pc-text-48",
+      "type": "fontSize",
+      "value": "48px"
+    },
+    {
+      "name": "--pc-text-60",
+      "type": "fontSize",
+      "value": "60px"
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ]
+}

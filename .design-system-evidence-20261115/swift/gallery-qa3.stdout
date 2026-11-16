@@ -1,0 +1,17 @@
+
+ RUN  e2e v0.21.3 /Users/prateekranka/Cowork/ScoreKeeper
+      run 01a1e333-d69a-7246-b581-b0a6a702a019 · targets: ios
+
+ℹ booting 09EEAC65-05AC-4A65-98E2-178E734E2E4B (1 of 1)
+ℹ 09EEAC65-05AC-4A65-98E2-178E734E2E4B: com.icequeen.scorekeeper awaits the suite's device.installApp()
+ ✓ mobile engine for target "ios" prepared 9.58s
+ ✓ |ios| tests/native-glass-component-gallery.e2e.ts (1 test) 80.29s
+   ✓ component gallery supports eight and fifteen seats in both appearances at largest text 80.29s
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:43:17
+   Duration  80.64s (1m 21s)
+
+   Markdown  .design-system-evidence-20261115/swift/gallery-qa3/summary.md
+
