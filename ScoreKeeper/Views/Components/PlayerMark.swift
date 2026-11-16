@@ -56,8 +56,8 @@ private struct PlayerMarkSilhouette: Shape {
         case 6: return polygon([(24,2), (29,17), (45,17), (32,27), (37,43), (24,34), (11,43), (16,27), (3,17), (19,17)])
         case 7: return polygon([(13,5), (35,5), (46,24), (35,43), (13,43), (2,24)])
         case 8: return polygon([(3,5), (45,5), (24,45)])
-        case 9: return ellipse(8, 2, 32, 44)
-        case 10: return ellipse(2, 8, 44, 32)
+        case 9: return polygon([(8,5), (40,5), (46,43), (2,43)])
+        case 10: return polygon([(4,4), (20,4), (20,28), (44,28), (44,44), (4,44)])
         case 11:
             var path = Path()
             path.move(to: point(3,24))
@@ -67,17 +67,9 @@ private struct PlayerMarkSilhouette: Shape {
             path.closeSubpath()
             return path
         case 12: return polygon([(24,3), (44,18), (37,43), (11,43), (4,18)])
-        case 13: return polygon([(9,3), (24,17), (39,3), (45,9), (31,24), (45,39), (39,45), (24,31), (9,45), (3,39), (17,24), (3,9)])
-        case 14: return polygon([(3,6), (24,18), (45,6), (45,22), (24,34), (3,22)])
-        default:
-            var path = Path()
-            path.move(to: point(5,4))
-            path.addLine(to: point(43,4))
-            path.addLine(to: point(43,23))
-            path.addCurve(to: point(24,46), control1: point(43,35), control2: point(34,42))
-            path.addCurve(to: point(5,23), control1: point(14,42), control2: point(5,35))
-            path.closeSubpath()
-            return path
+        case 13: return polygon([(10,3), (24,14), (38,3), (45,10), (34,24), (45,38), (38,45), (24,34), (10,45), (3,38), (14,24), (3,10)])
+        case 14: return polygon([(3,4), (45,4), (45,18), (31,18), (31,44), (17,44), (17,18), (3,18)])
+        default: return polygon([(3,12), (26,12), (26,3), (46,24), (26,45), (26,36), (3,36)])
         }
     }
 }
