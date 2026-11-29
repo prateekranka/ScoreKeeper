@@ -9,7 +9,7 @@ This file covers the design system. Follow it for every UI change.
 ## The 5 rules
 
 1. Use only **role tokens** for color. Never use a palette color, a hex value or an Apple system color in feature code.
-2. Use **AppFonts**, **AppTheme** and **AppMotion** for type, spacing, shape and motion. Artwork can use its own geometry.
+2. Use only **AppFonts**, **AppTheme** and **AppMotion** for type, spacing, radius, shape and motion. Never type a number for a font size, a gap, a padding or a corner. Artwork and the handwriting canvas can use their own geometry.
 3. Use an **existing component** before you build a new one. See "Components" below.
 4. A component must not take a free `Color`. It takes a `PipTint` or a small enum.
 5. Before you say the work is done, run `swiftlint lint --strict --baseline .swiftlint-baseline.json` and fix every error. CI runs the same check.
@@ -46,7 +46,7 @@ A role token names a **job**, not a look. Pick the token by what the thing does.
 | `textSecondary` | Subtitles, hints, column headers | Important values |
 | `textOnAccent` | Text on `accentPrimary` or `accentDanger` fills | Text on yellow |
 | `textOnHighlight` | Text on `accentHighlight` (yellow) fills | Text on blue or red |
-| `textOn(_:)` | Resolve the text role for an action fill | — |
+| `textOn(_ fill:)`, `textOn(_ tint:)` | Text on an action fill or on any `PipTint` fill | — |
 | `textLink` | Links inside text | Buttons |
 | `borderHairline` | Rules between rows, card edges | Focus |
 | `borderStrong` | Strong dividers, selected outlines | Normal row rules |
@@ -74,21 +74,56 @@ The palette is raw. It feeds the role tokens. Palette names may appear only in:
 
 ### Current role names
 
-Use the camelCase form of the Doop token. SwiftLint rejects references to the deprecated Swift names.
+Use the camelCase form of the Doop token. SwiftLint rejects the deprecated Swift names.
 
-| Previous Swift name | Current role |
+| Deprecated Swift name | Current role |
 | --- | --- |
-| selected | pcSelected |
-| textOnSelected | pcOnSelected |
-| disabled | pcDisabled |
-| textOnDisabled | pcOnDisabled |
-| borderControl | pcControlBorder |
-| leaderWash | pcLeaderWash |
-| seatEdge property | pcSeatEdge |
-| bandMix | pcBandMix |
-| pipBackdrop | pcPipBackdrop |
+| `selected`, `pcSelected` | `surfaceSelected` |
+| `pcOnSelected` | `textOnSelected` |
+| `disabled`, `pcDisabled` | `surfaceDisabled` |
+| `pcOnDisabled` | `textOnDisabled` |
+| `pcControlBorder` | `borderControl` |
+| `leaderWash`, `pcLeaderWash` | `surfaceLeaderWash` |
+| `seatEdge` (property), `pcSeatEdge` | `borderSeatSwatch` |
+| `bandMix`, `pcBandMix` | `seatBandMix` |
+| `pipBackdrop`, `pcPipBackdrop` | `artPipBackdrop` |
+| `pcSurface` | `surfaceScorecard` |
+| `pcAction` | `accentPrimary` |
+| `pcDestructive` | `accentDanger` |
+| `pcSuccess` | `accentSuccess` |
+| `pcWarning` | `accentHighlight` |
 
 The seat and edge functions select an individual token for a zero-based seat index.
+
+### Old ClubhouseTheme name → PipColor role
+
+Some old names are now palette primitives, and some no longer exist. Use primitives only in `ScoreKeeper/Theme/` and artwork. In feature code, use the `PipColor` role.
+
+| Old | New |
+|---|---|
+| `paper` | `surfacePage` |
+| `paperCard` | `surfaceCard` |
+| `paperSunken` | `surfaceSunken` |
+| `paperElevated` | `surfaceRaised` |
+| `ink` | `textPrimary` |
+| `inkMuted` | `textSecondary` |
+| `rule` | `borderHairline` |
+| `ruleStrong` | `borderStrong` |
+| `onPrimary`, `onFelt` | `textOnAccent` |
+| `onYellow` | `textOnHighlight` |
+| `onButton(_:)` | `textOn(_:)` with a `PipTint` |
+| `felt`, `primaryFill`, `blue` | `accentPrimary` (or `textLink`, `borderFocus`) |
+| `feltDeep`, `blueDeep` | `accentPrimaryStrong` |
+| `danger`, `red` (for delete or end) | `accentDanger` |
+| `lacquer`, `red` (for decoration) | `accentLacquer` |
+| `yellow` | `accentHighlight` |
+| `brass` | `accentLeader` |
+| `panelBorder` | `borderPanel` |
+| `woodgrain` | `borderWood` |
+| `paperShadow` | `shadowCard` |
+| `artShadow` | `shadowArt` |
+| `warmHighlight` | `effectSheen` |
+| `sky` | `artBackdrop` |
 
 If no role fits, do not invent a color. Add a new role token to `ClubhouseTheme.swift`,
 add it to the Doop file, and say so in your summary.
