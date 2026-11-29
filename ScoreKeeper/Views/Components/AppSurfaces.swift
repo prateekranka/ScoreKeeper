@@ -574,7 +574,7 @@ private struct DieScene: UIViewRepresentable {
     let delay: Double
     let reduceMotion: Bool
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> DieCoordinator { DieCoordinator() }
 
     func makeUIView(context: Context) -> SCNView {
         let view = SCNView()
@@ -674,7 +674,7 @@ private struct DieScene: UIViewRepresentable {
         }
     }
 
-    final class Coordinator {
+    final class DieCoordinator {
         var die: SCNNode?
         var lastRoll = 0
     }
