@@ -46,6 +46,8 @@ The PipCount Doop canvas contains the current screens and component library. [Th
 
 Earlier [screen captures](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/screenshots), [OpenDesign exports](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/design), and [design explorations](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/design-explorations) are available at the pre-cleanup revision. The current handwriting preview and App Store screenshot editor are still in this repository.
 
+The [Doop canvas exports](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/docs/doop-export), the retired [claude.ai component library](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/docs/component-library) and the [15 November design-system logs](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/.design-system-evidence-20261115) are kept out of the current tree so that the repository fits in a Claude Project. They are available at commit 1a5bce36.
+
 Install [Git LFS](https://git-lfs.com/) before cloning. For an existing checkout, run `git lfs install` once and `git lfs pull` after updating your branch.
 
 ## Build and run
