@@ -78,14 +78,14 @@ struct PaywallView: View {
 
     private var paywallHeader: some View {
         HStack {
-            Color.clear.frame(width: 44, height: 44)
+            Color.clear.frame(width: 48, height: 48)
             Spacer()
             Text(trialEnded ? "trial ended" : "welcome to pipcount")
                 .font(PipFont.font(.footnote, weight: .bold))
             Spacer()
             Button { storeManager.closePaywall() } label: {
                 Image(systemName: "xmark")
-                    .frame(width: 44, height: 44)
+                    .frame(width: 48, height: 48)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
