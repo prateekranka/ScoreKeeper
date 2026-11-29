@@ -4,9 +4,11 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
 test("the private handwriting link opens without adding test drawings to the collection", async ({ app, screen, browser }) => {
-  const openedSession = browser.waitForResponse("**/api/handwriting/session?writer=*")
-  await app.open("/handwriting")
-  const response = await openedSession
+  await app.open("about:blank")
+  const [response] = await Promise.all([
+    browser.waitForResponse("**/api/handwriting/session?writer=*"),
+    app.open("/handwriting"),
+  ])
   expect(response.status).toBe(200)
   const before = await response.json() as { writerId: string; writerSaved: number; totalSaved: number; writerCount: number }
   await expect(screen.getByLabel("Who’s writing?")).toHaveValue(before.writerId)
