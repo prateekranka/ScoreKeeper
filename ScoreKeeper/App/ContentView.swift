@@ -126,12 +126,10 @@ struct ContentView: View {
             } else {
                 AppTabBar(selection: $router.selectedTab) {
                     ForEach(PipCountTab.allCases, id: \.self) { tab in
-                        PipCountNavigationRoot(tab: tab, router: router)
-                            .tabItem {
-                                Label(tab.title, systemImage: tab.systemImage)
-                                    .accessibilityIdentifier(tab.accessibilityIdentifier)
-                            }
-                            .tag(tab)
+                        Tab(tab.title, systemImage: tab.systemImage, value: tab) {
+                            PipCountNavigationRoot(tab: tab, router: router)
+                        }
+                        .accessibilityIdentifier(tab.accessibilityIdentifier)
                     }
                 }
                 .allowsHitTesting(storeManager.paywallRoute == nil)

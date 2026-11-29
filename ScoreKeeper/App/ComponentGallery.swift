@@ -362,9 +362,9 @@ struct ComponentGallery: View {
             PipCountDie(value: 4, rollCount: 0).frame(width: AppTheme.spacing56, height: AppTheme.spacing56)
             HomeToolButton(tool: .timer, timer: .shared, wide: false) {}
             AppTabBar(selection: $tab) {
-                Text("Home").tabItem { Label("Home", systemImage: "house.fill") }.tag(1)
-                Text("Games").tabItem { Label("Games", systemImage: "dice.fill") }.tag(2)
-                Text("You").tabItem { Label("You", systemImage: "person.crop.circle.fill") }.tag(3)
+                Tab("Home", systemImage: "house.fill", value: 1) { Text("Home") }
+                Tab("Games", systemImage: "dice.fill", value: 2) { Text("Games") }
+                Tab("You", systemImage: "person.crop.circle.fill", value: 3) { Text("You") }
             }
             .frame(height: 224)
             PipCountIslandLabel(title: "Games", systemImage: "dice", showTitle: true)

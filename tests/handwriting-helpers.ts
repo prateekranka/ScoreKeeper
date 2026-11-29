@@ -34,6 +34,7 @@ export async function tapTab(screen: Screen, name: string): Promise<void> {
   const identifier = {
     Home: 'tab_home',
     Games: 'tab_games',
+    You: 'tab_you',
     Players: 'tab_players',
     More: 'legal_support_button',
   }[name];
@@ -44,15 +45,15 @@ export async function tapTab(screen: Screen, name: string): Promise<void> {
   await expect(tab).toBeSelected();
 }
 
-/** Scroll a surface until a control's full frame sits above its floating tab dock. */
 export async function scrollControlAboveTabDock(
   screen: Screen,
   control: Locator,
   dockTestId: string,
   description: string,
+  viewport?: Locator,
 ): Promise<void> {
   const dock = screen.getByTestId(dockTestId, { visible: true }).last();
-  await scrollControlAboveFixedControl(screen, control, dock, description);
+  await scrollControlAboveFixedControl(screen, control, dock, description, viewport);
 }
 
 /** Scroll a surface until the target sits fully above a pinned bottom action. */
@@ -61,6 +62,7 @@ export async function scrollControlAboveFixedControl(
   control: Locator,
   fixedControl: Locator,
   description: string,
+  viewport?: Locator,
 ): Promise<void> {
   for (let attempt = 0; attempt <= 6; attempt += 1) {
     if (!(await control.isVisible())) await screen.scrollUntilVisible(control);
@@ -70,13 +72,25 @@ export async function scrollControlAboveFixedControl(
       throw new Error(`${description} or its pinned control has no usable accessibility frame`);
     }
     if (dockFrame.x >= frame.x + frame.width || frame.x >= dockFrame.x + dockFrame.width) return;
-    const top = 24;
-    const bottom = dockFrame.y - 8;
+    const scrollFrame = await viewport?.boundingBox();
+    if (viewport && !scrollFrame) throw new Error(`${description} has no usable scroll viewport`);
+    let top = Math.max(24, scrollFrame?.y ?? 0);
+    let bottom = dockFrame.y - 8;
+    if (scrollFrame) {
+      const scrollBottom = scrollFrame.y + scrollFrame.height;
+      if (dockFrame.y < scrollFrame.y + scrollFrame.height / 2) {
+        top = Math.max(top, dockFrame.y + dockFrame.height + 8);
+        bottom = scrollBottom;
+      } else {
+        bottom = Math.min(bottom, scrollBottom);
+      }
+    }
+    if (bottom - top < 44) throw new Error(`${description} has no usable space beside its pinned control`);
     const fits = frame.height <= bottom - top;
     const targetTop = fits ? frame.y : frame.y + frame.height / 2 - 22;
     const targetBottom = fits ? frame.y + frame.height : targetTop + 44;
     if (targetTop >= top && targetBottom <= bottom) return;
-    if (attempt === 6) throw new Error(`${description} stayed partly behind its pinned control after 6 scrolls`);
+    if (attempt === 6) throw new Error(`${description} could not clear its pinned control after 6 scrolls`);
     const forward = targetBottom > bottom;
     const overflow = forward ? targetBottom - bottom : top - targetTop;
     const distance = Math.min(120, Math.max(24, overflow + 8), (bottom - top) / 2);

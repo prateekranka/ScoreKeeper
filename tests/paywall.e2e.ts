@@ -10,6 +10,13 @@ beforeEach(async ({ device }) => {
   await device.installApp();
 });
 
+async function openSettings(screen: Screen): Promise<void> {
+  await tapTab(screen, 'You');
+  const settings = screen.getByTestId('legal_support_button', { visible: true });
+  if (!(await settings.isVisible())) await screen.scrollUntilVisible(settings);
+  await tapNativeControl(screen, settings);
+}
+
 async function revealContent(screen: Screen, restore: Locator): Promise<void> {
   const scroll = screen.getByTestId('paywall_content_scroll');
   await scroll.scrollUntilVisible(restore);
@@ -83,7 +90,7 @@ test('fresh install shows onboarding, main paywall, one exit gift, then Home', a
   await tapNativeControl(screen, screen.getByTestId('paywall_close_button'));
   await expect(start).toBeVisible();
   await expect(screen.getByTestId('paywall_gift')).toBeHidden();
-  await tapTab(screen, 'More');
+  await openSettings(screen);
   await expect(screen.getByTestId('theme_light_button')).toBeVisible();
   await expect(screen.getByTestId('more_upgrade_button')).toBeVisible();
   await expect(screen.getByText(/^\d+ free games? left$/)).toBeHidden();
@@ -98,7 +105,7 @@ test('converted user can start a game without a paywall', async ({ app, screen, 
   await device.openApp(bundleId, { relaunch: true, launchArguments: [...baseArguments, '-unlock-pro'] });
   await expect(screen.getByTestId('new_game_button')).toBeVisible();
   await expect(screen.getByTestId('paywall_main')).toBeHidden();
-  await tapTab(screen, 'More');
+  await openSettings(screen);
   await expect(screen.getByTestId('theme_light_button')).toBeVisible();
   await expect(screen.getByTestId('more_upgrade_button')).toBeHidden();
   await expect(screen.getByTestId('pro_unlocked_status')).toBeHidden();
@@ -127,11 +134,11 @@ test('grandfathered user keeps remaining starts and exhausted user keeps Home', 
   await expect(screen.getByTestId('new_game_button')).toBeVisible();
 });
 
-test('More shows free-game counts only at the grandfathered three-game threshold', async ({ app, screen, device }) => {
+test('Settings shows free-game counts only at the grandfathered three-game threshold', async ({ app, screen, device }) => {
   for (const started of [21, 22, 24, 25]) {
     await device.openApp(bundleId, { relaunch: true, launchArguments: [...baseArguments, '-grandfathered', String(started)] });
     await expect(screen.getByTestId('new_game_button')).toBeVisible();
-    await tapTab(screen, 'More');
+    await openSettings(screen);
     await expect(screen.getByTestId('theme_light_button')).toBeVisible();
     await expect(screen.getByTestId('more_upgrade_button')).toBeVisible();
     const count = screen.getByText(/^\d+ free games? left$/);
@@ -145,7 +152,7 @@ test('More shows free-game counts only at the grandfathered three-game threshold
   }
   await device.openApp(bundleId, { relaunch: true, launchArguments: [...baseArguments, '-grandfathered', '25', '-unlock-pro'] });
   await expect(screen.getByTestId('new_game_button')).toBeVisible();
-  await tapTab(screen, 'More');
+  await openSettings(screen);
   await expect(screen.getByTestId('theme_light_button')).toBeVisible();
   await expect(screen.getByTestId('more_upgrade_button')).toBeHidden();
   await expect(screen.getByText(/^\d+ free games? left$/)).toBeHidden();
@@ -155,7 +162,7 @@ test('active trial grants access and gift launch opens only the gift paywall', a
   await device.openApp(bundleId, { relaunch: true, launchArguments: [...baseArguments, '-trial-active'] });
   await expect(screen.getByTestId('new_game_button')).toBeVisible();
   await expect(screen.getByTestId('paywall_main')).toBeHidden();
-  await tapTab(screen, 'More');
+  await openSettings(screen);
   await expect(screen.getByTestId('theme_light_button')).toBeVisible();
   await expect(screen.getByTestId('more_upgrade_button')).toBeHidden();
   await expect(screen.getByText('PipCount Pro', { exact: true })).toBeHidden();

@@ -136,9 +136,9 @@ struct AppSlider: View {
     }
 }
 
-struct AppTabBar<Selection: Hashable, Content: View>: View {
+struct AppTabBar<Selection: Hashable, Content: TabContent>: View where Content.TabValue == Selection {
     @Binding var selection: Selection
-    @ViewBuilder var content: Content
+    @TabContentBuilder<Selection> var content: Content
 
     var body: some View {
         TabView(selection: $selection) { content }
@@ -181,8 +181,8 @@ struct AppTabBar<Selection: Hashable, Content: View>: View {
 
 #Preview("App tab bar") {
     AppTabBar(selection: .constant(1)) {
-        Text("Home").tabItem { Label("Home", systemImage: "house") }.tag(1)
-        Text("Games").tabItem { Label("Games", systemImage: "dice") }.tag(2)
+        Tab("Home", systemImage: "house", value: 1) { Text("Home") }
+        Tab("Games", systemImage: "dice", value: 2) { Text("Games") }
     }
 }
 #endif

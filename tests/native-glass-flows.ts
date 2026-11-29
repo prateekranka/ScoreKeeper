@@ -145,7 +145,7 @@ export async function startGameFromHome(
   await tapTab(screen, 'Games');
   const tile = screen.getByTestId(gameTiles[kind]);
   if (options.device) await scrollMainContent(screen, options.device, tile, 'down');
-  else await scrollControlAboveTabDock(screen, tile, 'tab_games', `${kind} game tile`);
+  else await scrollControlAboveTabDock(screen, tile, 'tab_games', `${kind} game tile`, screen.getByTestId('games_content_scroll'));
   await expect(tile).toBeVisible();
   await captureState(app, `${prefix}-game-picker`, `game picker before ${kind}`);
   await tile.tap();
