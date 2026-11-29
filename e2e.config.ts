@@ -12,6 +12,8 @@ function poolDevice(envName: string): string {
     throw new Error(`${envName} is not set. Get a pool simulator first:\n  ${acquire}\nNever create or clone a simulator for a run.`);
   }
   if (/^[0-9A-F]{8}-[0-9A-F]{16}$/i.test(udid)) return udid; // physical device
+  // GitHub Actions runners are temporary machines that set up their own simulator; the pool is only for local Macs.
+  if (process.env.GITHUB_ACTIONS === 'true') return udid;
   let pool: string[] = [];
   try {
     pool = readFileSync(`${homedir()}/.config/sim-guard/pool`, 'utf8')
