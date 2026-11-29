@@ -6,7 +6,7 @@
 EXTENDS Integers, FiniteSets
 
 Players == {"ann", "bo"}           \* session.players (minimum is 2)
-Order   == <<"ann", "bo">>          \* session.players order, for firstIndex(where:)
+Order   == <<"ann", "bo">>          \* playersInSeatOrder, for firstIndex(where:)
 Idx     == 1..2
 MaxReq  == 4                        \* bound on recognitionRequestID (CONSTRAINT)
 
@@ -127,7 +127,10 @@ AcceptEffect(value) ==
   IN /\ scores' = s
      /\ req' = req + 1
      /\ IF next # {}
-          THEN /\ \E i \in next : \A j \in next : i <= j /\ SwitchEffect(i)
+          \* Cover decks pick the first unscored seat; the scoreboard sheet
+          \* picks the next unscored player in standings order. Any unscored
+          \* player covers both.
+          THEN /\ \E i \in next : SwitchEffect(i)
                /\ UNCHANGED <<exiting, saveAlert, saves, open>>
           ELSE /\ entry' = "drawing" /\ owner' = "none" /\ UNCHANGED idx
                /\ IF inline
@@ -159,6 +162,14 @@ YouClearTheScore ==   \* clear(for:), only while canClear
   /\ req' = req + 1 /\ entry' = "drawing" /\ owner' = "none"
   /\ scores' = [scores EXCEPT ![Cur] = "none"]
   /\ UNCHANGED <<inline, reduceMotion, idx, active, capture, inflight, exiting, saveAlert, saves, open>>
+
+\* Scoreboard sheet closes (swipe down or "done"): closeSheet() calls
+\* redraw() when a reading or ink is left. The sheet cannot close while
+\* recognizing (interactiveDismissDisabled). Confirmed scores stay.
+YouCloseTheSheet ==
+  /\ Live /\ ~exiting /\ inline /\ entry # "recognizing"
+  /\ req' = req + 1 /\ entry' = "drawing" /\ owner' = "none"
+  /\ UNCHANGED <<inline, reduceMotion, idx, scores, active, capture, inflight, exiting, saveAlert, saves, open>>
 
 YouPickAnotherPlayer == \* switchPlayer(to:), only while canSwitchPlayer
   /\ Live /\ ~exiting /\ entry # "recognizing"
@@ -203,7 +214,7 @@ Done == ~open /\ UNCHANGED vars
 Next ==
   \/ YouAskToReadTheScore \/ TheCanvasIsCaptured \/ TheReaderAnswers
   \/ YouConfirmTheReading \/ YouTypeItInstead \/ YouConfirmTheTypedScore
-  \/ YouRedraw \/ YouClearTheScore \/ YouPickAnotherPlayer
+  \/ YouRedraw \/ YouClearTheScore \/ YouPickAnotherPlayer \/ YouCloseTheSheet
   \/ YouTapSaveRound \/ YouRetryTheSave \/ YouDismissTheSaveError
   \/ YouCancel \/ TheDeckCloses \/ Done
 

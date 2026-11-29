@@ -9,12 +9,12 @@ struct GameTypeTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
                 if rebuilt {
                     GameTypeArtwork(gameType: gameType)
                         .frame(height: 96)
-                        .background(ClubhouseTheme.sky)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .background(PipColor.surfaceTint)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
                 }
                 HStack(alignment: .top) {
                     Text(gameType.displayName.lowercased())
@@ -22,18 +22,18 @@ struct GameTypeTile: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Image(systemName: "arrow.right")
-                        .font(MallowFont.font(.headline, weight: .bold))
+                        .font(PipFont.font(.headline, weight: .bold))
                         .accessibilityHidden(true)
                 }
                 Spacer(minLength: 0)
                 Text(gameType.subtitle.lowercased())
-                    .font(MallowFont.font(.subheadline, weight: .bold))
+                    .font(PipFont.font(.subheadline, weight: .bold))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(rebuilt ? ClubhouseTheme.ink : (gameType == .whatsForDinner ? ClubhouseTheme.onYellow : ClubhouseTheme.onPrimary))
-            .padding(16)
+            .foregroundStyle(rebuilt ? PipColor.textPrimary : (gameType == .whatsForDinner ? PipColor.textOnHighlight : PipColor.textOnAccent))
+            .padding(AppTheme.spacingMedium)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-            .background(rebuilt ? ClubhouseTheme.paperCard : tileColor, in: UnevenRoundedRectangle(topLeadingRadius: rebuilt ? 20 : 0, bottomLeadingRadius: rebuilt ? 20 : 0, bottomTrailingRadius: rebuilt ? 20 : (gameType == .generic ? 72 : 0), topTrailingRadius: rebuilt ? 20 : 0))
+            .background(rebuilt ? PipColor.surfaceCard : tileColor, in: UnevenRoundedRectangle(topLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : (gameType == .generic ? AppTheme.tileTrailingRadius : 0), topTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
@@ -43,9 +43,9 @@ struct GameTypeTile: View {
 
     private var tileColor: Color {
         switch gameType {
-        case .generic: return ClubhouseTheme.blue
-        case .phase10: return ClubhouseTheme.red
-        case .whatsForDinner: return ClubhouseTheme.yellow
+        case .generic: return PipColor.tintBlue
+        case .phase10: return PipColor.tintRed
+        case .whatsForDinner: return PipColor.tintYellow
         }
     }
 
@@ -144,7 +144,7 @@ struct GameTypeArtwork: View {
                 .position(x: size.width * 0.55, y: size.height * 0.31)
                 .tileArtMotion(active: isActive, index: 4, entry: CGSize(width: -32, height: 0), scale: 0.58)
 
-            BauhausStarburst(color: ClubhouseTheme.paperCard, size: min(size.width, size.height) * 0.20)
+            BauhausStarburst(tone: .paper, size: min(size.width, size.height) * 0.20)
                 .position(x: size.width * 0.40, y: size.height * 0.35)
                 .rotationEffect(.degrees(wave(time, phase: 2.0, amplitude: 8)))
                 .tileArtMotion(active: isActive, index: 5, entry: CGSize(width: -18, height: -18), rotation: -20, scale: 0.28)
@@ -171,7 +171,7 @@ struct GameTypeArtwork: View {
             .position(x: size.width * 0.50, y: size.height * 0.51)
 
             Text("10")
-                .font(MallowFont.font(size: min(size.width, size.height) * 0.34, weight: .black))
+                .font(PipFont.font(size: min(size.width, size.height) * 0.34, weight: .black))
                 .monospacedDigit()
                 .foregroundStyle(ClubhouseTheme.ink)
                 .position(x: size.width * 0.50, y: size.height * 0.51 + wave(time, phase: 0.7, amplitude: 3))
@@ -328,3 +328,13 @@ private extension View {
         )
     }
 }
+
+#if DEBUG
+#Preview("Game type tile") {
+    GameTypeTile(gameType: .generic, action: {}, rebuilt: true)
+}
+
+#Preview("Game type artwork") {
+    GameTypeArtwork(gameType: .generic)
+}
+#endif

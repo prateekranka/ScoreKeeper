@@ -39,7 +39,7 @@ struct ScoringView: View {
                 ToolbarItem(placement: .principal) {
                     Text(session.gameType.displayName.lowercased())
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                 }
             }
             if !usesIsland || session.gameType == .generic {
@@ -51,7 +51,7 @@ struct ScoringView: View {
                     }
                     .accessibilityLabel("Home")
                     .accessibilityIdentifier("scoring_home_button")
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -60,7 +60,7 @@ struct ScoringView: View {
                     }
                     .accessibilityIdentifier("end_game_button")
                     .font(AppFonts.body)
-                    .foregroundStyle(ClubhouseTheme.red)
+                    .foregroundStyle(PipColor.textDanger)
                 }
             }
         }

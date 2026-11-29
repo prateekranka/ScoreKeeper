@@ -7,8 +7,12 @@ extension Int {
     }
 }
 
-enum AppButtonRole {
-    case primary(Color)
+enum AppButtonRole: Hashable {
+    case primary
+    case red
+    case green
+    case ink
+    case highlight
     case secondary
     case destructive
 }
@@ -19,21 +23,21 @@ struct AppSectionHeader: View {
     var systemImage: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: AppTheme.spacing4) {
             if let systemImage {
                 Label(title, systemImage: systemImage)
                     .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
             } else {
                 Text(title)
                     .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
             }
 
             if let subtitle {
                 Text(subtitle)
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,26 +54,26 @@ struct ReleaseSheetHeader<Trailing: View>: View {
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacing12))
+            : AnyLayout(HStackLayout(spacing: AppTheme.spacing12))
         layout {
             Image(systemName: systemImage)
-                .font(MallowFont.font(.headline, weight: .semibold))
-                .foregroundStyle(ClubhouseTheme.blue)
+                .font(PipFont.font(.headline, weight: .semibold))
+                .foregroundStyle(PipColor.textLink)
                 .frame(width: 42, height: 42)
-                .background(ClubhouseTheme.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(PipColor.accentPrimary.opacity(0.10), in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius14, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(ClubhouseTheme.blue.opacity(0.12), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadius14, style: .continuous)
+                        .strokeBorder(PipColor.accentPrimary.opacity(0.12), lineWidth: 1)
                 }
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                 titleText
 
                 Text(subtitle)
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
             }
 
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppTheme.spacingSmall) }
@@ -83,12 +87,12 @@ struct ReleaseSheetHeader<Trailing: View>: View {
         if let titleIdentifier {
             Text(title)
                 .font(AppFonts.headline)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .accessibilityIdentifier(titleIdentifier)
         } else {
             Text(title)
                 .font(AppFonts.headline)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
         }
     }
 }
@@ -118,49 +122,68 @@ struct AppActionButton<LabelContent: View>: View {
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 56)
                 .padding(.horizontal, AppTheme.spacingMedium)
-                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 9 : 0)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? AppTheme.spacing9 : 0)
                 .foregroundStyle(foregroundStyle)
-                .background(backgroundStyle)
+                .background(backgroundStyle, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous))
                 .overlay {
-                    Rectangle()
-                        .strokeBorder(strokeStyle, lineWidth: role.isSecondary ? 1 : 0)
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous)
+                        .strokeBorder(strokeStyle, lineWidth: 1)
                 }
+                .shadow(color: shadowStyle, radius: role.isSecondary ? 4 : 6, y: role.isSecondary ? 4 : 7)
         }
         .buttonStyle(PressableButtonStyle())
 
     }
 
     private var foregroundStyle: Color {
-        guard isEnabled else { return ClubhouseTheme.inkMuted }
+        guard isEnabled else { return PipColor.textSecondary }
         return switch role {
-        case .primary(let color):
-            ClubhouseTheme.onButton(color)
+        case .primary, .red, .green:
+            PipColor.textOnAccent
+        case .ink:
+            PipColor.textOnInverse
+        case .highlight:
+            PipColor.textOnHighlight
         case .destructive:
-            ClubhouseTheme.onFelt
+            PipColor.textOnAccent
         case .secondary:
-            ClubhouseTheme.ink
+            PipColor.textPrimary
         }
     }
 
     private var backgroundStyle: AnyShapeStyle {
-        guard isEnabled else { return AnyShapeStyle(ClubhouseTheme.paperCard) }
+        guard isEnabled else { return AnyShapeStyle(PipColor.surfaceCard) }
         return switch role {
-        case .primary(let color):
-            AnyShapeStyle(color)
+        case .primary:
+            AnyShapeStyle(PipColor.accentPrimary)
+        case .red:
+            AnyShapeStyle(PipColor.tintRed)
+        case .green:
+            AnyShapeStyle(PipColor.tintGreen)
+        case .ink:
+            AnyShapeStyle(PipColor.surfaceInverse)
+        case .highlight:
+            AnyShapeStyle(PipColor.accentHighlight)
         case .secondary:
-            AnyShapeStyle(ClubhouseTheme.paperCard)
+            AnyShapeStyle(PipColor.surfaceCard)
         case .destructive:
-            AnyShapeStyle(ClubhouseTheme.danger)
+            AnyShapeStyle(PipColor.accentDanger)
         }
     }
 
+    /// Canvas `AppActionButton`: 1 pt sheen edge; secondary uses the control border.
     private var strokeStyle: Color {
         switch role {
         case .secondary:
-            ClubhouseTheme.panelBorder
+            PipColor.borderControl
         default:
-            ClubhouseTheme.warmHighlight.opacity(0.26)
+            PipColor.effectSheen
         }
+    }
+
+    private var shadowStyle: Color {
+        guard isEnabled else { return .clear }
+        return role.isSecondary ? PipColor.shadowCard.opacity(0.45) : PipColor.shadowCard
     }
 }
 
@@ -203,10 +226,10 @@ struct AppGlassModifier: ViewModifier {
     func body(content: Content) -> some View {
         if reduceTransparency {
             content
-                .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .background(PipColor.surfaceCard, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(ClubhouseTheme.ruleStrong, lineWidth: 1)
+                        .strokeBorder(PipColor.borderStrong, lineWidth: 1)
                 }
         } else if #available(iOS 26.0, *) {
             if isInteractive {
@@ -219,7 +242,7 @@ struct AppGlassModifier: ViewModifier {
                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(ClubhouseTheme.warmHighlight.opacity(0.52), lineWidth: 1)
+                        .strokeBorder(PipColor.effectSheen.opacity(0.52), lineWidth: 1)
                 }
         }
     }
@@ -249,11 +272,11 @@ struct StaggeredEntranceModifier: ViewModifier {
 
 // MARK: - Primary Navigation
 
+/// Root destinations, from the canvas AppTabBar: Home, Games and You.
 enum PipCountTab: String, CaseIterable {
     case home
     case games
-    case history
-    case stats
+    case you
 
     var accessibilityIdentifier: String {
         "tab_\(rawValue)"
@@ -265,10 +288,9 @@ enum PipCountTab: String, CaseIterable {
 
     var systemImage: String {
         switch self {
-        case .home: return "house"
-        case .games: return "square.grid.2x2"
-        case .history: return "clock.arrow.circlepath"
-        case .stats: return "chart.bar"
+        case .home: return "house.fill"
+        case .games: return "dice.fill"
+        case .you: return "person.crop.circle.fill"
         }
     }
 
@@ -328,11 +350,11 @@ struct PipCountIsland<Content: View>: View {
 
     var body: some View {
         glassGroup {
-            HStack(spacing: 6) {
+            HStack(spacing: AppTheme.spacingXSmall) {
                 content
             }
-            .padding(6)
-            .appGlass(cornerRadius: 100, isInteractive: true)
+            .padding(AppTheme.spacingXSmall)
+            .appGlass(cornerRadius: AppTheme.cornerRadius100, isInteractive: true)
             .fixedSize()
         }
         .fixedSize()
@@ -369,16 +391,16 @@ struct PipCountIslandLabel: View {
     var showTitle = false
 
     var body: some View {
-        VStack(spacing: 1) {
+        VStack(spacing: AppTheme.spacing1) {
             Image(systemName: systemImage)
-                .font(.system(size: min(iconSize, 28), weight: .regular))
+                .font(AppFonts.systemFont(size: min(iconSize, AppTheme.icon28), weight: .regular))
             if showTitle {
-                Text(title).font(MallowFont.font(.caption2, weight: .bold))
+                Text(title).font(PipFont.font(.caption2, weight: .bold))
             }
         }
         .frame(width: 56, height: 56)
-        .foregroundStyle(isSelected ? ClubhouseTheme.onPrimary : ClubhouseTheme.ink)
-        .background(isSelected ? ClubhouseTheme.blue : ClubhouseTheme.paperCard, in: Capsule())
+        .foregroundStyle(isSelected ? PipColor.textOnAccent : PipColor.textPrimary)
+        .background(isSelected ? PipColor.accentPrimary : PipColor.surfaceCard, in: Capsule())
         .accessibilityLabel(title)
     }
 }
@@ -412,12 +434,12 @@ private struct PipCountIslandOverlay<Actions: View>: ViewModifier {
                     PipCountIsland { actions }
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { islandHeight = $0 }
                         .padding(.trailing, AppTheme.spacingMedium)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, AppTheme.spacing8)
                         .ignoresSafeArea(.container, edges: railInset > 0 ? .trailing : [])
                 }
             }
             .background {
-                if usesIsland { ClubhouseTheme.paper.ignoresSafeArea() }
+                if usesIsland { PipColor.surfacePage.ignoresSafeArea() }
             }
     }
 }
@@ -469,15 +491,15 @@ struct PipCountDiceTool: View {
                 ForEach(1...2, id: \.self) { number in
                     Button("\(number)") { count = number }
                         .font(AppFonts.headline)
-                        .foregroundStyle(count == number ? ClubhouseTheme.onYellow : ClubhouseTheme.ink)
+                        .foregroundStyle(count == number ? PipColor.textOnHighlight : PipColor.textPrimary)
                         .frame(minWidth: 44, minHeight: 44)
-                        .background(count == number ? ClubhouseTheme.yellow : ClubhouseTheme.paperCard)
-                        .overlay(Rectangle().stroke(ClubhouseTheme.ruleStrong, lineWidth: 1))
+                        .background(count == number ? PipColor.accentHighlight : PipColor.surfaceCard)
+                        .overlay(Rectangle().stroke(PipColor.borderStrong, lineWidth: 1))
                         .accessibilityAddTraits(count == number ? .isSelected : [])
                         .disabled(rolling)
                 }
             }
-            HStack(spacing: 20) {
+            HStack(spacing: AppTheme.spacing20) {
                 ForEach(0..<count, id: \.self) { index in
                     Button(action: roll) {
                         PipCountDie(value: values[index], rollCount: rollCount, delay: Double(index) * 0.112)
@@ -491,12 +513,12 @@ struct PipCountDiceTool: View {
             Text("total \(values.prefix(count).reduce(0, +))")
                 .font(AppFonts.title)
                 .accessibilityIdentifier("dice_total")
-            AppActionButton(role: .primary(ClubhouseTheme.yellow), action: roll) {
+            AppActionButton(role: .highlight, action: roll) {
                 Text("roll")
             }
             .disabled(rolling)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("last rolls · newest first").font(AppFonts.label).foregroundStyle(ClubhouseTheme.inkMuted)
+            VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                Text("last rolls · newest first").font(AppFonts.label).foregroundStyle(PipColor.textSecondary)
                 if history.isEmpty {
                     Text("no rolls yet").font(AppFonts.label)
                 } else {
@@ -639,14 +661,14 @@ private struct DieScene: UIViewRepresentable {
     private func faceImage(_ face: Int) -> UIImage {
         let spots: [[Int]] = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]
         return UIGraphicsImageRenderer(size: CGSize(width: 256, height: 256)).image { context in
-            UIColor(red: 0.97, green: 0.77, blue: 0, alpha: 1).setFill()
+            PipDiceArtwork.face.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 256, height: 256))
             for spot in spots[face - 1] {
                 let x = CGFloat(spot % 3) * 65 + 48
                 let y = CGFloat(spot / 3) * 65 + 48
-                UIColor(red: 0.65, green: 0.47, blue: 0, alpha: 1).setFill()
+                PipDiceArtwork.rim.setFill()
                 context.cgContext.fillEllipse(in: CGRect(x: x, y: y + 3, width: 30, height: 30))
-                UIColor(white: 0.08, alpha: 1).setFill()
+                PipDiceArtwork.pip.setFill()
                 context.cgContext.fillEllipse(in: CGRect(x: x, y: y, width: 30, height: 30))
             }
         }
@@ -704,19 +726,19 @@ struct PipCountTimerTool: View {
         VStack(spacing: AppTheme.spacingMedium) {
             TimelineView(.periodic(from: .now, by: 0.1)) { context in
                 let remaining = timer.remaining(at: context.date)
-                let tint = remaining <= 10 ? ClubhouseTheme.red : ClubhouseTheme.ink
-                VStack(spacing: 12) {
+                let tint = remaining <= 10 ? PipColor.accentUrgent : PipColor.textPrimary
+                VStack(spacing: AppTheme.spacing12) {
                     ZStack {
-                        Circle().stroke(ClubhouseTheme.rule, lineWidth: 5)
+                        Circle().stroke(PipColor.borderHairline, lineWidth: 5)
                         Circle().trim(from: 0, to: timer.fraction(at: context.date))
                             .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        HStack(spacing: 0) {
+                        HStack(spacing: AppTheme.spacingNone) {
                             ForEach(Array(timer.formatted(at: context.date).enumerated()), id: \.offset) { _, character in
                                 Text(String(character)).frame(width: character == ":" ? 20 : 38)
                             }
                         }
-                        .font(MallowFont.font(size: 60, weight: .black, relativeTo: .largeTitle))
+                        .font(AppFonts.size(AppFonts.size60, weight: .black, relativeTo: .largeTitle))
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(tint)
                         .accessibilityElement(children: .ignore)
@@ -726,38 +748,75 @@ struct PipCountTimerTool: View {
                     if remaining == 0 {
                         Text("time's up")
                             .font(AppFonts.headline)
-                            .foregroundStyle(ClubhouseTheme.red)
-                            .padding(8)
-                            .overlay(Rectangle().stroke(ClubhouseTheme.red, lineWidth: 2))
+                            .foregroundStyle(PipColor.textDanger)
+                            .padding(AppTheme.spacing8)
+                            .overlay(Rectangle().stroke(PipColor.accentUrgent, lineWidth: 2))
                     }
                 }
             }
-            let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: AppTheme.spacing8)) : AnyLayout(HStackLayout(spacing: AppTheme.spacing8))
             layout {
                 ForEach([30, 60, 120], id: \.self) { seconds in
                     Button(seconds == 30 ? "30s" : seconds == 60 ? "1m" : "2m") { timer.set(seconds) }
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(ClubhouseTheme.paperCard, in: Capsule())
-                        .overlay(Capsule().stroke(ClubhouseTheme.panelBorder))
+                        .background(PipColor.surfaceCard, in: Capsule())
+                        .overlay(Capsule().stroke(PipColor.borderPanel))
                 }
             }
             layout {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let running = timer.endDate != nil && timer.remaining(at: context.date) > 0
-                    AppActionButton(role: .primary(ClubhouseTheme.red), action: timer.toggle) {
+                    AppActionButton(role: .red, action: timer.toggle) {
                         Label(running ? "pause" : "start", systemImage: running ? "pause.fill" : "play.fill")
                     }
                     .disabled(timer.remaining(at: context.date) == 0)
                 }
                 Button("reset") { timer.set(60) }
                     .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(ClubhouseTheme.paperCard)
-                    .overlay(Rectangle().stroke(ClubhouseTheme.panelBorder))
+                    .background(PipColor.surfaceCard)
+                    .overlay(Rectangle().stroke(PipColor.borderPanel))
             }
         }
     }
 }
+
+#if DEBUG
+#Preview("App action button") {
+    AppActionButton(role: .primary, action: {}) { Text("Start game") }.padding(AppTheme.spacingMedium)
+}
+
+#Preview("App section header") {
+    AppSectionHeader(title: "Game night", subtitle: "Your crew", systemImage: "dice")
+}
+
+#Preview("Release sheet header") {
+    ReleaseSheetHeader(title: "Roll dice", subtitle: "One or two dice", systemImage: "dice")
+}
+
+#Preview("Navigation island") {
+    PipCountIsland {
+        PipCountIslandButton(title: "Home", systemImage: "house", identifier: "preview_home", isSelected: true) {}
+        PipCountBackButton().environment(NavigationRouter())
+    }
+}
+
+#Preview("Navigation island label") {
+    PipCountIslandLabel(title: "Games", systemImage: "dice", showTitle: true)
+}
+
+#Preview("Die") {
+    PipCountDie(value: 4, rollCount: 0)
+}
+
+#Preview("Dice tool") {
+    PipCountDiceTool()
+}
+
+#Preview("Timer tool") {
+    PipCountTimerTool()
+}
+#endif

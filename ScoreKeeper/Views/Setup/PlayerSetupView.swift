@@ -54,21 +54,21 @@ struct PlayerSetupView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: AppTheme.spacing18) {
                 SetupPlayerHeader(gameType: gameType)
                     .pipCountRailHeader()
                     .staggeredEntrance(visible: contentVisible, index: 0)
 
                 responsiveForm
             }
-            .padding(20)
+            .padding(AppTheme.spacing20)
             .frame(maxWidth: .infinity, minHeight: 500, alignment: .topLeading)
-            .background(ClubhouseTheme.blue)
-            .padding(.bottom, 72)
+            .background(PipColor.tintBlue)
+            .padding(.bottom, AppTheme.spacing72)
             .pipCountPageContent(maxWidth: 980)
             .pipCountScrollContent()
         }
-        .background(ClubhouseTheme.blue)
+        .background(PipColor.tintBlue)
         .navigationTitle("add players")
         .navigationBarTitleDisplayMode(.inline)
         .pipCountIsland {
@@ -84,18 +84,18 @@ struct PlayerSetupView: View {
                         Spacer()
                         Image(systemName: "arrow.right")
                     }
-                    .font(MallowFont.font(.body, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 16)
+                    .font(PipFont.font(.body, weight: .bold))
+                    .foregroundStyle(PipColor.textOnAccent)
+                    .padding(.horizontal, AppTheme.spacingMedium)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .overlay(Rectangle().stroke(Color.white, lineWidth: 2))
+                    .overlay(Rectangle().stroke(PipColor.textOnAccent, lineWidth: 2))
                     .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("start_game_button")
                 .disabled(!canStart)
                 .opacity(canStart ? 1 : 0.55)
-                .padding(20)
-                .background(ClubhouseTheme.blue)
+                .padding(AppTheme.spacing20)
+                .background(PipColor.tintBlue)
             }
         }
         .sheet(isPresented: $showRoster) {
@@ -207,21 +207,21 @@ struct PlayerSetupView: View {
         if let validationMessage {
             HStack(spacing: AppTheme.spacingSmall) {
                 Rectangle()
-                    .fill(ClubhouseTheme.red)
+                    .fill(PipColor.accentDanger)
                     .frame(width: 8, height: 8)
                     .rotationEffect(.degrees(45))
 
                 Text(validationMessage)
-                    .font(MallowFont.font(.body, weight: .semibold))
-                    .foregroundStyle(Color.white)
+                    .font(PipFont.font(.body, weight: .semibold))
+                    .foregroundStyle(PipColor.textOnAccent)
 
                 Spacer(minLength: 0)
             }
             .padding(AppTheme.spacingSmall)
-            .background(ClubhouseTheme.blue)
+            .background(PipColor.tintBlue)
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.red.opacity(0.22), lineWidth: 1)
+                    .strokeBorder(PipColor.accentDanger.opacity(0.22), lineWidth: 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -316,210 +316,3 @@ struct PlayerSetupView: View {
 }
 
 // MARK: - Subviews
-
-private struct SetupPlayerHeader: View {
-    let gameType: GameType
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(gameType.displayName)
-                .font(MallowFont.font(.subheadline))
-            Text("add players")
-                .font(AppFonts.hero)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(ClubhouseTheme.onPrimary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct SavedPlayersBar: View {
-    let names: [String]
-    let cleanedNames: [String]
-    let onTap: ([String]) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            AppSectionHeader(
-                title: "your crew",
-                systemImage: "person.crop.circle.badge.plus"
-            )
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: AppTheme.spacingSmall) {
-                    ForEach(names, id: \.self) { name in
-                        let alreadyAdded = cleanedNames.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
-                        Button {
-                            onTap([name])
-                        } label: {
-                            PaperChip(isSelected: alreadyAdded) {
-                                Label(name, systemImage: alreadyAdded ? "checkmark.circle.fill" : "plus.circle.fill")
-                            }
-                        }
-                        .buttonStyle(PressableButtonStyle())
-                        .disabled(alreadyAdded)
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .background(ClubhouseTheme.paperCard)
-    }
-}
-
-private struct PlayerNameFields: View {
-    @Binding var playerNames: [String]
-    var focusedIndex: FocusState<Int?>.Binding
-    let gameType: GameType
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("your crew · \(playerNames.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count) players")
-                        .font(MallowFont.font(.footnote, weight: .bold))
-                        .foregroundStyle(Color.white)
-                    Text("tap a name to edit a player")
-                        .font(AppFonts.label)
-                        .foregroundStyle(Color.white)
-                }
-
-                Spacer()
-
-                Text("\(playerNames.count)")
-                    .font(AppFonts.scoreSmall)
-                    .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.ink)
-            }
-
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 6)], spacing: 6) {
-                ForEach(playerNames.indices, id: \.self) { index in
-                    PlayerNameRow(
-                        name: $playerNames[index],
-                        index: index,
-                        canRemove: playerNames.count > 2,
-                        focusedIndex: focusedIndex,
-                        onRemove: { removePlayer(at: index) }
-                    )
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
-        }
-    }
-
-    private func removePlayer(at index: Int) {
-        if reduceMotion {
-            _ = playerNames.remove(at: index)
-        } else {
-            withAnimation(AppMotion.state) {
-                _ = playerNames.remove(at: index)
-            }
-        }
-    }
-}
-
-private struct PlayerNameRow: View {
-    @Binding var name: String
-    let index: Int
-    let canRemove: Bool
-    var focusedIndex: FocusState<Int?>.Binding
-    let onRemove: () -> Void
-
-    var body: some View {
-        HStack(spacing: AppTheme.spacingSmall) {
-            PlayerBadge(
-                name: name.isEmpty ? "\(index + 1)" : name,
-                colorIndex: index,
-                size: .small,
-                showName: false
-            )
-
-            TextField("player \(index + 1)", text: $name)
-                .font(AppFonts.headline)
-                .foregroundStyle(ClubhouseTheme.ink)
-                .textFieldStyle(.plain)
-                .focused(focusedIndex, equals: index)
-                .autocorrectionDisabled()
-                .padding(.horizontal, AppTheme.spacingSmall)
-                .padding(.vertical, 12)
-                .background(ClubhouseTheme.paperCard)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
-                }
-                .accessibilityIdentifier("player_name_field_\(index)")
-
-            if canRemove {
-                Button("remove player", systemImage: "minus.circle", action: onRemove)
-                    .labelStyle(.iconOnly)
-                    .font(MallowFont.font(.title3))
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-                    .buttonStyle(PressableButtonStyle())
-                    .accessibilityIdentifier("remove_player_\(index)_button")
-            }
-        }
-        .padding(.horizontal, 8)
-        .frame(minHeight: 48)
-        .background(ClubhouseTheme.paperCard)
-    }
-}
-
-private struct AddPlayerControls: View {
-    let gameType: GameType
-    let playerCount: Int
-    let onAdd: () -> Void
-    let onRoster: () -> Void
-
-    var body: some View {
-        VStack(spacing: AppTheme.spacingSmall) {
-            if playerCount < gameType.maxPlayers {
-                controlButton(
-                    title: "add player",
-                    systemImage: "plus",
-                    tint: ClubhouseTheme.blue,
-                    action: onAdd
-                )
-                .accessibilityIdentifier("add_player_button")
-            }
-
-            controlButton(
-                title: "from roster",
-                systemImage: "person.2.fill",
-                tint: ClubhouseTheme.yellow,
-                action: onRoster
-            )
-            .accessibilityIdentifier("roster_button")
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func controlButton(
-        title: String,
-        systemImage: String,
-        tint: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: systemImage)
-                    .font(MallowFont.font(.headline, weight: .bold))
-                    .foregroundStyle(ClubhouseTheme.onButton(tint))
-                    .frame(width: 38, height: 38)
-                    .background(tint, in: Circle())
-
-                Text(title)
-                Spacer()
-                Image(systemName: "arrow.right")
-            }
-            .font(MallowFont.font(.body, weight: .bold))
-            .foregroundStyle(ClubhouseTheme.ink)
-            .padding(.horizontal, AppTheme.spacingMedium)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 66)
-            .background(ClubhouseTheme.paperCard)
-        }
-        .buttonStyle(PressableButtonStyle())
-    }
-}

@@ -14,7 +14,7 @@ enum StatsCalculator {
             // One player-identity rule everywhere: names match
             // case-insensitively, the same way recent-game lists already match
             // legacy mixed-case history (PC17-013).
-            let matchingPlayers = session.players.filter { $0.name.matchesPlayerName(name) }
+            let matchingPlayers = session.playersInSeatOrder.filter { $0.name.matchesPlayerName(name) }
             guard let player = matchingPlayers.first else { continue }
 
             gamesPlayed += 1

@@ -16,10 +16,11 @@ struct PlayerMark: View {
 
     var body: some View {
         let silhouette = PlayerMarkSilhouette(index: shapeIndex)
+        let seatIndex = max(1, min(seat, 15)) - 1
         silhouette
-            .fill(mode == .mono ? ClubhouseTheme.ink : PlayerColors.color(for: max(1, min(seat, 15)) - 1))
+            .fill(mode == .mono ? PipColor.textPrimary : PipColor.seat(seatIndex))
             .overlay {
-                silhouette.stroke(ClubhouseTheme.seatEdge, lineWidth: 1)
+                silhouette.stroke(PipColor.seatEdge(seatIndex), lineWidth: AppTheme.stroke1_5)
             }
             .frame(width: size, height: size)
             .accessibilityHidden(true)
@@ -73,3 +74,9 @@ private struct PlayerMarkSilhouette: Shape {
         }
     }
 }
+
+#if DEBUG
+#Preview("Player mark") {
+    PlayerMark(seat: 14, size: AppTheme.touchMinimum)
+}
+#endif

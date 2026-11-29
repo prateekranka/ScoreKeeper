@@ -58,3 +58,9 @@ private struct TileArtEntranceModifier: ViewModifier {
             )
     }
 }
+
+#if DEBUG
+#Preview("Dinner tile art") {
+    DinnerTileArt(size: GalleryFixture.artSize, time: 0, active: true, reduceMotion: true)
+}
+#endif

@@ -28,7 +28,7 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(spacing: 4) {
+                VStack(spacing: AppTheme.spacing4) {
                     HomeHeader(onSettings: { router.push(.legalSupport) }, onTool: { selectedTool = $0 })
                         .pipCountRailHeader()
                         .staggeredEntrance(visible: sectionsVisible, index: 0)
@@ -36,21 +36,21 @@ struct HomeView: View {
                     if let trialEnd = storeManager.entitlement.trialEnd, trialEnd > Date() {
                         let days = max(1, Int(ceil(trialEnd.timeIntervalSinceNow / 86_400)))
                         Text("\(days) \(days == 1 ? "day" : "days") left in your trial")
-                            .font(MallowFont.font(.caption))
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 3)
-                            .overlay(Rectangle().stroke(ClubhouseTheme.ink, lineWidth: 1))
+                            .font(PipFont.font(.caption))
+                            .foregroundStyle(PipColor.textPrimary)
+                            .padding(.horizontal, AppTheme.spacing4)
+                            .padding(.vertical, AppTheme.spacing3)
+                            .overlay(Rectangle().stroke(PipColor.borderBold, lineWidth: 1))
                             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
-                            .padding(.horizontal, 20)
-                            .background(ClubhouseTheme.paperCard)
+                            .padding(.horizontal, AppTheme.spacing20)
+                            .background(PipColor.surfaceCard)
                     }
 
                     responsiveDashboard(availableWidth: proxy.size.width)
                 }
-                .background(Color(light: 0x141414, dark: 0x101010))
+                .background(PipColor.surfaceDark)
                 .frame(minHeight: proxy.size.height, alignment: .top)
-                .background(ClubhouseTheme.paper)
+                .background(PipColor.surfacePage)
                 .pipCountPageContent()
                 .pipCountScrollContent()
             }
@@ -98,7 +98,7 @@ struct HomeView: View {
     private func responsiveDashboard(availableWidth: CGFloat) -> some View {
         let wide = availableWidth >= 600 && !dynamicTypeSize.isAccessibilitySize
         let rebuilt = wide && colorScheme == .light
-        let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: rebuilt ? 16 : 4)) : AnyLayout(VStackLayout(spacing: 4))
+        let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: rebuilt ? 16 : 4)) : AnyLayout(VStackLayout(spacing: AppTheme.spacing4))
         layout {
             VStack(spacing: rebuilt ? 10 : 4) {
                 gameActionSection(wide: rebuilt)
@@ -114,17 +114,20 @@ struct HomeView: View {
                     HomeRecentGamesSection(
                         sessions: completedGames,
                         onGameTap: { router.push(.gameDetail($0)) },
-                        onSeeAll: { router.selectedTab = .history }
+                        onSeeAll: {
+                            router.selectedTab = .you
+                            router.push(.gameHistory)
+                        }
                     )
-                    .padding(20)
+                    .padding(AppTheme.spacing20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(rebuilt ? ClubhouseTheme.paperCard : ClubhouseTheme.paper, in: RoundedRectangle(cornerRadius: rebuilt ? 28 : 0))
+                    .background(rebuilt ? PipColor.surfaceCard : PipColor.surfacePage, in: RoundedRectangle(cornerRadius: rebuilt ? AppTheme.cornerRadiusLarge : 0))
                 }
             }
             .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, rebuilt ? 16 : 0)
-        .background(rebuilt ? ClubhouseTheme.paper : Color(light: 0x141414, dark: 0x101010))
+        .padding(.horizontal, rebuilt ? AppTheme.spacingMedium : 0)
+        .background(rebuilt ? PipColor.surfacePage : PipColor.surfaceDark)
     }
 
     @ViewBuilder
@@ -180,26 +183,26 @@ private struct HomeHeader: View {
     let onTool: (HomeTool) -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(spacing: 2) {
-                HStack(spacing: 2) {
-                    Rectangle().fill(ClubhouseTheme.red)
-                    Circle().fill(ClubhouseTheme.blue)
+        HStack(spacing: AppTheme.spacingSmall) {
+            VStack(spacing: AppTheme.spacing2) {
+                HStack(spacing: AppTheme.spacing2) {
+                    Rectangle().fill(PipColor.tintRed)
+                    Circle().fill(PipColor.tintBlue)
                 }
-                HStack(spacing: 2) {
-                    Rectangle().fill(ClubhouseTheme.yellow)
-                    Circle().fill(ClubhouseTheme.ink)
+                HStack(spacing: AppTheme.spacing2) {
+                    Rectangle().fill(PipColor.tintYellow)
+                    Circle().fill(PipColor.surfaceInverse)
                 }
             }
             .frame(width: 18, height: 18)
             .accessibilityHidden(true)
             Text("pipcount")
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
             Spacer()
             Text("game night")
                 .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
             Menu {
                 Button("settings", systemImage: "gearshape", action: onSettings)
                     .accessibilityIdentifier("legal_support_button")
@@ -209,88 +212,16 @@ private struct HomeHeader: View {
                 Image(systemName: "gearshape")
                     .frame(width: 44, height: 44)
             }
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .accessibilityLabel("settings and tools")
             .accessibilityIdentifier("home_options_button")
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, AppTheme.spacingMedium)
         .frame(minHeight: 48)
-        .background(ClubhouseTheme.paper)
+        .background(PipColor.surfacePage)
     }
 }
 
-private struct HomeEmptyHero: View {
-    let wide: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("your table is ready")
-                    .font(MallowFont.font(.subheadline, weight: .bold))
-                Text("start a game")
-                    .font(AppFonts.hero)
-                HStack {
-                    Text("make a night of it")
-                    Image(systemName: "plus")
-                }
-                .font(MallowFont.font(.subheadline, weight: .bold))
-            }
-            .foregroundStyle(wide ? ClubhouseTheme.ink : ClubhouseTheme.onPrimary)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: wide ? 208 : 145, alignment: .leading)
-            .background(wide ? ClubhouseTheme.sky : ClubhouseTheme.red, in: UnevenRoundedRectangle(topLeadingRadius: wide ? 28 : 0, bottomLeadingRadius: wide ? 28 : 0, bottomTrailingRadius: wide ? 28 : 56, topTrailingRadius: wide ? 28 : 0))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityIdentifier("new_game_button")
-    }
-}
-
-private struct HomeEmptyGames: View {
-    let wide: Bool
-    let rebuilt: Bool
-    let hasActiveGame: Bool
-    var body: some View {
-        VStack(spacing: 8) {
-            if !rebuilt { Image("WelcomeDie")
-                .resizable()
-                .scaledToFit()
-                .frame(width: wide ? 70 : 130, height: wide ? 70 : 130)
-                .accessibilityHidden(true) }
-            Text("no games yet")
-                .font(AppFonts.title)
-            Text("finished games will live here")
-                .font(MallowFont.font(.subheadline))
-        }
-        .foregroundStyle(ClubhouseTheme.ink)
-        .frame(maxWidth: .infinity, minHeight: wide ? 170 : (hasActiveGame ? 320 : 380), alignment: rebuilt ? .topLeading : (wide ? .center : .bottom))
-        .padding(16)
-        .background(rebuilt ? ClubhouseTheme.paperCard : ClubhouseTheme.paper, in: RoundedRectangle(cornerRadius: rebuilt ? 28 : 0))
-    }
-}
-
-private struct NewGameButton: View {
-    let wide: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text("start a game").font(AppFonts.headline)
-                Spacer()
-                Image(systemName: "plus").font(.system(size: 22))
-            }
-            .foregroundStyle(wide ? ClubhouseTheme.onPrimary : ClubhouseTheme.ink)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(wide ? ClubhouseTheme.blue : ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: wide ? 18 : 0))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("new_game_button")
-    }
-}
 
 // MARK: - Active games
 
@@ -301,12 +232,12 @@ private struct HomeActiveGamesSection: View {
     let onDelete: (GameSession) -> Void
 
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: AppTheme.spacing5) {
             ScrollView(.horizontal) {
-                HStack(spacing: 5) {
+                HStack(spacing: AppTheme.spacing5) {
                     ForEach(sessions) { session in
                         ActiveGameRow(session: session, wide: wide, onResume: { onGameTap(session) }, onDelete: { onDelete(session) })
-                            .containerRelativeFrame(.horizontal, count: 8, span: sessions.count > 1 ? 7 : 8, spacing: 5)
+                            .containerRelativeFrame(.horizontal, count: 8, span: sessions.count > 1 ? 7 : 8, spacing: AppTheme.spacing5)
                     }
                 }
                 .scrollTargetLayout()
@@ -319,149 +250,9 @@ private struct HomeActiveGamesSection: View {
 
 }
 
-private struct ActiveGameRow: View {
-    let session: GameSession
-    let wide: Bool
-    let onResume: () -> Void
-    let onDelete: () -> Void
-
-    var body: some View {
-        let engine = GameEngineFactory.engine(for: session.gameType)
-        let leaders = engine.rankedPlayers(session: session).filter { engine.rank(of: $0, in: session) == 1 }
-        Button(action: onResume) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(session.gameType.displayName.lowercased()) · round \(session.currentRoundNumber)")
-                    .font(MallowFont.font(.subheadline, weight: .bold))
-                    .accessibilityIdentifier("active_title_\(session.id.uuidString)")
-                Text("resume game").font(AppFonts.hero)
-                if let leader = leaders.first, !session.rounds.isEmpty {
-                    Text(leaders.count == 1 ? "↑ \(leader.name.lowercased()) leads with \(leader.totalScore(in: session))" : "scores are tied")
-                        .font(MallowFont.font(.subheadline, weight: .bold))
-                        .accessibilityIdentifier("active_status_\(session.id.uuidString)")
-                }
-                Text("back to the table →").font(MallowFont.font(.subheadline, weight: .bold))
-            }
-            .foregroundStyle(wide ? ClubhouseTheme.ink : ClubhouseTheme.onPrimary)
-            .padding(24)
-            .frame(maxWidth: .infinity, minHeight: wide ? 208 : 145, alignment: .leading)
-            .background(wide ? ClubhouseTheme.sky : ClubhouseTheme.blue, in: UnevenRoundedRectangle(topLeadingRadius: wide ? 28 : 0, bottomLeadingRadius: wide ? 28 : 0, bottomTrailingRadius: wide ? 28 : 56, topTrailingRadius: wide ? 28 : 0))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("active_game_\(session.id.uuidString)")
-        .contextMenu {
-            Button("delete game", systemImage: "trash", role: .destructive, action: onDelete)
-                .accessibilityIdentifier("delete_active_game_\(session.id.uuidString)")
-        }
-    }
-}
 
 // MARK: - Dashboard, history, stats
 
-struct HomeRecentGamesSection: View {
-    let sessions: [GameSession]
-    let onGameTap: (PersistentIdentifier) -> Void
-    let onSeeAll: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            HStack {
-                Text("recent games")
-                    .columnHeaderStyle()
-                Spacer()
-                if !sessions.isEmpty {
-                    Button("see all", action: onSeeAll)
-                        .font(MallowFont.font(.body, weight: .semibold))
-                        .foregroundStyle(ClubhouseTheme.felt)
-                        .accessibilityIdentifier("see_all_button")
-                }
-            }
-
-            ForEach(sessions.prefix(5)) { session in
-                Button {
-                    onGameTap(session.persistentModelID)
-                } label: {
-                    RecentGameRow(session: session)
-                }
-                .buttonStyle(PressableButtonStyle())
-            }
-        }
-    }
-}
-
-private struct RecentGameRow: View {
-    let session: GameSession
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var resultText: String? {
-        let engine = GameEngineFactory.engine(for: session.gameType)
-        let winnerIDs = engine.winners(session: session)
-        guard !winnerIDs.isEmpty else { return "no winner" }
-
-        let names = session.players
-            .filter { winnerIDs.contains($0.id) }
-            .map(\.name)
-
-        return names.count == 1 ? "\(names[0]) won" : "\(names.joined(separator: " & ")) won"
-    }
-
-    private var winner: Player? {
-        let winnerIDs = GameEngineFactory.engine(for: session.gameType).winners(session: session)
-        return session.players.first { winnerIDs.contains($0.id) }
-    }
-
-    var body: some View {
-        HStack(spacing: AppTheme.spacingSmall) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(session.gameType.displayName.lowercased())
-                        .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
-                        .accessibilityIdentifier("recent_game_title_\(session.gameType.rawValue)")
-                    Spacer()
-                }
-
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 3) {
-                        resultLabel
-                        completedDateLabel
-                    }
-                } else {
-                    HStack {
-                        resultLabel
-                        Spacer(minLength: AppTheme.spacingSmall)
-                        completedDateLabel
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(minHeight: 56)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
-        }
-    }
-
-    private var resultLabel: some View {
-        HStack(spacing: 6) {
-            if let winner {
-                BauhausPlayerShape(colorIndex: winner.colorIndex, size: 10)
-                    .accessibilityHidden(true)
-            }
-            Text(resultText ?? session.players.count.quantityText("player"))
-                .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.ink)
-        }
-    }
-
-    @ViewBuilder
-    private var completedDateLabel: some View {
-        if let date = session.completedAt {
-            Text(date.formatted(.dateTime.weekday(.abbreviated)).lowercased())
-                .font(MallowFont.font(.caption))
-        }
-    }
-}
 
 private struct HomeStatsSection: View {
     @Environment(NavigationRouter.self) private var router
@@ -489,29 +280,6 @@ private struct HomeStatsSection: View {
     }
 }
 
-private struct QuietLinkRow: View {
-    let title: String
-    let systemImage: String
-
-    var body: some View {
-        HStack {
-            Label(title, systemImage: systemImage)
-                .font(MallowFont.font(.body, weight: .semibold))
-                .foregroundStyle(ClubhouseTheme.ink)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(MallowFont.font(.body))
-                .foregroundStyle(ClubhouseTheme.inkMuted)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-        .padding(.vertical, AppTheme.spacingSmall)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
-        }
-    }
-}
 
 // MARK: - Home tools
 
@@ -523,7 +291,7 @@ private struct HomeQuickToolsRow: View {
 
     var body: some View {
         let columns = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: AppTheme.spacing5), count: columns), spacing: AppTheme.spacing5) {
             ForEach([HomeTool.timer, .dice]) { tool in
                 HomeToolButton(tool: tool, timer: timer, wide: wide) { selectedTool = tool }
             }
@@ -532,118 +300,7 @@ private struct HomeQuickToolsRow: View {
 
 }
 
-private struct HomeToolButton: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let tool: HomeTool
-    let timer: GameNightTimer
-    let wide: Bool
-    let action: () -> Void
 
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-        let running = tool == .timer && timer.endDate != nil && timer.remaining(at: context.date) > 0
-        Button(action: action) {
-            Group {
-                if wide {
-                    HStack {
-                        Text(tool.title).font(AppFonts.headline)
-                        Spacer(minLength: 4)
-                        if tool == .timer {
-                            ZStack {
-                                Circle().stroke(ClubhouseTheme.red, lineWidth: 4)
-                                if running {
-                                    Text(timer.formatted(at: context.date))
-                                        .font(MallowFont.font(.caption, weight: .bold))
-                                } else {
-                                    Image(systemName: "timer").font(.system(size: 13))
-                                }
-                            }
-                            .frame(width: 48, height: 48)
-                        } else {
-                            PipCountDie(value: 3, rollCount: 0)
-                                .scaleEffect(0.46)
-                                .frame(width: 55, height: 55)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: 18))
-                } else {
-                    HStack(spacing: 10) {
-                        Image(systemName: tool.systemImage)
-                            .font(.system(size: 19, weight: .regular))
-                            .accessibilityHidden(true)
-                        Spacer(minLength: 0)
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(tool.title).font(MallowFont.font(.subheadline, weight: .bold))
-                            if running {
-                                Text(timer.formatted(at: context.date))
-                                    .font(MallowFont.font(.caption, weight: .bold))
-                            }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .foregroundStyle(running ? ClubhouseTheme.onYellow : ClubhouseTheme.ink)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(running ? ClubhouseTheme.yellow : ClubhouseTheme.paperCard)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(running ? "timer, \(timer.formatted(at: context.date)) remaining" : tool.accessibilityLabel)
-        }
-    }
-
-}
-
-private enum HomeTool: String, CaseIterable, Identifiable {
-    case timer
-    case dice
-    case starter
-    case undo
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .timer: return "timer"
-        case .dice: return "dice"
-        case .starter: return "starter"
-        case .undo: return "undo"
-        }
-    }
-
-    var accessibilityLabel: String {
-        switch self {
-        case .timer: return "open game timer"
-        case .dice: return "roll dice"
-        case .starter: return "pick a random starter"
-        case .undo: return "learn about undo"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .timer: return "timer"
-        case .dice: return "die.face.5"
-        case .starter: return "shuffle"
-        case .undo: return "arrow.uturn.backward.circle.fill"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .timer: return ClubhouseTheme.red
-        case .dice: return ClubhouseTheme.yellow
-        case .starter: return ClubhouseTheme.green
-        case .undo: return ClubhouseTheme.blue
-        }
-    }
-}
 
 private struct HomeToolSheet: View {
     let tool: HomeTool
@@ -668,7 +325,7 @@ private struct HomeToolSheet: View {
                 } else {
                 ZStack {
                     Circle()
-                        .stroke(ClubhouseTheme.ink.opacity(0.16), lineWidth: 1)
+                        .stroke(PipColor.borderBold.opacity(0.16), lineWidth: 1)
                         .frame(width: 118, height: 118)
 
                     Rectangle()
@@ -677,8 +334,8 @@ private struct HomeToolSheet: View {
                         .rotationEffect(.degrees(tool == .starter ? 45 : 0))
 
                     Image(systemName: tool.systemImage)
-                        .font(MallowFont.font(size: 34, weight: .bold))
-                        .foregroundStyle(ClubhouseTheme.onButton(tool.tint))
+                        .font(AppFonts.size(AppFonts.size34, weight: .bold))
+                        .foregroundStyle(PipColor.textOn(tool.tint))
                 }
                 .accessibilityHidden(true)
 
@@ -735,7 +392,7 @@ private struct ToolSheetContent: View {
         case .timer:
             PipCountTimerTool()
         case .undo:
-            AppActionButton(role: .primary(ClubhouseTheme.blue)) {
+            AppActionButton(role: .primary) {
                 if let activeGame {
                     dismiss()
                     router.push(.scoring(activeGame.persistentModelID))
@@ -756,7 +413,7 @@ private struct ToolSheetContent: View {
                     .multilineTextAlignment(.center)
                     .contentTransition(.opacity)
 
-                AppActionButton(role: .primary(tool.tint), action: pickStarter) {
+                AppActionButton(role: .green, action: pickStarter) {
                     Label("pick starter", systemImage: "shuffle")
                 }
                 .disabled(activeGame?.players.isEmpty ?? true)
@@ -793,18 +450,18 @@ struct SavedPlayersView: View {
         GeometryReader { geometry in
         ScrollView {
             VStack(alignment: .leading, spacing: railInset > 0 ? 12 : AppTheme.spacingLarge) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
                     tableOverview(wide: geometry.size.width >= 600 && !dynamicTypeSize.isAccessibilitySize)
                         .pipCountRailHeader()
                         .staggeredEntrance(visible: contentVisible, index: 0)
                     Spacer(minLength: 24)
                     Text("history and stats stay open after the trial")
-                        .font(MallowFont.font(.caption))
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .font(PipFont.font(.caption))
+                        .foregroundStyle(PipColor.textSecondary)
                 }
                 .frame(minHeight: max(0, geometry.size.height - 48), alignment: .topLeading)
 
-                AppActionButton(role: .primary(ClubhouseTheme.blue)) {
+                AppActionButton(role: .primary) {
                     showAddPlayer = true
                 } label: {
                     Text("add player")
@@ -814,13 +471,13 @@ struct SavedPlayersView: View {
 
                 Text("saved players")
                     .columnHeaderStyle()
-                    .foregroundStyle(ClubhouseTheme.blue)
+                    .foregroundStyle(PipColor.textLink)
 
                 if savedPlayers.isEmpty {
                     VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
                         Text("no players saved yet")
                             .font(AppFonts.title)
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .foregroundStyle(PipColor.textPrimary)
 
                     }
                     .padding(AppTheme.spacingLarge)
@@ -878,21 +535,21 @@ struct SavedPlayersView: View {
             ("best recorded score", bestScore.map(String.init) ?? "—"),
             ("minutes recorded", "\(minutes)")
         ]
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
             Text("the table so far")
                 .font(AppFonts.display)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: wide ? 4 : 2), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: AppTheme.spacing8), count: wide ? 4 : 2), spacing: AppTheme.spacing8) {
                 ForEach(items, id: \.0) { item in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: AppTheme.spacing4) {
                         Text(item.1).font(AppFonts.scoreDisplay)
-                        Text(item.0).font(MallowFont.font(.footnote))
+                        Text(item.0).font(PipFont.font(.footnote))
                     }
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .padding(16)
+                    .foregroundStyle(PipColor.textPrimary)
+                    .padding(AppTheme.spacingMedium)
                     .frame(maxWidth: .infinity, minHeight: 95, alignment: .leading)
-                    .background(ClubhouseTheme.paperSunken)
+                    .background(PipColor.surfaceSunken)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -907,73 +564,6 @@ struct SavedPlayersView: View {
 
 }
 
-private struct SavedPlayerCard: View {
-    @Environment(NavigationRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.pipCountRailInset) private var railInset
-    let player: SavedPlayer
-    let index: Int
-
-    var body: some View {
-        Button {
-            router.push(.playerStats(player.name))
-        } label: {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                        playerName
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        HStack(spacing: AppTheme.spacingMedium) {
-                            BauhausPlayerShape(colorIndex: player.colorIndex, size: 44)
-                            gamesPlayed
-                            Spacer(minLength: 0)
-                            disclosureIndicator
-                        }
-                    }
-                } else {
-                    HStack(spacing: AppTheme.spacingMedium) {
-                        BauhausPlayerShape(colorIndex: player.colorIndex, size: railInset > 0 ? 34 : 44)
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            playerName
-                            gamesPlayed
-                        }
-
-                        Spacer()
-                        disclosureIndicator
-                    }
-                }
-            }
-            .padding(railInset > 0 ? 12 : AppTheme.spacingMedium)
-            .frame(minHeight: railInset > 0 ? 68 : 78)
-            .contentShape(Rectangle())
-            .scorecardSurface(cornerRadius: AppTheme.cornerRadiusMedium, isInteractive: true)
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityIdentifier("saved_player_\(player.name)")
-    }
-
-    private var playerName: some View {
-        Text(player.displayName)
-            .font(AppFonts.headline)
-            .foregroundStyle(ClubhouseTheme.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("saved_player_name_\(player.name)")
-    }
-
-    private var gamesPlayed: some View {
-        Text(player.gamesPlayed.quantityText("game"))
-            .font(AppFonts.label)
-            .foregroundStyle(ClubhouseTheme.inkMuted)
-    }
-
-    private var disclosureIndicator: some View {
-        Image(systemName: "chevron.right")
-            .font(MallowFont.font(.body, weight: .bold))
-            .foregroundStyle(ClubhouseTheme.inkMuted)
-    }
-}
 
 private struct AddSavedPlayerSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -1000,24 +590,15 @@ private struct AddSavedPlayerSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-                TextField("player name", text: $playerName)
-                    .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .textFieldStyle(.plain)
-                    .autocorrectionDisabled()
-                    .focused($isNameFocused)
-                    .padding(.horizontal, AppTheme.spacingSmall)
-                    .padding(.vertical, 12)
-                    .background(ClubhouseTheme.paperCard)
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
-                    }
+                AppTextField("player name", text: $playerName, style: .playerName) {
+                    $0.autocorrectionDisabled().focused($isNameFocused)
+                }
                     .accessibilityIdentifier("add_saved_player_name_field")
 
                 if isDuplicate {
                     Text("that name is already saved")
-                        .font(MallowFont.font(.body, weight: .semibold))
-                        .foregroundStyle(ClubhouseTheme.red)
+                        .font(PipFont.font(.body, weight: .semibold))
+                        .foregroundStyle(PipColor.textDanger)
                 }
             }
             .padding(AppTheme.spacingMedium)

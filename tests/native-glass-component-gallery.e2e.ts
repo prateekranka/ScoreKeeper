@@ -1,59 +1,91 @@
 import { test } from '@e2e-dev/mobile';
-import { expect } from 'e2e';
-import { execFileSync } from 'node:child_process';
-import { captureState } from './handwriting-helpers';
+import { expect, type Screen } from 'e2e';
+import { captureState, tapNativeControl } from './handwriting-helpers';
 
 const bundle = 'com.icequeen.scorekeeper';
+const sections = [
+  ['colors', 'Colors'],
+  ['typography', 'Type and spacing'],
+  ['players', 'Player identity'],
+  ['controls', 'Surfaces, actions and controls'],
+  ['scoring', 'Scoring'],
+  ['games', 'Game type tiles'],
+  ['navigation', 'Tools, headers and navigation'],
+  ['motion', 'Motion'],
+  ['onboarding', 'Pip and onboarding'],
+  ['feedback', 'Feedback states'],
+  ['adaptive', 'Adaptive layout'],
+  ['home', 'Home, history and settings'],
+  ['purchase', 'Purchase'],
+] as const;
 
-function contentSize(value?: string): string {
-  const udid = process.env.PIPCOUNT_DEVICE;
-  if (!udid) throw new Error('PIPCOUNT_DEVICE is required');
-  return execFileSync('xcrun', ['simctl', 'ui', udid, 'content_size', ...(value ? [value] : [])], {
-    encoding: 'utf8',
-    timeout: 10_000,
-  }).trim();
+async function jumpTo(screen: Screen, section: string) {
+  await screen.getByTestId('component_gallery_jump').tap();
+  const jumpList = screen.getByTestId('component_gallery_jump_list');
+  await expect(jumpList).toBeVisible();
+  const target = screen.getByTestId('component_gallery_open_' + section);
+  if (!(await target.isVisible())) await jumpList.scrollUntilVisible(target);
+  await tapNativeControl(screen, target);
 }
 
-function appearance(): 'light' | 'dark' {
-  const udid = process.env.PIPCOUNT_DEVICE;
-  if (!udid) throw new Error('PIPCOUNT_DEVICE is required');
-  const value = execFileSync('xcrun', ['simctl', 'ui', udid, 'appearance'], { encoding: 'utf8', timeout: 10_000 }).trim();
-  if (value !== 'light' && value !== 'dark') throw new Error(`Unknown simulator appearance: ${value}`);
-  return value;
-}
+for (const appearance of ['light', 'dark'] as const) {
+  for (const size of ['default', 'largest'] as const) {
+    test('component gallery opens every section in ' + appearance + ' at ' + size + ' text', { timeout: 600_000 }, async ({ app, screen, device }) => {
+      await device.installApp();
+      await device.setAppearance('light');
+      await device.openApp(bundle, {
+        relaunch: true,
+        launchArguments: ['-in-memory-store', '-component-gallery', '-force-light-theme'],
+      });
+      await expect(screen.getByTestId('component_gallery_title')).toBeVisible();
 
-test('component gallery supports eight and fifteen seats in both appearances at largest text', { timeout: 600_000 }, async ({ app, screen, device }) => {
-  const originalSize = contentSize();
-  const originalAppearance = appearance();
-  await device.installApp();
-  try {
-    contentSize('accessibility-extra-extra-extra-large');
-    expect(contentSize()).toBe('accessibility-extra-extra-extra-large');
-    for (const appearance of ['light', 'dark'] as const) {
-      await device.setAppearance(appearance);
-      for (const count of [8, 15]) {
-        const launchArguments = ['-in-memory-store', '-component-gallery'];
-        if (count === 15) launchArguments.push('-gallery-15');
-        await device.openApp(bundle, { relaunch: true, launchArguments });
-        await expect(screen.getByTestId('component_gallery_title')).toBeVisible();
-        for (let seat = 1; seat <= 15; seat++) {
-          await expect(screen.getByTestId(`component_gallery_seat_${seat}`)).toBeVisible();
-        }
-        await captureState(app, `component-gallery-${appearance}-${count}-top`, `Gallery at largest system text with ${count} players in ${appearance}`);
-        const bands = screen.getByTestId('component_gallery_bands');
-        await screen.scrollUntilVisible(bands);
-        const leader = screen.getByLabel(/Alexandria Longname.*rank 1.*score.*1,250.*leading/i);
-        await expect(leader).toBeVisible();
-        await captureState(app, `component-gallery-${appearance}-${count}-leader`, 'Long name, negative total and leader label');
-        await screen.getByTestId('component_gallery_scroll').scrollUntilVisible(screen.getByTestId('component_gallery_end'));
-        const last = screen.getByLabel(new RegExp(`Player ${count}.*rank ${count}.*score`, 'i'));
-        await bands.scrollUntilVisible(last);
-        await expect(last).toBeVisible();
-        await captureState(app, `component-gallery-${appearance}-${count}-last`, `Last of ${count} player bands is reachable`);
+      if (appearance === 'dark') {
+        const appearanceSwitch = screen.getByTestId('component_gallery_appearance');
+        await tapNativeControl(screen, appearanceSwitch.getByRole('switch'));
+        await expect(appearanceSwitch).toHaveValue('1');
       }
+      const textPicker = screen.getByTestId('component_gallery_text_size');
+      const textOption = textPicker.getByRole('tab', size === 'default' ? 'Default text' : 'Largest text', { exact: true });
+      if (size === 'largest') await textOption.tap();
+      await expect(textOption).toBeSelected();
+      await captureState(app, ['component-gallery', appearance, size, 'controls-top'].join('-'), 'Gallery settings');
+
+      for (const [id, title] of sections) {
+        await jumpTo(screen, id);
+        const identifier = id === 'feedback' ? 'component_gallery_feedback' : 'component_gallery_section_' + id;
+        await expect(screen.getByTestId(identifier)).toBeVisible();
+        await captureState(app, ['component-gallery', appearance, size, id].join('-'), title + ', ' + appearance + ', ' + size + ' text');
+      }
+    });
+  }
+}
+
+test('component gallery reaches one, eight, and fifteen players', { timeout: 480_000 }, async ({ app, screen, device }) => {
+  for (const count of [1, 8, 15]) {
+    const launchArguments = ['-in-memory-store', '-component-gallery', '-force-light-theme'];
+    if (count === 15) launchArguments.push('-gallery-15');
+    await device.openApp(bundle, { relaunch: true, launchArguments });
+    if (count === 1) {
+      const option = screen.getByTestId('component_gallery_player_count').getByRole('tab', '1 player', { exact: true });
+      await option.tap();
+      await expect(option).toBeSelected();
     }
-  } finally {
-    contentSize(originalSize);
-    await device.setAppearance(originalAppearance);
+    await jumpTo(screen, 'players');
+    await expect(screen.getByTestId('component_gallery_section_players')).toBeVisible();
+    const marks = screen.getByTestId('component_gallery_marks');
+    await expect(marks).toBeVisible();
+    for (let seat = 1; seat <= 15; seat++) {
+      await expect(marks.getByLabel('Seat ' + seat, { exact: true })).toBeVisible();
+    }
+    await jumpTo(screen, 'scoring');
+    await expect(screen.getByTestId('component_gallery_section_scoring')).toBeVisible();
+    const bands = screen.getByTestId('component_gallery_bands');
+    await expect(bands).toBeVisible();
+    const leader = bands.getByLabel(/Alexandria Longname.*rank 1.*total.*1,250.*leading/i);
+    await expect(leader).toBeVisible();
+    const last = count === 1 ? leader : bands.getByLabel(new RegExp('Player ' + count + '.*rank ' + count + '.*total', 'i'));
+    if (!(await last.isVisible())) await bands.scrollUntilVisible(last);
+    await expect(last).toBeVisible();
+    await captureState(app, 'component-gallery-' + count + '-players', 'Last player is reachable in a stack of ' + count);
   }
 });

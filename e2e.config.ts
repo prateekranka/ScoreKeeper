@@ -1,14 +1,36 @@
 import type { E2EConfig } from 'e2e';
 import { mobile } from '@e2e-dev/mobile';
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 
-// Pin a booted simulator. This suite never erases an app or device.
+// sim-guard: every run uses a shared pool simulator (or a real device), never a
+// new simulator. Get one with sim-guard.sh acquire; release it after the run.
+function poolDevice(envName: string): string {
+  const udid = process.env[envName]?.trim();
+  const acquire = `export ${envName}=$(~/.claude/skills/sim-guard/sim-guard.sh acquire | awk '/^ACQUIRED/{print $2}')`;
+  if (!udid) {
+    throw new Error(`${envName} is not set. Get a pool simulator first:\n  ${acquire}\nNever create or clone a simulator for a run.`);
+  }
+  if (/^[0-9A-F]{8}-[0-9A-F]{16}$/i.test(udid)) return udid; // physical device
+  let pool: string[] = [];
+  try {
+    pool = readFileSync(`${homedir()}/.config/sim-guard/pool`, 'utf8')
+      .match(/[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}/gi) ?? [];
+  } catch { /* no pool file: fall through to the error below */ }
+  if (!pool.some((p) => p.toUpperCase() === udid.toUpperCase())) {
+    throw new Error(`${envName}=${udid} is not a sim-guard pool simulator (pool: ${pool.join(', ') || 'missing'}).\nUse:\n  ${acquire}`);
+  }
+  return udid;
+}
+
+// Runs on a sim-guard pool simulator. This suite never erases an app or device.
 export default {
   tests: ['tests/native-glass-*.e2e.ts', 'tests/paywall.e2e.ts', 'tests/native-release-smoke.e2e.ts'],
   targets: [{
     name: 'ios',
     engine: mobile({
       platform: 'ios',
-      device: process.env.PIPCOUNT_DEVICE ?? 'E00E0899-9FCB-49BE-9D05-E469A89371EA',
+      device: poolDevice('PIPCOUNT_DEVICE'),
       session: process.env.PIPCOUNT_SESSION ?? 'pipcount-release',
       transition: 1200,
       settle: 250,

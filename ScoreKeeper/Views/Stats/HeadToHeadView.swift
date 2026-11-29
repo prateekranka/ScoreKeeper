@@ -98,22 +98,22 @@ struct HeadToHeadView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("head\nto head")
                 .font(AppFonts.hero)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Rectangle()
-                .fill(ClubhouseTheme.red)
+                .fill(PipColor.tintRed)
                 .frame(width: 82, height: 4)
-                .padding(.top, 4)
+                .padding(.top, AppTheme.spacing4)
         }
     }
 
     private var selectionPanel: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing3) {
                 Text("choose the matchup")
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
 
@@ -149,28 +149,18 @@ struct HeadToHeadView: View {
         names: [String],
         colorIndex: Int
     ) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 7) {
+        VStack(alignment: .leading, spacing: AppTheme.spacing7) {
+            HStack(spacing: AppTheme.spacing7) {
                 PlayerColorPip(colorIndex: colorIndex, size: 16)
                 Text(title)
                     .columnHeaderStyle()
             }
 
-            Picker(title, selection: selection) {
+            AppPicker(title: title, selection: selection) {
                 Text("select a player").tag("")
                 ForEach(names, id: \.self) { name in
                     Text(name).tag(name)
                 }
-            }
-            .pickerStyle(.menu)
-            .font(MallowFont.font(.body, weight: .semibold))
-            .tint(ClubhouseTheme.ink)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .padding(.horizontal, AppTheme.spacingSmall)
-            .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
             }
         }
         .frame(maxWidth: .infinity)
@@ -179,12 +169,12 @@ struct HeadToHeadView: View {
     private var matchDivider: some View {
         ZStack {
             Circle()
-                .fill(ClubhouseTheme.yellow)
+                .fill(PipColor.tintYellow)
                 .frame(width: 42, height: 42)
 
             Text("vs")
-                .font(MallowFont.font(.body, weight: .black))
-                .foregroundStyle(ClubhouseTheme.onYellow)
+                .font(PipFont.font(.body, weight: .black))
+                .foregroundStyle(PipColor.textOnHighlight)
         }
         .frame(minWidth: 48, minHeight: 48)
         .accessibilityHidden(true)
@@ -224,7 +214,7 @@ struct HeadToHeadView: View {
 
             Text(hasValidSelection ? "no games together" : "choose two players")
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
 
         }
         .frame(maxWidth: .infinity)
@@ -237,17 +227,17 @@ struct HeadToHeadView: View {
             HStack(alignment: .center, spacing: AppTheme.spacingSmall) {
                 GameTypeArtwork(gameType: record.gameType ?? .generic)
                     .frame(width: 54, height: 54)
-                    .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+                    .background(PipColor.surfaceSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                     Text(record.gameType?.displayName ?? "all games")
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(1)
 
                     Text(record.gamesTogether.quantityText("game") + " together")
                         .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .foregroundStyle(PipColor.textSecondary)
                 }
 
                 Spacer()
@@ -268,7 +258,7 @@ struct HeadToHeadView: View {
     }
 
     private func winSummary(_ record: H2HRecord) -> some View {
-        HStack(spacing: 0) {
+        HStack(spacing: AppTheme.spacingNone) {
             playerWinColumn(
                 name: record.playerA,
                 wins: record.aWins,
@@ -277,7 +267,7 @@ struct HeadToHeadView: View {
             )
 
             matchDivider
-                .padding(.horizontal, 4)
+                .padding(.horizontal, AppTheme.spacing4)
 
             playerWinColumn(
                 name: record.playerB,
@@ -292,24 +282,24 @@ struct HeadToHeadView: View {
         Button {
             router.push(.playerStats(name))
         } label: {
-            VStack(spacing: 4) {
-                HStack(spacing: 6) {
+            VStack(spacing: AppTheme.spacing4) {
+                HStack(spacing: AppTheme.spacingXSmall) {
                     PlayerColorPip(colorIndex: colorIndex, size: 15)
 
                     Text(name)
-                        .font(MallowFont.font(.body, weight: .bold))
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .font(PipFont.font(.body, weight: .bold))
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(1)
                 }
 
                 Text("\(wins)")
                     .font(AppFonts.scoreMedium)
                     .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
                 Text("\(wins.quantityText("win")) • \(String(format: "%.0f%%", rate * 100))")
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -330,11 +320,11 @@ struct HeadToHeadView: View {
 
             HStack(spacing: gap) {
                 Rectangle()
-                    .fill(ClubhouseTheme.blue)
+                    .fill(PipColor.tintBlue)
                     .frame(width: max(availableWidth * aFraction, totalWins == 0 ? availableWidth / 2 : 5))
 
                 Rectangle()
-                    .fill(ClubhouseTheme.red)
+                    .fill(PipColor.tintRed)
                     .frame(width: max(availableWidth * (1 - aFraction), totalWins == 0 ? availableWidth / 2 : 5))
             }
             .clipShape(Capsule())
@@ -356,23 +346,23 @@ struct HeadToHeadView: View {
                 PlayerColorPip(colorIndex: colorIndex, size: 14)
 
                 Text(name)
-                    .font(MallowFont.font(.body, weight: .semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .font(PipFont.font(.body, weight: .semibold))
+                    .foregroundStyle(PipColor.textPrimary)
                     .lineLimit(1)
 
                 Spacer()
 
                 Text("recent games")
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
 
                 Image(systemName: isExpanded(player: name, record: record) ? "chevron.down" : "chevron.right")
-                    .font(MallowFont.font(.body, weight: .bold))
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .font(PipFont.font(.body, weight: .bold))
+                    .foregroundStyle(PipColor.textSecondary)
             }
             .padding(.horizontal, AppTheme.spacingSmall)
             .frame(minHeight: 48)
-            .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+            .background(PipColor.surfaceSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
@@ -389,7 +379,7 @@ struct HeadToHeadView: View {
                 sessions: completedSessions
             )
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
                 ForEach(games.prefix(5)) { session in
                     Button {
                         router.push(.gameDetail(session.persistentModelID))
@@ -399,7 +389,7 @@ struct HeadToHeadView: View {
                     .buttonStyle(PressableButtonStyle())
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, AppTheme.spacing4)
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }
@@ -407,7 +397,7 @@ struct HeadToHeadView: View {
     private func recentGameRow(_ session: GameSession, highlightedPlayer: String) -> some View {
         let engine = GameEngineFactory.engine(for: session.gameType)
         let winnerIDs = Set(engine.winners(session: session))
-        let player = session.players.first {
+        let player = session.playersInSeatOrder.first {
             $0.name.caseInsensitiveCompare(highlightedPlayer) == .orderedSame
         }
         let isWinner = player.map { winnerIDs.contains($0.id) } ?? false
@@ -415,37 +405,37 @@ struct HeadToHeadView: View {
 
         return HStack(spacing: AppTheme.spacingSmall) {
             Rectangle()
-                .fill(isWinner ? ClubhouseTheme.green : ClubhouseTheme.inkMuted)
+                .fill(isWinner ? PipColor.accentSuccess : PipColor.textSecondary)
                 .frame(width: 8, height: 8)
                 .rotationEffect(.degrees(45))
 
             Text(ShortDate.string(from: session.completedAt ?? session.createdAt))
                 .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .foregroundStyle(PipColor.textSecondary)
 
             Spacer()
 
             Text(outcome)
-                .font(MallowFont.font(.body, weight: .bold))
-                .foregroundStyle(isWinner ? ClubhouseTheme.green : ClubhouseTheme.inkMuted)
+                .font(PipFont.font(.body, weight: .bold))
+                .foregroundStyle(isWinner ? PipColor.accentSuccess : PipColor.textSecondary)
 
             if let player {
                 Text("\(player.totalScore(in: session))")
                     .font(AppFonts.scoreSmall)
                     .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
             }
 
             Image(systemName: "chevron.right")
-                .font(MallowFont.font(.body, weight: .bold))
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .font(PipFont.font(.body, weight: .bold))
+                .foregroundStyle(PipColor.textSecondary)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, AppTheme.spacing8)
         .padding(.horizontal, AppTheme.spacingSmall)
-        .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+        .background(PipColor.surfaceCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
+                .strokeBorder(PipColor.borderHairline, lineWidth: 1)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

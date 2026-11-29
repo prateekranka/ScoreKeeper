@@ -58,7 +58,7 @@ Winners(s) ==
                      ELSE MinOf({SumPts(s, q) : q \in Players})
          IN {p \in Players : SumPts(s, p) = best}
 
-\* winners(session).first, in session.players order
+\* winners(session).first, in playersInSeatOrder
 FirstWinner(s) == IF Winners(s) = {} THEN "none"
                   ELSE Order[CHOOSE i \in 1..2 : Order[i] \in Winners(s) /\ \A j \in 1..2 : Order[j] \in Winners(s) => i <= j]
 

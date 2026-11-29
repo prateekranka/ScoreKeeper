@@ -56,3 +56,9 @@ private struct TileArtEntranceModifier: ViewModifier {
             )
     }
 }
+
+#if DEBUG
+#Preview("Ten Phases tile art") {
+    Phase10TileArt(size: GalleryFixture.artSize, time: 0, active: true, reduceMotion: true)
+}
+#endif

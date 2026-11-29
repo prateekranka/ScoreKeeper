@@ -60,6 +60,8 @@ runs. Proof the rule can fail: put `exiting' = ~reduceMotion` back in
 | `YouTapSaveRound`, `YouRetryTheSave`, `SaveSucceeds`/`SaveFails` | footer button, `submitRetainingDraftOnFailure()`, `retrySubmission()`, `performExit` |
 | `open` / `TheDeckCloses` | inline deck rebuilt by `.id(entryRevision)` in `GenericScoringView`; `showDeck = false` in the two cover views |
 | `YouCancel` | X button → `performExit(onCancel)` |
+| `YouCloseTheSheet` | scoreboard layout (`scoreboard: true`, step 3): sheet `onDismiss` → `closeSheet()` → `redraw()`; dismiss is disabled while recognizing |
+| (scoreboard taps) | band tap and "save round" with a missing score → `openSheet(for:)` → `switchPlayer(to:)` (`YouPickAnotherPlayer`); "next: name" → `switchPlayer(to:)`; `accept(_:)` picks `nextUnscoredIndex` (any unscored player in the model) |
 
 Covered files and their blob hashes at the last sync are in
 `verification/round-entry-deck/coverage.txt`.
@@ -68,8 +70,9 @@ tree of branch `test-audit-fixes-20261105` (the hashes are exact).
 
 ## Scope and bounds
 
-- Two players; request ids up to 4 (`Bound`). Points are not modeled; a score
-  is "typed" or "read from player X's ink".
+- Two players; request ids up to 4 (`Bound`). `Order` gives the seat indexes.
+  The model allows any unscored player next. It does not check total scores
+  or the display order of tied cards.
 - `ScoreRecognizer` itself is not checked; its result is any of success,
   no ink, unreadable.
 - Undo, the Phase 10 stage toggle, and the persistence code are out of scope

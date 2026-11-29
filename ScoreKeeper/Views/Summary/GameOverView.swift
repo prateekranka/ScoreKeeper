@@ -70,25 +70,25 @@ struct GameOverView: View {
     }
 
     private func phoneLayout(_ session: GameSession) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
             completionHeader(session).pipCountRailHeader()
             resultHero(session)
             standingsCard(session)
             if !usesIsland { actionStack(session) }
             if !usesIsland { shareButton(session) }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, AppTheme.spacing20)
+        .padding(.vertical, AppTheme.spacing12)
         .responsiveContentWidth()
         .pipCountScrollContent()
     }
 
     private func tabletLayout(_ session: GameSession, availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
             completionHeader(session).pipCountRailHeader()
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: AppTheme.spacingMedium) {
                 resultHero(session).frame(maxWidth: .infinity)
-                VStack(spacing: 16) {
+                VStack(spacing: AppTheme.spacingMedium) {
                     standingsCard(session)
                     if !usesIsland { actionStack(session) }
                 }
@@ -96,15 +96,15 @@ struct GameOverView: View {
             }
             if !usesIsland { shareButton(session) }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, AppTheme.spacing20)
+        .padding(.vertical, AppTheme.spacing12)
         .frame(maxWidth: min(availableWidth, 1180))
         .frame(maxWidth: .infinity)
         .pipCountScrollContent()
     }
 
     private func completionHeader(_ session: GameSession) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: AppTheme.spacing12) {
             Text("game over")
                 .font(AppFonts.headline)
                 .frame(maxWidth: .infinity)
@@ -114,24 +114,24 @@ struct GameOverView: View {
                     Spacer(minLength: 12)
                     Text("\(session.sortedRounds.count.quantityText("round")) · \(durationText(session.completedAt?.timeIntervalSince(session.createdAt) ?? 0))")
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
                     Text("\(session.gameType.displayName.lowercased()) · final")
                     Text("\(session.sortedRounds.count.quantityText("round")) · \(durationText(session.completedAt?.timeIntervalSince(session.createdAt) ?? 0))")
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(MallowFont.font(.caption))
+            .font(PipFont.font(.caption))
         }
-        .foregroundStyle(ClubhouseTheme.ink)
+        .foregroundStyle(PipColor.textPrimary)
     }
 
     private func resultHero(_ session: GameSession) -> some View {
         let winningPlayers = winners(for: session)
         let title = winningPlayers.count == 1 ? "\(winningPlayers[0].name) wins" : (winningPlayers.isEmpty ? "no winner" : "it’s a tie")
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppTheme.spacing12) {
             Label("top of the table", systemImage: "arrow.up")
-                .font(MallowFont.font(.footnote, weight: .bold))
+                .font(PipFont.font(.footnote, weight: .bold))
             Text(title)
-                .font(MallowFont.font(size: 48, weight: .black, relativeTo: .largeTitle))
+                .font(AppFonts.size(AppFonts.size48, weight: .black, relativeTo: .largeTitle))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("winner_text")
             if winningPlayers.count > 1 {
@@ -140,16 +140,16 @@ struct GameOverView: View {
             }
             HStack(alignment: .center) {
                 if let winner = winningPlayers.first {
-                    VStack(spacing: 0) {
+                    VStack(spacing: AppTheme.spacingNone) {
                         Text("\(winner.totalScore(in: session))")
                             .font(AppFonts.scoreDisplay)
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
-                        Text("points").font(MallowFont.font(.caption))
+                        Text("points").font(PipFont.font(.caption))
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(PipColor.textOnAccent)
                     .frame(width: 90, height: 90)
-                    .background(Color.black, in: Circle())
+                    .background(PipColor.textOnHighlight, in: Circle())
                 }
                 Spacer()
                 Image("WelcomeDie")
@@ -159,24 +159,24 @@ struct GameOverView: View {
                     .accessibilityHidden(true)
             }
         }
-        .foregroundStyle(ClubhouseTheme.onYellow)
-        .padding(24)
+        .foregroundStyle(PipColor.textOnHighlight)
+        .padding(AppTheme.spacingLarge)
         .frame(maxWidth: .infinity, minHeight: 245, alignment: .leading)
-        .background(ClubhouseTheme.yellow, in: UnevenRoundedRectangle(bottomLeadingRadius: 48))
+        .background(PipColor.accentHighlight, in: UnevenRoundedRectangle(bottomLeadingRadius: AppTheme.cornerRadius48))
         .accessibilityElement(children: .contain)
     }
 
     private func standingsCard(_ session: GameSession) -> some View {
         let engine = GameEngineFactory.engine(for: session.gameType)
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: AppTheme.spacingNone) {
             Text("final scores")
                 .font(AppFonts.headline)
                 .accessibilityHint(Text(engine.rankingExplanation(session: session)))
-                .padding(.bottom, 12)
+                .padding(.bottom, AppTheme.spacing12)
             ForEach(sortedPlayers(session)) { player in
-                HStack(spacing: 12) {
+                HStack(spacing: AppTheme.spacing12) {
                     Text("\(engine.rank(of: player, in: session))")
-                        .font(MallowFont.font(.footnote))
+                        .font(PipFont.font(.footnote))
                         .frame(minWidth: 18, alignment: .leading)
                     BauhausPlayerShape(colorIndex: player.colorIndex, size: 15)
                         .accessibilityHidden(true)
@@ -186,12 +186,12 @@ struct GameOverView: View {
                 }
                 .frame(minHeight: 56)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
+                    Rectangle().fill(PipColor.borderHairline).frame(height: 1)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-        .foregroundStyle(ClubhouseTheme.ink)
+        .foregroundStyle(PipColor.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Game over standings")
@@ -199,14 +199,14 @@ struct GameOverView: View {
 
     private func actionStack(_ session: GameSession) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 4) { actionButtons(session) }
-            VStack(spacing: 8) { actionButtons(session) }
+            HStack(spacing: AppTheme.spacing4) { actionButtons(session) }
+            VStack(spacing: AppTheme.spacing8) { actionButtons(session) }
         }
     }
 
     @ViewBuilder
     private func actionButtons(_ session: GameSession) -> some View {
-        AppActionButton(role: .primary(ClubhouseTheme.red)) {
+        AppActionButton(role: .red) {
             playAgain(session)
         } label: {
             Label("play again", systemImage: "arrow.right")
@@ -246,7 +246,7 @@ struct GameOverView: View {
         } else {
             HStack(spacing: AppTheme.spacingSmall) {
                 Image(systemName: "square.and.arrow.up")
-                    .font(MallowFont.font(.headline))
+                    .font(PipFont.font(.headline))
 
                 Text("share game recap")
                     .font(AppFonts.headline)
@@ -254,9 +254,9 @@ struct GameOverView: View {
                 Spacer()
 
                 Image(systemName: "arrow.up.right")
-                    .font(MallowFont.font(.body, weight: .bold))
+                    .font(PipFont.font(.body, weight: .bold))
             }
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .padding(.horizontal, AppTheme.spacingMedium)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 58)
@@ -266,7 +266,7 @@ struct GameOverView: View {
 
     private func winners(for session: GameSession) -> [Player] {
         let winnerIDs = Set(GameEngineFactory.engine(for: session.gameType).winners(session: session))
-        return session.players.filter { winnerIDs.contains($0.id) }
+        return session.playersInSeatOrder.filter { winnerIDs.contains($0.id) }
     }
 
     private func sortedPlayers(_ session: GameSession) -> [Player] {
@@ -301,7 +301,7 @@ struct GameOverView: View {
         newSession.phase10SkipOnFail = session.phase10SkipOnFail
         modelContext.insert(newSession)
 
-        for player in session.players {
+        for player in session.playersInSeatOrder {
             let clonedPlayer = Player(name: player.name, colorIndex: player.colorIndex)
             clonedPlayer.session = newSession
             newSession.players.append(clonedPlayer)
@@ -337,22 +337,5 @@ struct GameOverView: View {
         }.joined(separator: "\n")
 
         return "pipcount game over — \(session.gameType.displayName)\n\(standings)\n\(session.sortedRounds.count.quantityText("round")) played"
-    }
-}
-
-private struct FinalScoreDigits: View {
-    let value: Int
-    @ScaledMetric(relativeTo: .title2) private var digitWidth: CGFloat = 16
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(String(value).enumerated()), id: \.offset) { _, digit in
-                Text(String(digit))
-                    .frame(width: digitWidth)
-            }
-        }
-        .font(AppFonts.scoreSmall)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value)")
     }
 }

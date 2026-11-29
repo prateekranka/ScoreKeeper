@@ -142,33 +142,33 @@ struct GameDetailView: View {
 
             Text(session.gameType.displayName)
                 .font(AppFonts.display)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("detail_game_title")
 
             Text(resultTitle(session: session, engine: engine))
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.blue)
+                .foregroundStyle(PipColor.textLink)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(completionDate(session))
                 .font(AppFonts.body)
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .foregroundStyle(PipColor.textSecondary)
 
             Rectangle()
-                .fill(ClubhouseTheme.green)
+                .fill(PipColor.tintGreen)
                 .frame(width: 88, height: 5)
-                .padding(.top, 3)
+                .padding(.top, AppTheme.spacing3)
         }
     }
 
     private func standingsPanel(session: GameSession, engine: GameEngine) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing3) {
                 Text("final standings")
                         .accessibilityHint(Text(engine.rankingExplanation(session: session)))
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
 
@@ -182,14 +182,14 @@ struct GameDetailView: View {
         return VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("at a glance")
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
 
             LazyVGrid(
                 columns: [GridItem(.flexible()), GridItem(.flexible())],
                 spacing: AppTheme.spacingSmall
             ) {
                 ForEach(metrics) { metric in
-                    DetailMetricCard(metric: metric)
+                    StatMetricCard(metric: metric)
                 }
             }
         }
@@ -221,7 +221,7 @@ struct GameDetailView: View {
         } else {
             HStack(spacing: AppTheme.spacingSmall) {
                 Image(systemName: "square.and.arrow.up")
-                    .font(MallowFont.font(.headline, weight: .semibold))
+                    .font(PipFont.font(.headline, weight: .semibold))
 
                 Text("share final scorecard")
                     .font(AppFonts.headline)
@@ -229,9 +229,9 @@ struct GameDetailView: View {
                 Spacer()
 
                 Image(systemName: "arrow.up.right")
-                    .font(MallowFont.font(.body, weight: .bold))
+                    .font(PipFont.font(.body, weight: .bold))
             }
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .padding(.horizontal, AppTheme.spacingMedium)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 58)
@@ -241,7 +241,7 @@ struct GameDetailView: View {
 
     private func resultTitle(session: GameSession, engine: GameEngine) -> String {
         let winnerIDs = Set(engine.winners(session: session))
-        let names = session.players.filter { winnerIDs.contains($0.id) }.map(\.name)
+        let names = session.playersInSeatOrder.filter { winnerIDs.contains($0.id) }.map(\.name)
 
         if names.count == 1 {
             return "\(names[0]) won"
@@ -265,32 +265,32 @@ struct GameDetailView: View {
         GameEngineFactory.engine(for: session.gameType).rankedPlayers(session: session)
     }
 
-    private func detailMetrics(session: GameSession, engine: GameEngine) -> [DetailMetric] {
+    private func detailMetrics(session: GameSession, engine: GameEngine) -> [StatMetric] {
         let duration = session.completedAt?.timeIntervalSince(session.createdAt) ?? 0
         let winnerIDs = Set(engine.winners(session: session))
         let winningPlayer = sortedPlayers(session).first { winnerIDs.contains($0.id) }
 
         return [
-            DetailMetric(
+            StatMetric(
                 title: "rounds",
                 value: "\(session.sortedRounds.count)",
-                tint: ClubhouseTheme.blue
+                tint: .blue
             ),
-            DetailMetric(
+            StatMetric(
                 title: "players",
                 value: "\(session.players.count)",
-                tint: ClubhouseTheme.red
+                tint: .red
             ),
-            DetailMetric(
+            StatMetric(
                 title: "winning score",
                 value: winningPlayer.map { "\($0.totalScore(in: session))" } ?? "—",
                 detail: winningPlayer?.name ?? "no winner",
-                tint: ClubhouseTheme.yellow
+                tint: .yellow
             ),
-            DetailMetric(
+            StatMetric(
                 title: "duration",
                 value: durationText(duration),
-                tint: ClubhouseTheme.ink
+                tint: .ink
             )
         ]
     }
@@ -330,10 +330,10 @@ private struct RoundBreakdownSection: View {
         } else {
             VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: AppTheme.spacing3) {
                         Text("round by round")
                             .font(AppFonts.title)
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .foregroundStyle(PipColor.textPrimary)
 
                     }
 
@@ -341,12 +341,12 @@ private struct RoundBreakdownSection: View {
 
                     Text(session.sortedRounds.count.quantityText("round"))
                         .columnHeaderStyle()
-                        .foregroundStyle(ClubhouseTheme.blue)
+                        .foregroundStyle(PipColor.textLink)
                 }
 
                 LazyVGrid(columns: columns, spacing: AppTheme.spacingSmall) {
                     ForEach(session.sortedRounds, id: \.id) { round in
-                        RoundCard(round: round, players: session.players)
+                        RoundBreakdownCard(round: round, players: session.playersInSeatOrder)
                     }
                 }
             }
@@ -364,130 +364,5 @@ private struct RoundBreakdownSection: View {
         }
 
         return [GridItem(.flexible(), alignment: .top)]
-    }
-}
-
-private struct RoundCard: View {
-    let round: Round
-    let players: [Player]
-
-    private var highestMagnitude: Int {
-        max(round.entries.map { abs($0.points) }.max() ?? 0, 1)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            HStack {
-                Text("round \(round.roundNumber)")
-                    .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .monospacedDigit()
-
-                Spacer()
-
-                Rectangle()
-                    .fill(round.roundNumber.isMultiple(of: 2) ? ClubhouseTheme.red : ClubhouseTheme.blue)
-                    .frame(width: 12, height: 12)
-                    .rotationEffect(.degrees(45))
-                    .accessibilityHidden(true)
-            }
-
-            Rectangle()
-                .fill(ClubhouseTheme.rule)
-                .frame(height: 1)
-
-            ForEach(players, id: \.id) { player in
-                let points = round.entry(for: player.id)?.points ?? 0
-
-                VStack(spacing: 5) {
-                    HStack(spacing: AppTheme.spacingSmall) {
-                        BauhausPlayerShape(colorIndex: player.colorIndex, size: 18)
-
-                        Text(player.name)
-                            .font(MallowFont.font(.body, weight: .semibold))
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .lineLimit(1)
-
-                        Spacer()
-
-                        Text(points > 0 ? "+\(points)" : "\(points)")
-                            .font(MallowFont.font(.body, weight: .bold))
-                            .monospacedDigit()
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .contentTransition(.numericText(value: Double(points)))
-                    }
-
-                    GeometryReader { proxy in
-                        Rectangle()
-                            .fill(PlayerColors.color(for: player.colorIndex).opacity(0.78))
-                            .frame(
-                                width: max(
-                                    4,
-                                    proxy.size.width * CGFloat(abs(points)) / CGFloat(highestMagnitude)
-                                )
-                            )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(height: 4)
-                    .background(ClubhouseTheme.rule.opacity(0.55))
-                }
-            }
-        }
-        .padding(AppTheme.spacingSmall)
-        .frame(maxWidth: .infinity, minHeight: 154, alignment: .topLeading)
-        .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct DetailMetric: Identifiable {
-    let title: String
-    let value: String
-    var detail = ""
-    let tint: Color
-
-    var id: String { title }
-}
-
-private struct DetailMetricCard: View {
-    let metric: DetailMetric
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Rectangle()
-                .fill(metric.tint)
-                .frame(width: 10, height: 10)
-                .rotationEffect(.degrees(45))
-
-            Text(metric.value)
-                .font(AppFonts.scoreMedium)
-                .monospacedDigit()
-                .foregroundStyle(ClubhouseTheme.ink)
-                .lineLimit(1)
-
-            Text(metric.title)
-                .font(MallowFont.font(.body, weight: .bold))
-                .foregroundStyle(ClubhouseTheme.ink)
-                .lineLimit(2)
-
-            if !metric.detail.isEmpty {
-                Text(metric.detail)
-                    .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
-                    .lineLimit(1)
-            }
-        }
-        .padding(AppTheme.spacingSmall)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-        .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
     }
 }

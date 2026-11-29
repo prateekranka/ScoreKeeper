@@ -122,13 +122,13 @@ private struct StartupRecoveryView: View {
                 VStack(spacing: AppTheme.spacingSmall) {
                     Text("couldn’t open your saved games")
                         .font(AppFonts.hero)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("pipcount keeps your history on this device. the library did not open, and nothing was changed. try again in a moment.")
                         .font(AppFonts.body)
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .foregroundStyle(PipColor.textSecondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -136,12 +136,12 @@ private struct StartupRecoveryView: View {
                 if let message {
                     Text(message)
                         .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.red)
+                        .foregroundStyle(PipColor.textDanger)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                AppActionButton(role: .primary(ClubhouseTheme.blue)) {
+                AppActionButton(role: .primary) {
                     retry()
                 } label: {
                     Label("try again", systemImage: "arrow.clockwise")
@@ -151,7 +151,7 @@ private struct StartupRecoveryView: View {
 
                 Text("if this keeps happening, restart the app. your saved games stay on this device.")
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -211,8 +211,8 @@ private enum BreakUIFixture {
             session.targetScore = mode == "worst" ? 1_000_000 : nil
             let gameNames = mode == "worst" ? names : [roster[index % roster.count], "leo"]
             context.insert(session)
-            for (color, name) in gameNames.enumerated() {
-                let player = Player(name: name, colorIndex: color % PlayerColors.palette.count)
+            for (seat, name) in gameNames.enumerated() {
+                let player = Player(name: name, colorIndex: seat)
                 player.session = session
                 session.players.append(player)
                 context.insert(player)
@@ -224,7 +224,7 @@ private enum BreakUIFixture {
                 round.session = session
                 session.rounds.append(round)
                 context.insert(round)
-                for (position, player) in session.players.enumerated() {
+                for (position, player) in session.playersInSeatOrder.enumerated() {
                     let points = mode == "worst" ? [99, 0, 1][position % 3] : [7, 9][position % 2]
                     let entry = ScoreEntry(playerID: player.id, points: points)
                     entry.round = round
@@ -233,7 +233,7 @@ private enum BreakUIFixture {
                 }
             }
             if session.isComplete {
-                session.winnerID = session.players.max { $0.totalScore(in: session) < $1.totalScore(in: session) }?.id
+                session.winnerID = GenericEngine().winners(session: session).first
             }
         }
         try context.save()

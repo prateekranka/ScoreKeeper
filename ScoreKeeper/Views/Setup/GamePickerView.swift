@@ -15,14 +15,14 @@ struct GamePickerView: View {
             ScrollView {
                 let wide = geometry.size.width >= 600 && !dynamicTypeSize.isAccessibilitySize
                 let rebuilt = wide && colorScheme == .light
-                let layout = wide && !rebuilt ? AnyLayout(HStackLayout(alignment: .center, spacing: 4)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                let layout = wide && !rebuilt ? AnyLayout(HStackLayout(alignment: .center, spacing: AppTheme.spacing4)) : AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacing4))
                 layout {
                     GamePickerHero()
                         .frame(maxWidth: .infinity, minHeight: wide ? (rebuilt ? 44 : 260) : 100, alignment: .leading)
-                        .padding(16)
-                        .background(ClubhouseTheme.paperCard)
+                        .padding(AppTheme.spacingMedium)
+                        .background(PipColor.surfaceCard)
                         .pipCountRailHeader()
-                    let tilesLayout = rebuilt ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(spacing: 4))
+                    let tilesLayout = rebuilt ? AnyLayout(HStackLayout(alignment: .top, spacing: AppTheme.spacing12)) : AnyLayout(VStackLayout(spacing: AppTheme.spacing4))
                     tilesLayout {
                         ForEach(Array(gameTypes.enumerated()), id: \.element.id) { index, gameType in
                             GameTypeTile(
@@ -43,8 +43,8 @@ struct GamePickerView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, rebuilt ? 16 : 0)
-                .padding(.bottom, rebuilt ? 16 : 0)
+                .padding(.horizontal, rebuilt ? AppTheme.spacingMedium : 0)
+                .padding(.bottom, rebuilt ? AppTheme.spacingMedium : 0)
                 .pipCountPageContent()
                 .pipCountScrollContent()
             }
@@ -64,11 +64,11 @@ private struct GamePickerHero: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("pick your next game")
                 .font(AppFonts.hero)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 2)
+        .padding(.top, AppTheme.spacing2)
     }
 }

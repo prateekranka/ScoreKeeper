@@ -9,9 +9,9 @@ struct ScorecardSurface<Content: View>: View {
 
     var body: some View {
         content
-            .background(ClubhouseTheme.paperCard)
+            .background(PipColor.surfaceCard)
             .overlay {
-                Rectangle().strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
+                Rectangle().strokeBorder(PipColor.borderHairline, lineWidth: 1)
             }
     }
 }
@@ -44,17 +44,17 @@ struct LedgerRow: View {
                 Text("\(rank)")
                     .font(AppFonts.columnHeader)
                     .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
                     .frame(width: 24, alignment: .leading)
             }
 
             PlayerColorPip(colorIndex: player.colorIndex, size: 18)
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing3) {
+                HStack(spacing: AppTheme.spacingXSmall) {
                     Text(player.name)
-                        .font(MallowFont.font(.body, weight: .semibold))
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .font(PipFont.font(.body, weight: .semibold))
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(1)
                         .layoutPriority(1)
 
@@ -67,7 +67,7 @@ struct LedgerRow: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .foregroundStyle(PipColor.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -85,20 +85,20 @@ struct LedgerRow: View {
                 .font(AppFonts.scoreSmall)
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(score)))
-                .foregroundStyle(isLeader ? ClubhouseTheme.brass : ClubhouseTheme.ink)
+                .foregroundStyle(isLeader ? PipColor.accentLeader : PipColor.textPrimary)
                 .frame(minWidth: 48, alignment: .trailing)
         }
-        .padding(.vertical, 11)
+        .padding(.vertical, AppTheme.spacing11)
         .padding(.horizontal, AppTheme.spacingSmall)
         .background {
             if isHighlighted {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadius14, style: .continuous)
                     .fill(PlayerColors.lightColor(for: player.colorIndex))
             }
         }
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(ClubhouseTheme.rule.opacity(0.72))
+                .fill(PipColor.borderHairline.opacity(0.72))
                 .frame(height: 0.75)
         }
         .accessibilityElement(children: .combine)
@@ -122,13 +122,13 @@ struct StampBadge: View {
         Text(text.uppercased())
             .font(AppFonts.columnHeader)
             .tracking(1.4)
-            .foregroundStyle(ClubhouseTheme.red)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .foregroundStyle(PipColor.textDanger)
+            .padding(.horizontal, AppTheme.spacingSmall)
+            .padding(.vertical, AppTheme.spacingXSmall)
+            .background(PipColor.surfaceSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusXSmall, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.lacquer.opacity(0.78), lineWidth: 1.4)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusXSmall, style: .continuous)
+                    .strokeBorder(PipColor.accentDanger.opacity(0.78), lineWidth: 1.4)
             }
             .rotationEffect(.degrees(-3))
             .accessibilityLabel(text)
@@ -138,9 +138,9 @@ struct StampBadge: View {
 struct BrassCrown: View {
     var body: some View {
         Image(systemName: "crown.fill")
-            .font(MallowFont.font(.body))
+            .font(PipFont.font(.body))
             .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(ClubhouseTheme.brass)
+            .foregroundStyle(PipColor.accentLeader)
             .accessibilityLabel("Leader")
     }
 }
@@ -151,18 +151,18 @@ struct PaperChip<Content: View>: View {
 
     var body: some View {
         content
-            .font(MallowFont.font(.body, weight: .semibold))
-            .foregroundStyle(isSelected ? ClubhouseTheme.onFelt : ClubhouseTheme.ink)
-            .padding(.horizontal, 12)
+            .font(PipFont.font(.body, weight: .semibold))
+            .foregroundStyle(isSelected ? PipColor.textOnAccent : PipColor.textPrimary)
+            .padding(.horizontal, AppTheme.spacing12)
             .frame(minHeight: 38)
             .background {
                 Capsule()
-                    .fill(isSelected ? ClubhouseTheme.felt : ClubhouseTheme.paperCard)
-                    .shadow(color: ClubhouseTheme.ink.opacity(isSelected ? 0.12 : 0.05), radius: 7, y: 3)
+                    .fill(isSelected ? PipColor.accentPrimary : PipColor.surfaceCard)
+                    .shadow(color: PipColor.surfaceInverse.opacity(isSelected ? 0.12 : 0.05), radius: 7, y: 3)
             }
             .overlay {
                 Capsule()
-                    .strokeBorder(isSelected ? ClubhouseTheme.felt : ClubhouseTheme.rule.opacity(0.72), lineWidth: 1)
+                    .strokeBorder(isSelected ? PipColor.accentPrimary : PipColor.borderHairline.opacity(0.72), lineWidth: 1)
             }
     }
 }
@@ -214,7 +214,7 @@ struct BauhausPlayerShape: View {
     var body: some View {
         shape
             .frame(width: size, height: size)
-            .shadow(color: ClubhouseTheme.artShadow.opacity(0.32), radius: max(1, size * 0.06), y: max(1, size * 0.035))
+            .shadow(color: PipColor.shadowArt.opacity(0.32), radius: max(1, size * 0.06), y: max(1, size * 0.035))
     }
 
     @ViewBuilder
@@ -264,22 +264,34 @@ private struct BauhausArcShape: Shape {
 }
 
 struct BauhausStarburst: View {
-    var color: Color = ClubhouseTheme.red
+    enum Tone {
+        case red, paper, blue
+
+        var color: Color {
+            switch self {
+            case .red: PipColor.tintRed
+            case .paper: PipColor.surfaceCard
+            case .blue: PipColor.tintBlue
+            }
+        }
+    }
+
+    var tone: Tone = .red
     var size: CGFloat = 38
 
     var body: some View {
         ZStack {
             ForEach(0..<8, id: \.self) { index in
                 Rectangle()
-                    .fill(color)
+                    .fill(tone.color)
                     .frame(width: size, height: max(size * 0.035, 1.1))
                     .rotationEffect(.degrees(Double(index) * 22.5))
             }
 
             Circle()
-                .fill(ClubhouseTheme.paperCard)
+                .fill(PipColor.surfaceCard)
                 .frame(width: size * 0.15, height: size * 0.15)
-                .overlay { Circle().stroke(color, lineWidth: max(1, size * 0.035)) }
+                .overlay { Circle().stroke(tone.color, lineWidth: max(1, size * 0.035)) }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -685,7 +697,7 @@ private struct KineticBauhausComposition: View {
             .fill(ClubhouseTheme.ink)
             .frame(width: radius * 2, height: radius * 2)
             .scaleEffect(1 + breathe)
-            .shadow(color: ClubhouseTheme.artShadow.opacity(0.25), radius: radius * 0.10, y: radius * 0.04)
+            .shadow(color: PipColor.shadowArt.opacity(0.25), radius: radius * 0.10, y: radius * 0.04)
             .position(x: center.x, y: center.y)
             .artElement(active: active, index: 7, entry: CGSize(width: 0, height: 26), scale: 0.55)
     }
@@ -803,7 +815,7 @@ private struct KineticBauhausComposition: View {
                 .position(x: size.width * 0.38, y: size.height * 0.22)
                 .artElement(active: active, index: 5, entry: CGSize(width: -20, height: -24), rotation: -28, scale: 0.36)
 
-            BauhausStarburst(color: ClubhouseTheme.red, size: min(size.width, size.height) * 0.12)
+            BauhausStarburst(tone: .red, size: min(size.width, size.height) * 0.12)
                 .position(x: size.width * 0.29, y: size.height * 0.74)
                 .rotationEffect(.degrees(wave(phase: 1.3, amplitude: 8)))
                 .artElement(active: active, index: 6, entry: CGSize(width: -24, height: 18), rotation: -20, scale: 0.30)
@@ -831,7 +843,7 @@ private struct KineticBauhausComposition: View {
                 .fill(ClubhouseTheme.yellow)
                 .frame(width: size.width * 0.31)
                 .overlay {
-                    BauhausStarburst(color: ClubhouseTheme.paperCard, size: size.width * 0.18)
+                    BauhausStarburst(tone: .paper, size: size.width * 0.18)
                 }
                 .overlay {
                     Circle().stroke(ClubhouseTheme.ink, lineWidth: max(4, size.width * 0.018))
@@ -897,7 +909,7 @@ private struct KineticBauhausComposition: View {
                 .position(x: size.width * 0.80, y: size.height * 0.24)
                 .artElement(active: active, index: 4, entry: CGSize(width: 24, height: -24), rotation: 12, scale: 0.38)
 
-            BauhausStarburst(color: ClubhouseTheme.red, size: min(size.width, size.height) * 0.12)
+            BauhausStarburst(tone: .red, size: min(size.width, size.height) * 0.12)
                 .position(x: size.width * 0.29, y: size.height * 0.23)
                 .artElement(active: active, index: 5, entry: CGSize(width: -22, height: -18), rotation: -16, scale: 0.32)
         }
@@ -955,7 +967,7 @@ private struct KineticBauhausComposition: View {
                 .position(x: size.width * 0.59, y: size.height * 0.67)
                 .artElement(active: active, index: 7, entry: CGSize(width: 34, height: 0), scale: 0.62)
 
-            BauhausStarburst(color: ClubhouseTheme.blue, size: min(size.width, size.height) * 0.13)
+            BauhausStarburst(tone: .blue, size: min(size.width, size.height) * 0.13)
                 .position(x: size.width * 0.27, y: size.height * 0.18)
                 .rotationEffect(.degrees(wave(phase: 1.1, amplitude: 8)))
                 .artElement(active: active, index: 8, entry: CGSize(width: -20, height: -18), rotation: -18, scale: 0.32)
@@ -1047,7 +1059,7 @@ private var unlimited: some View {
                 .position(x: size.width * 0.78, y: size.height * 0.76)
                 .artElement(active: active, index: 5, entry: CGSize(width: 24, height: 20), rotation: 25, scale: 0.32)
 
-            BauhausStarburst(color: ClubhouseTheme.paperCard, size: min(size.width, size.height) * 0.13)
+            BauhausStarburst(tone: .paper, size: min(size.width, size.height) * 0.13)
                 .position(x: size.width * 0.50, y: size.height * 0.32)
                 .rotationEffect(.degrees(wave(phase: 1.7, amplitude: 9)))
                 .artElement(active: active, index: 6, entry: CGSize(width: 0, height: -18), rotation: -18, scale: 0.30)
@@ -1102,3 +1114,45 @@ private extension View {
         )
     }
 }
+
+#if DEBUG
+#Preview("Scorecard surface") {
+    ScorecardSurface { Text("Round 4").padding(AppTheme.spacingMedium) }.padding(AppTheme.spacingMedium)
+}
+
+#Preview("Ledger row") {
+    LedgerRow(player: Player(name: GalleryFixture.multilingualName, colorIndex: 1), score: 18, rank: 1, isLeader: true)
+}
+
+#Preview("Player color pip") {
+    PlayerColorPip(colorIndex: 3)
+}
+
+#Preview("Stamp badge") {
+    StampBadge(text: "final")
+}
+
+#Preview("Brass crown") {
+    BrassCrown()
+}
+
+#Preview("Paper chip") {
+    PaperChip(isSelected: true) { Text("Selected") }
+}
+
+#Preview("Player shape") {
+    BauhausPlayerShape(colorIndex: 2, size: AppTheme.touchMinimum)
+}
+
+#Preview("Starburst") {
+    BauhausStarburst()
+}
+
+#Preview("Asset artwork") {
+    PipCountAssetArtwork(asset: .hero)
+}
+
+#Preview("Geometric artwork") {
+    PipCountGeometricArtwork(scene: .home, ambientMotion: false)
+}
+#endif

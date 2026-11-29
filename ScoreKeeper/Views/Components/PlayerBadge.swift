@@ -36,14 +36,14 @@ struct PlayerBadge: View {
     var showName: Bool = true
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppTheme.spacing4) {
             BauhausPlayerShape(colorIndex: colorIndex, size: size.diameter)
                 .frame(minWidth: 44, minHeight: 44)
 
             if showName {
                 Text(name)
                     .font(size.nameFont)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.tail)
@@ -61,7 +61,17 @@ struct PlayerGlyph: View {
     var body: some View {
         Text(PlayerColors.glyph(for: colorIndex))
             .font(font)
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+#Preview("Player badge") {
+    PlayerBadge(name: GalleryFixture.multilingualName, colorIndex: 3)
+}
+
+#Preview("Player glyph") {
+    PlayerGlyph(colorIndex: 4)
+}
+#endif

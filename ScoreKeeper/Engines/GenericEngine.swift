@@ -24,7 +24,7 @@ struct GenericEngine: GameEngine {
     }
 
     func winners(session: GameSession) -> [UUID] {
-        let playerScores = session.players.map { player in
+        let playerScores = session.playersInSeatOrder.map { player in
             (player.id, player.totalScore(in: session))
         }
 

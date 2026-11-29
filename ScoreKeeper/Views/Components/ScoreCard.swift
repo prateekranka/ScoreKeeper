@@ -12,7 +12,7 @@ struct ScoreCard: View {
             Text("\(totalScore)")
                 .font(AppFonts.scoreMedium)
                 .monospacedDigit()
-                .foregroundStyle(isLeading ? ClubhouseTheme.brass : ClubhouseTheme.ink)
+                .foregroundStyle(isLeading ? PipColor.accentLeader : PipColor.textPrimary)
                 .contentTransition(.numericText(value: Double(totalScore)))
 
             if isLeading {
@@ -27,7 +27,7 @@ struct ScoreCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                 .strokeBorder(
-                    isLeading ? ClubhouseTheme.brass : .clear,
+                    isLeading ? PipColor.accentLeader : .clear,
                     lineWidth: 2
                 )
         }
@@ -35,3 +35,9 @@ struct ScoreCard: View {
         .accessibilityLabel("\(player.name), total score \(totalScore)\(isLeading ? ", leading" : "")")
     }
 }
+
+#if DEBUG
+#Preview("Score card") {
+    ScoreCard(player: Player(name: GalleryFixture.longName, colorIndex: 2), totalScore: -1_250, isLeading: true)
+}
+#endif

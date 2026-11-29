@@ -17,7 +17,7 @@ struct StandingsList: View {
             HStack {
                 Text(title)
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
                 Spacer()
                 StampBadge(text: "final")
             }
@@ -53,3 +53,10 @@ extension GameSession {
         }
     }
 }
+
+#if DEBUG
+#Preview("Standings list") {
+    let player = Player(name: GalleryFixture.multilingualName, colorIndex: 4)
+    StandingsList(title: "Standings", standings: [PlayerStanding(id: player.id, rank: 1, player: player, score: 48, isWinner: true)])
+}
+#endif

@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19A28C00000000000000007 /* PipCountArtworkCatalogPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000007 /* PipCountArtworkCatalogPreview.swift */; };
+		F19A28C00000000000000006 /* AppControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000006 /* AppControls.swift */; };
+		F19A28C00000000000000005 /* OnboardingComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000005 /* OnboardingComponents.swift */; };
+		F19A28C00000000000000004 /* GameResultComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000004 /* GameResultComponents.swift */; };
+		F19A28C00000000000000003 /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000003 /* SettingsComponents.swift */; };
+		F19A28C00000000000000002 /* PlayerEntryComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000002 /* PlayerEntryComponents.swift */; };
+		F19A28C00000000000000001 /* HomeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A28B00000000000000001 /* HomeComponents.swift */; };
 		AA0000000000000000000201 /* ScoreKeeperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000101 /* ScoreKeeperApp.swift */; };
 		F19A15A00000000000000006 /* ComponentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000005 /* ComponentGallery.swift */; };
 		AA0000000000000000000202 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000102 /* ContentView.swift */; };
@@ -32,6 +39,7 @@
 		AA0000000000000000000216 /* GameDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000116 /* GameDetailView.swift */; };
 		AA0000000000000000000217 /* PlayerBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000117 /* PlayerBadge.swift */; };
 		F19A15A00000000000000002 /* PlayerMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000001 /* PlayerMark.swift */; };
+		AA0000000000000001000B01 /* FeedbackStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000B02 /* FeedbackStates.swift */; };
 		F19A15A00000000000000004 /* PlayerBandComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19A15A00000000000000003 /* PlayerBandComponents.swift */; };
 		AA0000000000000000000218 /* ScoreCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000118 /* ScoreCard.swift */; };
 		AA000000000000000000021B /* GameTypeTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011B /* GameTypeTile.swift */; };
@@ -65,6 +73,7 @@
 		AA0000000000000001000354 /* StoreManagerStoreKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000357 /* StoreManagerStoreKitTests.swift */; };
 		AA0000000000000001000401 /* GameAllowanceStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000406 /* GameAllowanceStorage.swift */; };
 		AA0000000000000001000402 /* LegalSupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000407 /* LegalSupportView.swift */; };
+		AA0000000000000001000A01 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000A02 /* YouView.swift */; };
 		AA0000000000000001000403 /* LegalSupportAndReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000408 /* LegalSupportAndReviewUITests.swift */; };
 		AA000000000000000100040B /* TargetScoreEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000100040A /* TargetScoreEngineTests.swift */; };
 		AA0000000000000001000413 /* ScoreRecognizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000001000414 /* ScoreRecognizerTests.swift */; };
@@ -105,15 +114,24 @@
 		C00000000000000000000003 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000003 /* NotificationScheduler.swift */; };
 		C00000000000000000000004 /* AppEntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* AppEntryPoint.swift */; };
 		C00000000000000000000005 /* MonetizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* MonetizationTests.swift */; };
-		AC0000000000000000000000 /* Mallow-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000000 /* Mallow-Thin.ttf */; };
-		AC0000000000000000000001 /* Mallow-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* Mallow-ExtraLight.ttf */; };
-		AC0000000000000000000002 /* Mallow-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* Mallow-Light.ttf */; };
-		AC0000000000000000000003 /* Mallow-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* Mallow-Regular.ttf */; };
-		AC0000000000000000000004 /* Mallow-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* Mallow-Medium.ttf */; };
-		AC0000000000000000000005 /* Mallow-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* Mallow-SemiBold.ttf */; };
-		AC0000000000000000000006 /* Mallow-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* Mallow-Bold.ttf */; };
-		AC0000000000000000000007 /* Mallow-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000007 /* Mallow-ExtraBold.ttf */; };
-		AC0000000000000000000008 /* Mallow-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000008 /* Mallow-Black.ttf */; };
+		AC0000000000000000000000 /* Allo-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000000 /* Allo-Thin.ttf */; };
+		AC0000000000000000000010 /* AlloDisplay-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000010 /* AlloDisplay-Thin.ttf */; };
+		AC0000000000000000000001 /* Allo-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* Allo-ExtraLight.ttf */; };
+		AC0000000000000000000011 /* AlloDisplay-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000011 /* AlloDisplay-ExtraLight.ttf */; };
+		AC0000000000000000000002 /* Allo-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* Allo-Light.ttf */; };
+		AC0000000000000000000012 /* AlloDisplay-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000012 /* AlloDisplay-Light.ttf */; };
+		AC0000000000000000000003 /* Allo-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* Allo-Regular.ttf */; };
+		AC0000000000000000000013 /* AlloDisplay-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000013 /* AlloDisplay-Regular.ttf */; };
+		AC0000000000000000000004 /* Allo-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* Allo-Medium.ttf */; };
+		AC0000000000000000000014 /* AlloDisplay-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000014 /* AlloDisplay-Medium.ttf */; };
+		AC0000000000000000000005 /* Allo-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* Allo-SemiBold.ttf */; };
+		AC0000000000000000000015 /* AlloDisplay-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000015 /* AlloDisplay-SemiBold.ttf */; };
+		AC0000000000000000000006 /* Allo-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* Allo-Bold.ttf */; };
+		AC0000000000000000000016 /* AlloDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000016 /* AlloDisplay-Bold.ttf */; };
+		AC0000000000000000000007 /* Allo-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000007 /* Allo-ExtraBold.ttf */; };
+		AC0000000000000000000017 /* AlloDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000017 /* AlloDisplay-ExtraBold.ttf */; };
+		AC0000000000000000000008 /* Allo-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000008 /* Allo-Black.ttf */; };
+		AC0000000000000000000018 /* AlloDisplay-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000018 /* AlloDisplay-Black.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +152,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19A28B00000000000000007 /* PipCountArtworkCatalogPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipCountArtworkCatalogPreview.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000006 /* AppControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppControls.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000005 /* OnboardingComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingComponents.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000004 /* GameResultComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameResultComponents.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000003 /* SettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponents.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000002 /* PlayerEntryComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerEntryComponents.swift; sourceTree = "<group>"; };
+		F19A28B00000000000000001 /* HomeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeComponents.swift; sourceTree = "<group>"; };
 		AA000000000000000000000E /* ScoreKeeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScoreKeeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000101 /* ScoreKeeperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreKeeperApp.swift; sourceTree = "<group>"; };
 		F19A15A00000000000000005 /* ComponentGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentGallery.swift; sourceTree = "<group>"; };
@@ -160,6 +185,7 @@
 		AA0000000000000000000116 /* GameDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameDetailView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000117 /* PlayerBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBadge.swift; sourceTree = "<group>"; };
 		F19A15A00000000000000001 /* PlayerMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerMark.swift; sourceTree = "<group>"; };
+		AA0000000000000001000B02 /* FeedbackStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackStates.swift; sourceTree = "<group>"; };
 		F19A15A00000000000000003 /* PlayerBandComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBandComponents.swift; sourceTree = "<group>"; };
 		AA0000000000000000000118 /* ScoreCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreCard.swift; sourceTree = "<group>"; };
 		AA000000000000000000011B /* GameTypeTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTypeTile.swift; sourceTree = "<group>"; };
@@ -196,6 +222,7 @@
 		AA0000000000000001000357 /* StoreManagerStoreKitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManagerStoreKitTests.swift; sourceTree = "<group>"; };
 		AA0000000000000001000406 /* GameAllowanceStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameAllowanceStorage.swift; sourceTree = "<group>"; };
 		AA0000000000000001000407 /* LegalSupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalSupportView.swift; sourceTree = "<group>"; };
+		AA0000000000000001000A02 /* YouView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouView.swift; sourceTree = "<group>"; };
 		AA0000000000000001000408 /* LegalSupportAndReviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalSupportAndReviewUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000100040A /* TargetScoreEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetScoreEngineTests.swift; sourceTree = "<group>"; };
 		AA0000000000000001000414 /* ScoreRecognizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreRecognizerTests.swift; sourceTree = "<group>"; };
@@ -236,15 +263,24 @@
 		B00000000000000000000003 /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
 		B00000000000000000000004 /* AppEntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEntryPoint.swift; sourceTree = "<group>"; };
 		B00000000000000000000005 /* MonetizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonetizationTests.swift; sourceTree = "<group>"; };
-		AB0000000000000000000000 /* Mallow-Thin.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Thin.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000001 /* Mallow-ExtraLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-ExtraLight.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000002 /* Mallow-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Light.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000003 /* Mallow-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Regular.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000004 /* Mallow-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Medium.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000005 /* Mallow-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-SemiBold.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000006 /* Mallow-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Bold.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000007 /* Mallow-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-ExtraBold.ttf"; sourceTree = "<group>"; };
-		AB0000000000000000000008 /* Mallow-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Mallow/Mallow-Black.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000000 /* Allo-Thin.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Thin.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000010 /* AlloDisplay-Thin.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Thin.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000001 /* Allo-ExtraLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-ExtraLight.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000011 /* AlloDisplay-ExtraLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-ExtraLight.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000002 /* Allo-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Light.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000012 /* AlloDisplay-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Light.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000003 /* Allo-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Regular.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000013 /* AlloDisplay-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Regular.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000004 /* Allo-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Medium.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000014 /* AlloDisplay-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Medium.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000005 /* Allo-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-SemiBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000015 /* AlloDisplay-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-SemiBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000006 /* Allo-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Bold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000016 /* AlloDisplay-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Bold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000007 /* Allo-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-ExtraBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000017 /* AlloDisplay-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-ExtraBold.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000008 /* Allo-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/Allo-Black.ttf"; sourceTree = "<group>"; };
+		AB0000000000000000000018 /* AlloDisplay-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Allo/AlloDisplay-Black.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -400,7 +436,15 @@
 				AA0000000000000001000504 /* ScoreWritingCanvas.swift */,
 				AA00000000000000C0DE0002 /* ScorecardShareCard.swift */,
 				AA0000000000000000000117 /* PlayerBadge.swift */,
+				F19A28B00000000000000006 /* AppControls.swift */,
+				F19A28B00000000000000007 /* PipCountArtworkCatalogPreview.swift */,
+				F19A28B00000000000000005 /* OnboardingComponents.swift */,
+				F19A28B00000000000000004 /* GameResultComponents.swift */,
+				F19A28B00000000000000003 /* SettingsComponents.swift */,
+				F19A28B00000000000000002 /* PlayerEntryComponents.swift */,
+				F19A28B00000000000000001 /* HomeComponents.swift */,
 				F19A15A00000000000000001 /* PlayerMark.swift */,
+				AA0000000000000001000B02 /* FeedbackStates.swift */,
 				F19A15A00000000000000003 /* PlayerBandComponents.swift */,
 				AA0000000000000000000118 /* ScoreCard.swift */,
 				AA000000000000000000011B /* GameTypeTile.swift */,
@@ -494,15 +538,24 @@
 			isa = PBXGroup;
 			children = (
 				AA000000000000000100034F /* PressStart2P-Regular.ttf */,
-				AB0000000000000000000000 /* Mallow-Thin.ttf */,
-				AB0000000000000000000001 /* Mallow-ExtraLight.ttf */,
-				AB0000000000000000000002 /* Mallow-Light.ttf */,
-				AB0000000000000000000003 /* Mallow-Regular.ttf */,
-				AB0000000000000000000004 /* Mallow-Medium.ttf */,
-				AB0000000000000000000005 /* Mallow-SemiBold.ttf */,
-				AB0000000000000000000006 /* Mallow-Bold.ttf */,
-				AB0000000000000000000007 /* Mallow-ExtraBold.ttf */,
-				AB0000000000000000000008 /* Mallow-Black.ttf */,
+				AB0000000000000000000000 /* Allo-Thin.ttf */,
+				AB0000000000000000000010 /* AlloDisplay-Thin.ttf */,
+				AB0000000000000000000001 /* Allo-ExtraLight.ttf */,
+				AB0000000000000000000011 /* AlloDisplay-ExtraLight.ttf */,
+				AB0000000000000000000002 /* Allo-Light.ttf */,
+				AB0000000000000000000012 /* AlloDisplay-Light.ttf */,
+				AB0000000000000000000003 /* Allo-Regular.ttf */,
+				AB0000000000000000000013 /* AlloDisplay-Regular.ttf */,
+				AB0000000000000000000004 /* Allo-Medium.ttf */,
+				AB0000000000000000000014 /* AlloDisplay-Medium.ttf */,
+				AB0000000000000000000005 /* Allo-SemiBold.ttf */,
+				AB0000000000000000000015 /* AlloDisplay-SemiBold.ttf */,
+				AB0000000000000000000006 /* Allo-Bold.ttf */,
+				AB0000000000000000000016 /* AlloDisplay-Bold.ttf */,
+				AB0000000000000000000007 /* Allo-ExtraBold.ttf */,
+				AB0000000000000000000017 /* AlloDisplay-ExtraBold.ttf */,
+				AB0000000000000000000008 /* Allo-Black.ttf */,
+				AB0000000000000000000018 /* AlloDisplay-Black.ttf */,
 				AA0000000000000001000350 /* VT323-Regular.ttf */,
 			);
 			path = Fonts;
@@ -512,6 +565,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000001000407 /* LegalSupportView.swift */,
+				AA0000000000000001000A02 /* YouView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -628,15 +682,24 @@
 				AA0000000000000000000223 /* Assets.xcassets in Resources */,
 				AA0000000000000001000336 /* PrivacyInfo.xcprivacy in Resources */,
 				AA0000000000000001000351 /* PressStart2P-Regular.ttf in Resources */,
-				AC0000000000000000000000 /* Mallow-Thin.ttf in Resources */,
-				AC0000000000000000000001 /* Mallow-ExtraLight.ttf in Resources */,
-				AC0000000000000000000002 /* Mallow-Light.ttf in Resources */,
-				AC0000000000000000000003 /* Mallow-Regular.ttf in Resources */,
-				AC0000000000000000000004 /* Mallow-Medium.ttf in Resources */,
-				AC0000000000000000000005 /* Mallow-SemiBold.ttf in Resources */,
-				AC0000000000000000000006 /* Mallow-Bold.ttf in Resources */,
-				AC0000000000000000000007 /* Mallow-ExtraBold.ttf in Resources */,
-				AC0000000000000000000008 /* Mallow-Black.ttf in Resources */,
+				AC0000000000000000000000 /* Allo-Thin.ttf in Resources */,
+				AC0000000000000000000010 /* AlloDisplay-Thin.ttf in Resources */,
+				AC0000000000000000000001 /* Allo-ExtraLight.ttf in Resources */,
+				AC0000000000000000000011 /* AlloDisplay-ExtraLight.ttf in Resources */,
+				AC0000000000000000000002 /* Allo-Light.ttf in Resources */,
+				AC0000000000000000000012 /* AlloDisplay-Light.ttf in Resources */,
+				AC0000000000000000000003 /* Allo-Regular.ttf in Resources */,
+				AC0000000000000000000013 /* AlloDisplay-Regular.ttf in Resources */,
+				AC0000000000000000000004 /* Allo-Medium.ttf in Resources */,
+				AC0000000000000000000014 /* AlloDisplay-Medium.ttf in Resources */,
+				AC0000000000000000000005 /* Allo-SemiBold.ttf in Resources */,
+				AC0000000000000000000015 /* AlloDisplay-SemiBold.ttf in Resources */,
+				AC0000000000000000000006 /* Allo-Bold.ttf in Resources */,
+				AC0000000000000000000016 /* AlloDisplay-Bold.ttf in Resources */,
+				AC0000000000000000000007 /* Allo-ExtraBold.ttf in Resources */,
+				AC0000000000000000000017 /* AlloDisplay-ExtraBold.ttf in Resources */,
+				AC0000000000000000000008 /* Allo-Black.ttf in Resources */,
+				AC0000000000000000000018 /* AlloDisplay-Black.ttf in Resources */,
 				AA0000000000000001000352 /* VT323-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -685,7 +748,15 @@
 				AA0000000000000000000215 /* GameOverView.swift in Sources */,
 				AA0000000000000000000216 /* GameDetailView.swift in Sources */,
 				AA0000000000000000000217 /* PlayerBadge.swift in Sources */,
+				F19A28C00000000000000006 /* AppControls.swift in Sources */,
+				F19A28C00000000000000007 /* PipCountArtworkCatalogPreview.swift in Sources */,
+				F19A28C00000000000000005 /* OnboardingComponents.swift in Sources */,
+				F19A28C00000000000000004 /* GameResultComponents.swift in Sources */,
+				F19A28C00000000000000003 /* SettingsComponents.swift in Sources */,
+				F19A28C00000000000000002 /* PlayerEntryComponents.swift in Sources */,
+				F19A28C00000000000000001 /* HomeComponents.swift in Sources */,
 				F19A15A00000000000000002 /* PlayerMark.swift in Sources */,
+				AA0000000000000001000B01 /* FeedbackStates.swift in Sources */,
 				F19A15A00000000000000004 /* PlayerBandComponents.swift in Sources */,
 				AA0000000000000000000218 /* ScoreCard.swift in Sources */,
 				AA000000000000000000021B /* GameTypeTile.swift in Sources */,
@@ -718,6 +789,7 @@
 				AA0000000000000001000346 /* PaywallView.swift in Sources */,
 				AA0000000000000001000401 /* GameAllowanceStorage.swift in Sources */,
 				AA0000000000000001000402 /* LegalSupportView.swift in Sources */,
+				AA0000000000000001000A01 /* YouView.swift in Sources */,
 				AA0000000000000000000222 /* PreviewSampleData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

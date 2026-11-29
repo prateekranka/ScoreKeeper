@@ -7,7 +7,7 @@ struct PlayerRosterSheet: View {
     @Query(sort: \SavedPlayer.gamesPlayed, order: .reverse) private var savedPlayers: [SavedPlayer]
     var onSelect: ([String]) -> Void
 
-    @State private var selectedNames: Set<String> = []
+    @State private var selectedNames: [String] = []
     @State private var pendingDeleteName: String?
     @State private var showDeleteConfirmation = false
     @State private var saveError: String?
@@ -22,7 +22,7 @@ struct PlayerRosterSheet: View {
                     )
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 0) {
+                        LazyVStack(spacing: AppTheme.spacingNone) {
                             ForEach(savedPlayers) { player in
                                 rosterRow(player)
                             }
@@ -39,7 +39,7 @@ struct PlayerRosterSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("add (\(selectedNames.count))") {
-                        onSelect(Array(selectedNames))
+                        onSelect(selectedNames)
                         dismiss()
                     }
                     .disabled(selectedNames.isEmpty)
@@ -74,30 +74,30 @@ struct PlayerRosterSheet: View {
     private func rosterRow(_ player: SavedPlayer) -> some View {
         HStack(spacing: AppTheme.spacingSmall) {
             Button {
-                if selectedNames.contains(player.name) {
-                    selectedNames.remove(player.name)
+                if let index = selectedNames.firstIndex(of: player.name) {
+                    selectedNames.remove(at: index)
                 } else {
-                    selectedNames.insert(player.name)
+                    selectedNames.append(player.name)
                 }
             } label: {
                 HStack(spacing: AppTheme.spacingSmall) {
                     PlayerBadge(name: player.name, colorIndex: player.colorIndex, size: .small, showName: false)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                         Text(player.displayName)
-                            .font(MallowFont.font(.body, weight: .semibold))
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .font(PipFont.font(.body, weight: .semibold))
+                            .foregroundStyle(PipColor.textPrimary)
                             .lineLimit(1)
                         Text("\(player.gamesPlayed) games")
                             .font(AppFonts.label)
-                            .foregroundStyle(ClubhouseTheme.inkMuted)
+                            .foregroundStyle(PipColor.textSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: selectedNames.contains(player.name) ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(selectedNames.contains(player.name) ? ClubhouseTheme.blue : ClubhouseTheme.inkMuted)
-                        .font(MallowFont.font(.title3))
+                        .foregroundStyle(selectedNames.contains(player.name) ? PipColor.textLink : PipColor.textSecondary)
+                        .font(PipFont.font(.title3))
                         .accessibilityHidden(true)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, AppTheme.spacingSmall)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
                 .background(
@@ -106,7 +106,7 @@ struct PlayerRosterSheet: View {
                         : Color.clear
                 )
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
+                    Rectangle().fill(PipColor.borderHairline).frame(height: 1)
                 }
             }
             .buttonStyle(PressableButtonStyle())
@@ -119,7 +119,7 @@ struct PlayerRosterSheet: View {
                 showDeleteConfirmation = true
             } label: {
                 Image(systemName: "trash")
-                    .font(MallowFont.font(.body, weight: .semibold))
+                    .font(PipFont.font(.body, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -135,7 +135,8 @@ struct PlayerRosterSheet: View {
             return
         }
 
-        selectedNames.remove(pendingDeleteName)
+        let selectedIndex = selectedNames.firstIndex(of: pendingDeleteName)
+        if let selectedIndex { selectedNames.remove(at: selectedIndex) }
         modelContext.delete(player)
 
         do {
@@ -144,7 +145,7 @@ struct PlayerRosterSheet: View {
         } catch {
             let message = error.localizedDescription
             modelContext.rollback()
-            selectedNames.insert(pendingDeleteName)
+            selectedNames.insert(pendingDeleteName, at: selectedIndex ?? selectedNames.endIndex)
             saveError = message
         }
     }

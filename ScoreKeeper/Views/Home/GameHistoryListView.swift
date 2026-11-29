@@ -34,11 +34,11 @@ struct GameHistoryListView: View {
                     }
                     Spacer(minLength: 24)
                     Text("your history stays open after the trial")
-                        .font(MallowFont.font(.caption))
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .font(PipFont.font(.caption))
+                        .foregroundStyle(PipColor.textSecondary)
                 }
                 .frame(minHeight: max(0, proxy.size.height - 32), alignment: .topLeading)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppTheme.spacing20)
                 .padding(.vertical, AppTheme.spacingMedium)
                 .frame(maxWidth: 1180)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -83,7 +83,7 @@ struct GameHistoryListView: View {
     private var heroCopy: some View {
         Text("good nights, kept")
             .font(AppFonts.display)
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -96,11 +96,11 @@ struct GameHistoryListView: View {
             VStack(spacing: AppTheme.spacingSmall) {
                 Text("no finished games yet")
                     .font(AppFonts.hero)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
 
-            AppActionButton(role: .primary(ClubhouseTheme.blue)) {
+            AppActionButton(role: .primary) {
                 if storeManager.canStartNewGame {
                     router.push(.gamePicker)
                 } else {
@@ -117,7 +117,7 @@ struct GameHistoryListView: View {
     }
 
     private var gameList: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: AppTheme.spacingNone) {
             ForEach(Array(completedSessions.enumerated()), id: \.element.id) { index, session in
                 gameRow(session)
                     .historyEntrance(contentVisible, index: index, reduceMotion: reduceMotion)
@@ -130,29 +130,29 @@ struct GameHistoryListView: View {
         Button {
             router.push(.gameDetail(session.persistentModelID))
         } label: {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: AppTheme.spacing12) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
                     Text(session.gameType.displayName.lowercased())
                         .font(AppFonts.headline)
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppTheme.spacingXSmall) {
                         if let winner = winners(session).first {
                             BauhausPlayerShape(colorIndex: winner.colorIndex, size: 10)
                                 .accessibilityHidden(true)
                         }
                         Text(resultTitle(session))
-                            .font(MallowFont.font(.subheadline))
+                            .font(PipFont.font(.subheadline))
                     }
                 }
                 Spacer(minLength: 8)
                 Text(completedDate(session).lowercased())
-                    .font(MallowFont.font(.caption))
+                    .font(PipFont.font(.caption))
             }
-            .foregroundStyle(ClubhouseTheme.ink)
+            .foregroundStyle(PipColor.textPrimary)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .padding(.vertical, 4)
+            .padding(.vertical, AppTheme.spacing4)
             .contentShape(Rectangle())
             .overlay(alignment: .bottom) {
-                Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
+                Rectangle().fill(PipColor.borderHairline).frame(height: 1)
             }
         }
         .buttonStyle(PressableButtonStyle())
@@ -175,7 +175,7 @@ struct GameHistoryListView: View {
 
     private func winners(_ session: GameSession) -> [Player] {
         let ids = Set(GameEngineFactory.engine(for: session.gameType).winners(session: session))
-        return session.players.filter { ids.contains($0.id) }
+        return session.playersInSeatOrder.filter { ids.contains($0.id) }
     }
 
     private func completedDate(_ session: GameSession) -> String {

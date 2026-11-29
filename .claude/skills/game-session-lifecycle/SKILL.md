@@ -62,11 +62,12 @@ scoring screen. The app does not: tab buttons are only on tab roots and
 |---|---|
 | `YouSaveARound` | `GenericRoundPersistence.submit` (+ `completeIfQualified`), `WhatsForDinnerScoringView.submitRound`, `Phase10ScoringView.submitRound` (+ `pendingGameCompleteAlert`) |
 | `YouUndoTheLastRound` | `GenericScoringView.undoLastRound`, `ScoringScreenLayout.undoLastRound` |
+| `YouSaveARound` (again) | step 3: "Undo" in the "Round removed" toast → `GenericScoringView.restoreRemovedRound` → `GenericRoundPersistence.submit` (refuses a finished session) |
 | `YouEndTheGame` | `ScoringView.endGame`, `Phase10ScoringView.finishGame` |
 | `YouKeepPlaying` | "keep playing" in the ten phases alert |
 | `TheScreenNoticesTheGameEnded` | `ScoringView.routeToResult` (`.onAppear`, `.onChange(of: session.isComplete)`) |
 | `YouSwitchWindows`, `YouOpenTheGameFromHome`, `YouGoHome` | one `NavigationRouter` per window (`ScoreKeeperApp.swift`), `push`, `goHome`; `HomeView` in-progress list (`!isComplete` query) |
-| `Winners`, `FirstWinner` | `GenericEngine.winners`, `WhatsForDinnerEngine.winners`, `Phase10Engine.winners`; `winnerIDs.first` |
+| `Winners`, `FirstWinner` | `GenericEngine.winners`, `WhatsForDinnerEngine.winners`, `Phase10Engine.winners`; `winnerIDs.first` uses the first tied winner in seat order |
 | `TargetReached`, `PhasesDone` | `GenericEngine.isGameOver`, `Phase10Engine.isGameOver` |
 
 Covered files and blob hashes: `verification/game-session-lifecycle/coverage.txt`.

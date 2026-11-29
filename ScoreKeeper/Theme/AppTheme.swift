@@ -1,12 +1,14 @@
 import SwiftUI
 
 struct AppTheme {
+    static let tileTrailingRadius: CGFloat = 72
     static let cornerRadiusXSmall: CGFloat = 8
     static let cornerRadiusSmall: CGFloat = 12
     static let cornerRadiusMedium: CGFloat = 18
     static let cornerRadiusLarge: CGFloat = 28
     static let cornerRadiusXLarge: CGFloat = 36
 
+    static let spacingNone: CGFloat = 0
     static let spacing4: CGFloat = 4
     static let spacingXSmall: CGFloat = 6
     static let spacing8: CGFloat = 8
@@ -18,6 +20,51 @@ struct AppTheme {
     static let spacingXLarge: CGFloat = 32
     static let spacingXXLarge: CGFloat = 44
     static let spacing56: CGFloat = 56
+
+    static let spacing1: CGFloat = 1
+    static let spacing2: CGFloat = 2
+    static let spacing3: CGFloat = 3
+    static let spacing5: CGFloat = 5
+    static let spacing7: CGFloat = 7
+    static let spacing9: CGFloat = 9
+    static let spacing11: CGFloat = 11
+    static let spacing14: CGFloat = 14
+    static let spacing18: CGFloat = 18
+    static let spacing22: CGFloat = 22
+    static let spacing28: CGFloat = 28
+    static let spacing52: CGFloat = 52
+    static let spacing72: CGFloat = 72
+    static let spacing112: CGFloat = 112
+    static let spacing132: CGFloat = 132
+
+    static let cornerRadius5: CGFloat = 5
+    static let cornerRadius9: CGFloat = 9
+    static let cornerRadius14: CGFloat = 14
+    static let cornerRadius20: CGFloat = 20
+    static let cornerRadius22: CGFloat = 22
+    static let cornerRadius26: CGFloat = 26
+    static let cornerRadius30: CGFloat = 30
+    static let cornerRadius48: CGFloat = 48
+    static let cornerRadius56: CGFloat = 56
+    static let cornerRadius58: CGFloat = 58
+    static let cornerRadius100: CGFloat = 100
+    static let cornerRadius115: CGFloat = 115
+
+    static let screenMarginCompact = spacingMedium
+    static let screenMarginRegular = spacingLarge
+    static let touchMinimum = spacingXXLarge
+    static let icon16: CGFloat = 16
+    static let icon20: CGFloat = 20
+    static let icon24: CGFloat = 24
+    static let icon28: CGFloat = 28
+    static let stroke1: CGFloat = 1
+    static let stroke1_5: CGFloat = 1.5
+    static let stroke2: CGFloat = 2
+    static let stroke3: CGFloat = 3
+    static let readableWidth: CGFloat = 640
+    static let sidebarWidth: CGFloat = 280
+    static let regularBreakpoint: CGFloat = 600
+    static let wideBreakpoint: CGFloat = 1000
 
     /// Keeps phone layouts generous while allowing iPad screens to use the
     /// extra room instead of stretching every card edge to edge.
@@ -31,6 +78,7 @@ struct AppTheme {
 enum AppMotion {
     static let pressIn = Animation.spring(response: 0.16, dampingFraction: 0.90)
     static let pressOut = Animation.spring(response: 0.28, dampingFraction: 0.78)
+    static let loadingSpin = Animation.linear(duration: 1).repeatForever(autoreverses: false)
     static let fade = Animation.easeOut(duration: 0.18)
     static let state = Animation.spring(duration: 0.3, bounce: 0.1)
     static let page = Animation.spring(duration: 0.4, bounce: 0)
@@ -56,7 +104,7 @@ extension EnvironmentValues {
 
 struct PipCountPaperBackground: View {
     var body: some View {
-        ClubhouseTheme.paper
+        PipColor.surfacePage
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

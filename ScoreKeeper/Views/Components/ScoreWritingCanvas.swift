@@ -207,3 +207,10 @@ struct ScoreWritingCanvas: UIViewRepresentable {
         Self.displayScale(for: canvas)
     }
 }
+
+#if DEBUG
+#Preview("Score writing canvas") {
+    ScoreWritingCanvas(clearTrigger: .constant(0), captureTrigger: .constant(0), capturedImage: .constant(nil), capturedPreviewImage: .constant(nil), captureEvent: .constant(0), hasInk: .constant(false))
+        .frame(height: 180)
+}
+#endif

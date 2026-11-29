@@ -32,7 +32,7 @@ struct LegalSupportView: View {
                     VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
                         Text("more")
                             .font(AppFonts.hero)
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .foregroundStyle(PipColor.textPrimary)
                         if railInset > 0 { proPanel }
                     }
                     .pipCountRailHeader()
@@ -49,9 +49,9 @@ struct LegalSupportView: View {
                     } label: {
                         Text("Demo data / Worst case")
                             .font(AppFonts.label)
-                            .padding(12)
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .background(ClubhouseTheme.paperCard, in: Capsule())
+                            .padding(AppTheme.spacing12)
+                            .foregroundStyle(PipColor.textPrimary)
+                            .background(PipColor.surfaceCard, in: Capsule())
                     }
                     .accessibilityIdentifier("break_ui_data_toggle")
                 }
@@ -156,7 +156,7 @@ struct LegalSupportView: View {
 
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: AppTheme.spacingSmall))
-                : AnyLayout(HStackLayout(spacing: 5))
+                : AnyLayout(HStackLayout(spacing: AppTheme.spacing5))
             layout {
                 appearanceButton(
                     mode: "system",
@@ -177,7 +177,7 @@ struct LegalSupportView: View {
                 )
             }
         }
-        .padding(8)
+        .padding(AppTheme.spacing8)
         .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge, isInteractive: true)
     }
 
@@ -189,26 +189,26 @@ struct LegalSupportView: View {
                 themeManager.mode = mode
             }
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: AppTheme.spacing4) {
                 Image(systemName: systemImage)
-                    .font(MallowFont.font(.body, weight: .semibold))
+                    .font(PipFont.font(.body, weight: .semibold))
 
                 Text(title)
-                    .font(MallowFont.font(.body, weight: .bold))
+                    .font(PipFont.font(.body, weight: .bold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(isSelected ? ClubhouseTheme.onPrimary : ClubhouseTheme.ink)
+            .foregroundStyle(isSelected ? PipColor.textOnAccent : PipColor.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 44)
             .background {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                    .fill(isSelected ? ClubhouseTheme.blue : ClubhouseTheme.paperSunken)
+                    .fill(isSelected ? PipColor.accentPrimary : PipColor.surfaceSunken)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
                     .strokeBorder(
-                        isSelected ? ClubhouseTheme.blue : ClubhouseTheme.rule,
+                        isSelected ? PipColor.accentPrimary : PipColor.borderHairline,
                         lineWidth: isSelected ? 1.5 : 1
                     )
             }
@@ -228,7 +228,7 @@ struct LegalSupportView: View {
                 } label: {
                     Label("PipCount Pro", systemImage: "infinity")
                         .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.brass)
+                        .foregroundStyle(PipColor.accentLeader)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .padding(AppTheme.spacingMedium)
                         .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge, isInteractive: true)
@@ -237,8 +237,8 @@ struct LegalSupportView: View {
                 .accessibilityIdentifier("more_upgrade_button")
                 if storeManager.shouldShowFreeGamesSignal {
                     Text("\(storeManager.remainingFreeGames.quantityText("free game")) left")
-                        .font(MallowFont.font(.subheadline))
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .font(PipFont.font(.subheadline))
+                        .foregroundStyle(PipColor.textPrimary)
                 }
             }
         }
@@ -246,7 +246,7 @@ struct LegalSupportView: View {
 
     private var supportPanel: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: AppTheme.spacingNone) {
                 Link(destination: LegalSupportLinks.privacyPolicy) {
                     LegalSupportLink(
                         title: "privacy policy",
@@ -259,7 +259,7 @@ struct LegalSupportView: View {
                 .accessibilityIdentifier("privacy_policy_link")
 
                 Divider()
-                    .overlay(ClubhouseTheme.rule)
+                    .overlay(PipColor.borderHairline)
 
                 Link(destination: LegalSupportLinks.support) {
                     LegalSupportLink(
@@ -281,15 +281,15 @@ struct LegalSupportView: View {
         HStack(spacing: compact ? 6 : AppTheme.spacingSmall) {
             Image(systemName: systemImage)
                 .font(compact ? .body.weight(.semibold) : .headline.weight(.semibold))
-                .foregroundStyle(ClubhouseTheme.blue)
+                .foregroundStyle(PipColor.textLink)
                 .frame(width: compact ? 30 : 42, height: compact ? 30 : 42)
-                .background(ClubhouseTheme.blue.opacity(0.09), in: RoundedRectangle(cornerRadius: compact ? 9 : 14, style: .continuous))
+                .background(PipColor.accentPrimary.opacity(0.09), in: RoundedRectangle(cornerRadius: compact ? AppTheme.cornerRadius9 : 14, style: .continuous))
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                 Text(title)
                     .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
         }
@@ -298,36 +298,6 @@ struct LegalSupportView: View {
 
 }
 
-private struct LegalSupportLink: View {
-    let title: String
-    let systemImage: String
-
-    var body: some View {
-        HStack(spacing: AppTheme.spacingSmall) {
-            Image(systemName: systemImage)
-                .font(MallowFont.font(.title3))
-                .foregroundStyle(ClubhouseTheme.blue)
-                .frame(width: 34)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(AppFonts.headline)
-                    .foregroundStyle(ClubhouseTheme.ink)
-
-            }
-
-            Spacer(minLength: AppTheme.spacingSmall)
-
-            Image(systemName: "arrow.up.right")
-                .font(MallowFont.font(.body, weight: .semibold))
-                .foregroundStyle(ClubhouseTheme.inkMuted)
-                .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
 
 #Preview {
     NavigationStack {

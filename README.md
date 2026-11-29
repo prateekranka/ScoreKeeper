@@ -72,7 +72,7 @@ Select an already-booted simulator and the exact app bundle from your build. Use
 Start with the native-tab check on a compact phone:
 
 ```sh
-export PIPCOUNT_DEVICE="<already-booted-simulator-udid>"
+export PIPCOUNT_DEVICE="$(~/.claude/skills/sim-guard/sim-guard.sh acquire | awk '/^ACQUIRED/{print $2}')"   # sim-guard pool sim; release it after the run
 export PIPCOUNT_APP="$PWD/.build/DerivedData/Build/Products/Debug-iphonesimulator/ScoreKeeper.app"
 export PIPCOUNT_SESSION="pipcount-tabs-$(date +%s)"
 export AGENT_DEVICE_STATE_DIR="$PWD/.build/device-state/$PIPCOUNT_SESSION"
