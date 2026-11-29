@@ -106,7 +106,7 @@ struct GameConfigView: View {
     private var sideBySideConfiguration: some View {
         HStack(alignment: .top, spacing: AppTheme.spacingLarge) {
             configSection
-                .frame(minWidth: 300, maxWidth: .infinity)
+                .frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity)
                 .staggeredEntrance(visible: contentVisible, index: 1)
 
             lineupSection
