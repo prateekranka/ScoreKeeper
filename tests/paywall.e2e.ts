@@ -59,7 +59,7 @@ test('fresh install shows onboarding, main paywall, one exit gift, then Home', a
     if (await yearly.isVisible()) await expect(yearly).toBeSelected();
     else {
       await expect(lifetime).toBeSelected();
-      await expect(primary).toHaveText('Buy Lifetime');
+      await expect(primary).toHaveText('unlock pipcount');
     }
   } else {
     await expect(screen.getByTestId('paywall_plan_yearly')).toBeHidden();
@@ -187,7 +187,7 @@ test('largest Dynamic Type keeps paywall primary, close and restore reachable', 
   await expect(screen.getByTestId('paywall_main')).toBeVisible();
   const primary = screen.getByTestId('paywall_primary_button');
   const retry = screen.getByTestId('paywall_retry_button');
-  const benefit = screen.getByText('Stats & history', { exact: true });
+  const benefit = screen.getByText('keep your history and stats', { exact: true });
   const scroll = screen.getByTestId('paywall_content_scroll');
   await revealContent(screen, benefit);
   const benefitFrame = await benefit.boundingBox();

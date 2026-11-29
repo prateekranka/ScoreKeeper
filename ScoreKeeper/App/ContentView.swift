@@ -128,6 +128,7 @@ struct ContentView: View {
                     ForEach(PipCountTab.allCases, id: \.self) { tab in
                         Tab(tab.title, systemImage: tab.systemImage, value: tab) {
                             PipCountNavigationRoot(tab: tab, router: router)
+                                .background(NativeTabIdentifiers().frame(width: 0, height: 0))
                         }
                         .accessibilityIdentifier(tab.accessibilityIdentifier)
                     }
@@ -403,6 +404,65 @@ private final class PipCountStatusCapsuleController {
     private func sameStyle(_ first: PipCountStatusCapsule?, _ second: PipCountStatusCapsule) -> Bool {
         first?.railInset == second.railInset && first?.colorScheme == second.colorScheme &&
             first?.reduceTransparency == second.reduceTransparency
+    }
+}
+
+private struct NativeTabIdentifiers: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.updateIdentifiers()
+    }
+
+    final class Controller: UIViewController {
+        override func loadView() {
+            view = UIView()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            updateIdentifiers()
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            updateIdentifiers()
+        }
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            updateIdentifiers()
+        }
+
+        override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+            super.viewWillTransition(to: size, with: coordinator)
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+                self?.updateIdentifiers()
+            }
+        }
+
+        func updateIdentifiers() {
+            var ancestor = parent
+            while let controller = ancestor {
+                if let tabController = controller as? UITabBarController {
+                    for tab in tabController.tabs {
+                        updateIdentifier(for: tab, title: tab.title)
+                    }
+                    for item in tabController.tabBar.items ?? [] {
+                        updateIdentifier(for: item, title: item.title)
+                    }
+                    return
+                }
+                ancestor = controller.parent
+            }
+        }
+
+        private func updateIdentifier(for element: any UIAccessibilityIdentification, title: String?) {
+            guard let identifier = PipCountTab.allCases.first(where: { $0.title == title })?.accessibilityIdentifier,
+                  element.accessibilityIdentifier != identifier else { return }
+            element.accessibilityIdentifier = identifier
+        }
     }
 }
 

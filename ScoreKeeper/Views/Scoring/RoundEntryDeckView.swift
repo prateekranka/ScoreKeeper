@@ -102,7 +102,7 @@ struct RoundEntryDeckView<Accessory: View>: View {
         }
         .background(PipColor.surfacePage.ignoresSafeArea())
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("round_entry_deck")
+        .accessibilityIdentifier("round_entry_deck", isEnabled: !scoreboard)
         .sensoryFeedback(.selection, trigger: feedbackTrigger)
         .sensoryFeedback(.warning, trigger: warningFeedbackTrigger)
         .onDisappear { invalidateRecognition() }
@@ -904,16 +904,20 @@ extension RoundEntryDeckView {
 
     private var sheetBody: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            sheetHeader
-            accessory(player)
-            switch entryState {
-            case .manual:
-                typeItPanel
-            case .unreadable:
-                couldNotReadPanel
-            default:
-                drawPanel
+            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
+                sheetHeader
+                accessory(player)
+                switch entryState {
+                case .manual:
+                    typeItPanel
+                case .unreadable:
+                    couldNotReadPanel
+                default:
+                    drawPanel
+                }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("round_entry_deck")
             Spacer(minLength: 0)
             nextButton
         }

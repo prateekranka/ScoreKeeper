@@ -40,7 +40,7 @@ struct PaywallView: View {
         GeometryReader { geometry in
             let landscape = geometry.size.width > geometry.size.height && !dynamicTypeSize.isAccessibilitySize
             VStack(spacing: AppTheme.spacing4) {
-                paywallHeader
+                paywallHeader(title: trialEnded ? "trial ended" : "welcome to pipcount")
                 ScrollView {
                     Group {
                         if landscape {
@@ -76,15 +76,18 @@ struct PaywallView: View {
         }
     }
 
-    private var paywallHeader: some View {
+    private func paywallHeader(title: LocalizedStringKey? = nil) -> some View {
         HStack {
-            Color.clear.frame(width: 48, height: 48)
-            Spacer()
-            Text(trialEnded ? "trial ended" : "welcome to pipcount")
-                .font(PipFont.font(.footnote, weight: .bold))
+            if let title {
+                Color.clear.frame(width: 48, height: 48)
+                Spacer()
+                Text(title)
+                    .font(PipFont.font(.footnote, weight: .bold))
+            }
             Spacer()
             Button { storeManager.closePaywall() } label: {
                 Image(systemName: "xmark")
+                    .font(AppFonts.size(AppFonts.size20, weight: .semibold))
                     .frame(width: 48, height: 48)
                     .contentShape(Rectangle())
             }
@@ -92,8 +95,10 @@ struct PaywallView: View {
             .accessibilityLabel("Close")
             .accessibilityIdentifier("paywall_close_button")
         }
+        .padding(.horizontal, AppTheme.spacingMedium)
+        .frame(height: max(48, railInset * 2), alignment: .top)
         .foregroundStyle(PipColor.textPrimary)
-        .background(PipColor.surfaceCard)
+        .background(route == .main ? PipColor.surfaceCard : Color.clear)
     }
 
     private var paywallHeading: some View {
@@ -216,25 +221,9 @@ struct PaywallView: View {
 
     private var existingPaywall: some View {
         VStack(spacing: AppTheme.spacingNone) {
-            HStack {
-                Spacer()
-                Button {
-                    storeManager.closePaywall()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(AppFonts.size(AppFonts.size20, weight: .semibold))
-                        .foregroundStyle(PipColor.textPrimary)
-                        .frame(width: 48, height: 48)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
-                .accessibilityIdentifier("paywall_close_button")
-            }
-            .padding(.horizontal, AppTheme.spacingMedium)
-            .padding(.trailing, railInset)
-            .frame(height: max(48, railInset * 2), alignment: .top)
-            .pipCountPageContent(maxWidth: AppTheme.formMaxWidth)
+            paywallHeader()
+                .padding(.trailing, railInset)
+                .pipCountPageContent(maxWidth: AppTheme.formMaxWidth)
 
             GeometryReader { proxy in
                 ScrollView {
@@ -315,10 +304,16 @@ struct PaywallView: View {
     @ViewBuilder
     private var purchaseAction: some View {
         if let plan {
+            let title = storeManager.isBusy ? "please wait" : primaryTitle(for: plan)
             AppActionButton(role: .primary) {
                 Task { await storeManager.purchase(plan) }
             } label: {
-                HStack { Text(storeManager.isBusy ? "please wait" : primaryTitle(for: plan)); Spacer(); Image(systemName: "arrow.right") }
+                HStack {
+                    Text(title)
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                        .accessibilityHidden(true)
+                }
             }
             .disabled(!storeManager.canPurchase(plan))
             .accessibilityIdentifier("paywall_primary_button")

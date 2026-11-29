@@ -25,6 +25,8 @@ struct LegalSupportView: View {
 
     @State private var contentVisible = false
 
+    private var showsProInRailHeader: Bool { usesIsland && railInset > 0 }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: railInset > 0 ? AppTheme.spacingMedium : AppTheme.spacingLarge) {
@@ -33,7 +35,7 @@ struct LegalSupportView: View {
                         Text("more")
                             .font(AppFonts.hero)
                             .foregroundStyle(PipColor.textPrimary)
-                        if railInset > 0 { proPanel }
+                        if showsProInRailHeader { proPanel }
                     }
                     .pipCountRailHeader()
                 }
@@ -97,7 +99,7 @@ struct LegalSupportView: View {
     private var sideBySideContent: some View {
         HStack(alignment: .top, spacing: AppTheme.spacingLarge) {
             VStack(spacing: AppTheme.spacingMedium) {
-                if railInset == 0 {
+                if !showsProInRailHeader {
                     proPanel
                         .staggeredEntrance(visible: contentVisible, index: 0)
                 }
@@ -117,7 +119,7 @@ struct LegalSupportView: View {
 
     private var stackedContent: some View {
         VStack(spacing: AppTheme.spacingMedium) {
-            if railInset == 0 {
+            if !showsProInRailHeader {
                 proPanel
                     .staggeredEntrance(visible: contentVisible, index: 0)
             }
