@@ -325,7 +325,14 @@ export async function leaveRoundSaved(app: ScreenshotApp, screen: Screen, prefix
 export async function finishCurrentGame(app: ScreenshotApp, screen: Screen, winner: string, prefix: string): Promise<void> {
   const tools = screen.getByTestId('scoring_tools_button');
   if (await tools.isVisible()) await tapNativeControl(screen, tools);
-  await tapNativeControl(screen, screen.getByTestId('end_game_button').last());
+  const endGame = screen.getByTestId('end_game_button').last();
+  const confirmationTitle = screen.getByText('end game?', { exact: true });
+  await expect.poll(async () => {
+    if (await confirmationTitle.isVisible()) return true;
+    if (await endGame.isVisible()) await tapNativeControl(screen, endGame);
+    return await confirmationTitle.isVisible();
+  }).toBe(true);
+  // The confirmation is open, so its destructive button is the last "end game" button in the tree.
   await tapNativeControl(screen, screen.getByRole('button', 'end game', { exact: true }).last());
   await expect(screen.getByTestId('winner_text').first()).toContainText(winner.toLowerCase());
   await captureState(app, `${prefix}-game-over`, `completed game; expected winner ${winner}`);

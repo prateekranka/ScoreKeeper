@@ -39,7 +39,7 @@ export async function tapTab(screen: Screen, name: string): Promise<void> {
     More: 'legal_support_button',
   }[name];
   if (!identifier) throw new Error(`Unknown primary tab: ${name}`);
-  const tab = screen.getByTestId(identifier);
+  const tab = screen.getByTestId(identifier, { visible: true }).last();
   await expect(tab).toBeVisible();
   await tapNativeControl(screen, tab);
   await expect(tab).toBeSelected();
