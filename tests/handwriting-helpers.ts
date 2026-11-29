@@ -138,10 +138,14 @@ export async function pressReturnKey(screen: Screen): Promise<void> {
   const returnKey = screen.getByTestId('Return');
   await expect(returnKey).toBeVisible();
   const keyFrame = await returnKey.boundingBox();
-  const keyboardFrame = await screen.getByTestId('inputView').boundingBox();
-  if (!keyFrame || !keyboardFrame || keyFrame.x < keyboardFrame.x || keyFrame.y < keyboardFrame.y ||
-      keyFrame.x + keyFrame.width > keyboardFrame.x + keyboardFrame.width + 1 ||
-      keyFrame.y + keyFrame.height > keyboardFrame.y + keyboardFrame.height + 1) {
+  // iPad can expose more than one keyboard input view (for example the keys and the shortcut bar).
+  // The Return key must be inside one of them.
+  const keyboardFrames = await Promise.all((await screen.getByTestId('inputView').all()).map((view) => view.boundingBox()));
+  const insideKeyboard = (keyboardFrame: NonNullable<typeof keyFrame>) => !!keyFrame &&
+      keyFrame.x >= keyboardFrame.x && keyFrame.y >= keyboardFrame.y &&
+      keyFrame.x + keyFrame.width <= keyboardFrame.x + keyboardFrame.width + 1 &&
+      keyFrame.y + keyFrame.height <= keyboardFrame.y + keyboardFrame.height + 1;
+  if (!keyFrame || !keyboardFrames.some((frame) => frame && insideKeyboard(frame))) {
     throw new Error('The Return key is not inside the current software keyboard');
   }
   await screen.tapAt({ x: keyFrame.x + keyFrame.width / 2, y: keyFrame.y + keyFrame.height / 2 });
