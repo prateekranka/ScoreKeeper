@@ -66,7 +66,9 @@ test('scoreboard scoring flow matches the canvas states', { timeout: 1_800_000 }
 
         await drawSeven(screen);
         await tapId(screen, 'recognize_score_button');
-        await expect(screen.getByTestId(`deck_accept_${first}`)).toBeVisible();
+        const confirm = screen.getByTestId(`deck_accept_${first}`);
+        await expect(confirm).toBeVisible();
+        await expect(confirm).toHaveAccessibleName('Use 7');
         await captureState(app, `step3-${tag}-03-draw-confirm`, `Draw score sheet, "7?" confirm, ${tag}`);
         await tapId(screen, `deck_retry_${first}`);
 

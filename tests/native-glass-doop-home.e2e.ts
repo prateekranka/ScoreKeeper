@@ -76,20 +76,21 @@ test('active game and running timer are shown on home', async ({ app, screen, de
 });
 
 test('home remains reachable in light and dark landscape', async ({ app, screen, device }) => {
-  try {
-    await device.setOrientation('landscape-left');
-    for (const theme of ['light', 'dark']) {
-      await device.openApp('com.icequeen.scorekeeper', {
-        relaunch: true,
-        launchArguments: ['-in-memory-store', '-unlock-pro', '-themeMode', theme, '-break-ui-data'],
-      });
+  await device.installApp();
+  for (const theme of ['light', 'dark']) {
+    await device.openApp('com.icequeen.scorekeeper', {
+      relaunch: true,
+      launchArguments: ['-in-memory-store', '-unlock-pro', '-themeMode', theme, '-break-ui-data'],
+    });
+    try {
+      await device.setOrientation('landscape-left');
       await expect(screen.getByTestId(/^active_game_/).first()).toBeVisible();
-      await expect(screen.getByTestId('tab_home')).toBeVisible();
+      await expect(screen.getByTestId('tab_home', { visible: true }).last()).toBeVisible();
       await expect(screen.getByLabel('open game timer')).toBeVisible();
       await expect(screen.getByLabel('roll dice')).toBeVisible();
       await app.screenshot(`home-${theme}-landscape`);
+    } finally {
+      await device.setOrientation('portrait');
     }
-  } finally {
-    await device.setOrientation('portrait');
   }
 });
