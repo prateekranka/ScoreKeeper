@@ -51,7 +51,7 @@ jobs:
         if: always()
         with:
           name: handwriting-preview-acceptance
-          path: previews/handwriting/.local-preview-artifacts
+          path: previews/handwriting/.e2e-runs
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 7

@@ -47,6 +47,14 @@ custom_rules:
     severity: error
     excluded_match_kinds: *skip_text
 
+  no_deprecated_pip_color_roles:
+    name: "Deprecated PipColor role"
+    regex: 'PipColor\.(?:selected|disabled|leaderWash|bandMix|pipBackdrop)\b|PipColor\.seatEdge\b(?!\s*\()|\.(?:pcSurface|pcOnSelected|pcOnDisabled|pcControlBorder|pcSelected|pcDisabled|pcLeaderWash|pcSeatEdge|pcBandMix|pcPipBackdrop|pcAction|pcDestructive(?:Text)?|pcSuccess|pcWarning|pcDarkBlueText|pcStampText|pcOn(?:Action|Destructive|Warning|Green|Success)|pcP[4-7]|pcSeat(?:[1-9]|1[0-5])(?:Edge)?)\b'
+    excluded: 'ScoreKeeper/Theme/'
+    message: Use the camelCase name of the current Doop colour token.
+    severity: error
+    excluded_match_kinds: *skip_text
+
   no_raw_color_values:
     name: "Raw color value"
     regex: '\b(Color|UIColor)\((light|red|white|hue|hex|displayP3|\.sRGB|\.displayP3)\s*:|#colorLiteral'

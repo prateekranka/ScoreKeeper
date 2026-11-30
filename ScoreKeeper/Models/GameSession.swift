@@ -35,6 +35,14 @@ final class GameSession {
 
     var isInProgress: Bool { !isComplete }
 
+    var playersInSeatOrder: [Player] {
+        players.sorted { lhs, rhs in
+            // Seat order. The id breaks a tie if an old game has two players on one seat.
+            if lhs.colorIndex != rhs.colorIndex { return lhs.colorIndex < rhs.colorIndex }
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
+    }
+
     var sortedRounds: [Round] {
         rounds.sorted { $0.roundNumber < $1.roundNumber }
     }

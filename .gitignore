@@ -59,3 +59,8 @@ node_modules
 
 /screenshots/
 /docs/codemap/
+
+# Archives kept out of Git for Claude Projects size (see README)
+/docs/doop-export/
+/docs/component-library/
+/.design-system-evidence-20261115/

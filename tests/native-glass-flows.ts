@@ -1,6 +1,6 @@
 import { type Device } from '@e2e-dev/mobile';
 import { scrollMainContent } from './handwriting-layout-scroll';
-import { expect, type Screen } from 'e2e';
+import { expect, type Locator, type Screen } from 'e2e';
 import {
   foldIfSupported,
   enterKeyboardText,
@@ -10,7 +10,6 @@ import {
   pressReturnKey,
   scrollControlAboveTabDock,
   scrollControlAboveFixedControl,
-  swipeDeckPlayer,
   tapNativeControl,
   tapTab,
   visibleDeckPlayer,
@@ -146,20 +145,23 @@ export async function startGameFromHome(
   await tapTab(screen, 'Games');
   const tile = screen.getByTestId(gameTiles[kind]);
   if (options.device) await scrollMainContent(screen, options.device, tile, 'down');
-  else await scrollControlAboveTabDock(screen, tile, 'tab_games', `${kind} game tile`);
+  else await scrollControlAboveTabDock(screen, tile, 'tab_games', `${kind} game tile`, screen.getByTestId('games_content_scroll'));
   await expect(tile).toBeVisible();
   await captureState(app, `${prefix}-game-picker`, `game picker before ${kind}`);
-  await tapNativeControl(screen, tile);
+  await tile.tap();
 
   await addPlayers(app, screen, players, prefix, options.duplicateValidation ?? false);
   if (kind !== 'whatsForDinner') {
     await expect(screen.getByText('rules for tonight', { exact: true })).toBeVisible();
     if (kind === 'generic') {
       const targetField = screen.getByTestId('target_score_field');
+      await scrollControlAboveFixedControl(screen, targetField, screen.getByTestId('start_game_button').last(), 'target score field');
       await expect(targetField).toBeVisible();
       if (options.targetScore !== undefined) {
         await enterKeyboardText(screen, targetField, '0');
-        await expect(screen.getByTestId('target_score_error')).toBeVisible();
+        const validation = screen.getByTestId('target_score_error');
+        if (!(await validation.isVisible())) await screen.scrollUntilVisible(validation);
+        await expect(validation).toBeVisible();
         await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
         await captureState(app, `${prefix}-settings-target-invalid`, 'target score zero is rejected before the game starts');
         await enterKeyboardText(screen, targetField, options.targetScore);
@@ -184,13 +186,40 @@ export async function startGameFromHome(
   await captureState(app, `${prefix}-scoreboard-before-round`, `${kind} scoreboard before its next round`);
 }
 
+async function revealDeckControl(screen: Screen, control: Locator, direction: 'up' | 'down' = 'down') {
+  if (await control.isVisible()) return;
+  const sheet = screen.getByTestId('round_entry_sheet');
+  const deck = (await sheet.isVisible()) ? sheet : screen.getByTestId('round_entry_deck');
+  await deck.scrollUntilVisible(control, { direction });
+}
+
 export async function openRoundDeck(
   app: ScreenshotApp,
   screen: Screen,
   players: TwoPlayers,
   prefix: string,
 ): Promise<string> {
-  await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  // Scoreboard games: "save round" opens the score sheet at the first player
+  // without a score. Other games: "save round" opens the cover deck.
+  const action = screen.getByTestId('submit_round_button').last();
+  const scoring = screen.getByTestId('scoring_accessible_scroll');
+  if (!(await action.isVisible()) && (await scoring.isVisible())) {
+    await scoring.scrollUntilVisible(action, { direction: 'up' });
+    let previousY: number | undefined;
+    let stableSamples = 0;
+    await expect.poll(async () => {
+      const frame = await action.boundingBox();
+      if (!frame) return false;
+      stableSamples = previousY !== undefined && Math.abs(previousY - frame.y) < 1
+        ? stableSamples + 1
+        : 0;
+      previousY = frame.y;
+      return stableSamples >= 3;
+    }, { timeout: 5_000, interval: 250 }).toBe(true);
+    await captureState(app, prefix + '-score-round-ready', 'Score round control after the scroll stops');
+  }
+  await expect(action).toBeEnabled();
+  await action.tap();
   await expect(screen.getByTestId('round_entry_deck')).toBeVisible();
 
   const gotIt = screen.getByRole('button', 'got it', { exact: true });
@@ -201,7 +230,9 @@ export async function openRoundDeck(
     await captureState(app, `${prefix}-deck-tutorial-dismissed`, 'handwriting tutorial had already been dismissed');
   }
 
-  await expect(screen.getByTestId('score_writing_canvas')).toBeVisible();
+  const canvas = screen.getByTestId('score_writing_canvas');
+  await revealDeckControl(screen, canvas);
+  await expect(canvas).toBeVisible();
   const current = await visibleDeckPlayer(screen, players);
   await captureState(app, `${prefix}-deck-blank`, `blank score canvas for ${current}`);
   return current;
@@ -215,26 +246,21 @@ export async function manualScoreForCurrentPlayer(
   prefix: string,
   invalidBoundaryChecks: boolean,
 ): Promise<void> {
-  await tapNativeControl(screen, screen.getByTestId('deck_type_score_button'));
+  const typeButton = screen.getByTestId('deck_type_score_button');
+  await revealDeckControl(screen, typeButton);
+  await tapNativeControl(screen, typeButton);
   const field = screen.getByTestId('deck_manual_value');
   const useButton = screen.getByTestId(`deck_manual_use_${player}`);
-  const rangeHint = screen.getByTestId('deck_manual_range_hint');
+  await revealDeckControl(screen, field, 'up');
   await expect(field).toBeVisible();
   await captureState(app, `${prefix}-${player}-manual-open`, `manual score field for ${player}`);
-
-  if (invalidBoundaryChecks) {
-    for (const invalid of [] as string[]) {
-      await enterKeyboardText(screen, field, invalid);
-      await expect(field).toHaveValue(invalid);
-      await expect(rangeHint).toBeVisible();
-      await expect(useButton).toBeDisabled();
-      await captureState(app, `${prefix}-${player}-manual-invalid-${invalid === '-1' ? 'negative-one' : 'one-hundred'}`, `${invalid} is rejected by the 0 to 99 manual range`);
-    }
+  await revealDeckControl(screen, useButton);
+  await expect(useButton).toBeDisabled();
+  if (value < 0) await tapNativeControl(screen, screen.getByTestId('deck_key_minus'));
+  for (const digit of String(Math.abs(value))) {
+    await tapNativeControl(screen, screen.getByTestId(`deck_key_${digit}`));
   }
-
-  await enterKeyboardText(screen, field, String(value));
   await expect(field).toHaveValue(String(value));
-  await expect(rangeHint).toBeHidden();
   await expect(useButton).toBeEnabled();
   await captureState(app, `${prefix}-${player}-manual-valid-${value}`, `${player} entered valid manual score ${value}`);
   await tapNativeControl(screen, useButton);
@@ -266,7 +292,14 @@ export async function scoreManualRound(
     }
   }
 
-  await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+  if (await screen.getByTestId('inline_round_heading').isVisible()) {
+    await expect(screen.getByTestId('round_entry_sheet')).toBeHidden();
+    await captureState(app, `${prefix}-scoreboard-all-entered`, 'every player has a score; the sheet closed');
+    await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+    if (!expectGameOver) await leaveRoundSaved(app, screen, prefix);
+  } else {
+    await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+  }
   if (expectGameOver) {
     await expect(screen.getByTestId('winner_text').first()).toBeVisible();
   } else {
@@ -275,10 +308,31 @@ export async function scoreManualRound(
   }
 }
 
+/** Round saved · rank shift: the first tap settles the cards, the next tap goes back. */
+export async function leaveRoundSaved(app: ScreenshotApp, screen: Screen, prefix: string): Promise<void> {
+  const savedScreen = screen.getByTestId('round_saved_screen');
+  await expect(savedScreen).toBeVisible();
+  await captureState(app, `${prefix}-round-saved`, 'round saved: rank shift before it settles');
+  for (let tap = 0; tap < 3 && (await savedScreen.isVisible()); tap += 1) {
+    await tapNativeControl(screen, screen.getByTestId(/^round_saved_card_/).first());
+    if (tap === 0 && (await savedScreen.isVisible())) {
+      await captureState(app, `${prefix}-round-saved-settled`, 'round saved: cards in the new order');
+    }
+  }
+  await expect(savedScreen).toBeHidden();
+}
+
 export async function finishCurrentGame(app: ScreenshotApp, screen: Screen, winner: string, prefix: string): Promise<void> {
   const tools = screen.getByTestId('scoring_tools_button');
   if (await tools.isVisible()) await tapNativeControl(screen, tools);
-  await tapNativeControl(screen, screen.getByTestId('end_game_button').last());
+  const endGame = screen.getByTestId('end_game_button').last();
+  const confirmationTitle = screen.getByText('end game?', { exact: true });
+  await expect.poll(async () => {
+    if (await confirmationTitle.isVisible()) return true;
+    if (await endGame.isVisible()) await tapNativeControl(screen, endGame);
+    return await confirmationTitle.isVisible();
+  }).toBe(true);
+  // The confirmation is open, so its destructive button is the last "end game" button in the tree.
   await tapNativeControl(screen, screen.getByRole('button', 'end game', { exact: true }).last());
   await expect(screen.getByTestId('winner_text').first()).toContainText(winner.toLowerCase());
   await captureState(app, `${prefix}-game-over`, `completed game; expected winner ${winner}`);
@@ -323,7 +377,22 @@ export async function completeTargetTie(
   prefix: string,
 ): Promise<void> {
   await startGameFromHome(app, screen, 'generic', players, prefix, { targetScore: '10' });
+  await completeStartedTargetTie(app, screen, players, prefix);
+}
+
+export async function completeStartedTargetTie(
+  app: ScreenshotApp,
+  screen: Screen,
+  players: TwoPlayers,
+  prefix: string,
+  expectedFirstPlayer?: string,
+): Promise<void> {
   await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
+  await expect(screen.getByTestId('score_writing_canvas')).toBeVisible();
+  if (expectedFirstPlayer) {
+    await expect(screen.getByLabel(`Drawing area for ${expectedFirstPlayer.toLowerCase()}'s score`, { exact: true })).toBeVisible();
+  }
+  await captureState(app, `${prefix}-round-01-deck-blank`, 'Draw score sheet before score entry');
   await scoreManualRound(app, screen, players, { [players[0].toLowerCase()]: 5, [players[1].toLowerCase()]: 5 }, `${prefix}-round-01`);
   await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
   await scoreManualRound(
@@ -423,10 +492,10 @@ export async function scoreGenericRoundWithInk(
   // card must show a blank canvas because its unconfirmed ink was discarded.
   await drawSeven(screen);
   await captureState(app, `${prefix}-${first}-ink-before-player-switch`, `${first} has unconfirmed ink`);
-  await swipeDeckPlayer(screen, first, 'next');
+  await tapNativeControl(screen, screen.getByTestId('deck_sheet_next'));
   await expect(screen.getByLabel(`Drawing area for ${second}'s score`, { exact: true })).toBeVisible();
   await captureState(app, `${prefix}-player-jump-to-${second}`, `switching preserves confirmed scores and discards no card data`);
-  await swipeDeckPlayer(screen, second, 'previous');
+  await tapNativeControl(screen, screen.getByTestId('deck_sheet_next'));
   await expect(screen.getByLabel(`Drawing area for ${first}'s score`, { exact: true })).toBeVisible();
   await captureState(app, `${prefix}-return-to-unconfirmed-${first}`, `${first}'s unconfirmed drawing was cleared after a player jump`);
 
@@ -448,14 +517,16 @@ export async function scoreGenericRoundWithInk(
   await expect(screen.getByLabel(`Drawing area for ${second}'s score`, { exact: true })).toBeVisible();
   await captureState(app, `${prefix}-partial-after-${first}`, `${first} confirmed; ${second} remains unscored`);
   await acceptSevenForCurrentPlayer(app, screen, second, prefix);
+  await expect(screen.getByTestId('round_entry_sheet')).toBeHidden();
+  await tapNativeControl(screen, screen.getByTestId('submit_round_button').last());
 
   const retryButton = screen.getByRole('button', 'try again', { exact: true });
   await expect(retryButton).toBeVisible();
   await captureState(app, `${prefix}-save-error-retained-draft`, 'first round save failed; both confirmed scores remain in the deck');
   await tapNativeControl(screen, retryButton);
-  await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+  await leaveRoundSaved(app, screen, `${prefix}-save-retry`);
   await expect(screen.getByLabel('Round 2 running totals', { exact: true })).toBeVisible();
-  await expect(screen.getByText('last round +7', { exact: true })).toHaveCount(2);
+  for (const player of [first, second]) await expect(screen.getByTestId(`running_total_${player}`)).toHaveText('7');
   await captureState(app, `${prefix}-save-retry-complete`, 'retry saved the complete handwritten 7 and 7 round');
 }
 

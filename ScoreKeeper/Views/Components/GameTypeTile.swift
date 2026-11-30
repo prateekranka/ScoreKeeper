@@ -4,166 +4,51 @@ struct GameTypeTile: View {
     let gameType: GameType
     let action: () -> Void
     var accessibilityID: String? = nil
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.pipCountRailInset) private var railInset
+    var rebuilt = false
+    var minHeight: CGFloat = 108
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 16) {
-                if !dynamicTypeSize.isAccessibilitySize {
-                    GamePickerArtwork(gameType: gameType)
-                        .frame(maxWidth: .infinity)
-                        .aspectRatio(railInset > 0 ? 1.5 : 4 / 3, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
+                if rebuilt {
+                    GameTypeArtwork(gameType: gameType)
+                        .frame(height: 96)
+                        .background(PipColor.surfaceTint)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
                 }
-
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 12) {
-                        gameCopy
-                        playerCount
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(alignment: .bottom, spacing: 14) {
-                        gameCopy
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        playerCount
-                    }
+                HStack(alignment: .top) {
+                    Text(gameType.displayName.lowercased())
+                        .font(AppFonts.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Image(systemName: "arrow.right")
+                        .font(PipFont.font(.headline, weight: .bold))
+                        .accessibilityHidden(true)
                 }
+                Spacer(minLength: 0)
+                Text(gameType.subtitle.lowercased())
+                    .font(PipFont.font(.subheadline, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20)
-            .background {
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge, style: .continuous)
-                    .fill(ClubhouseTheme.paperCard)
-            }
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(gameType.color)
-                    .frame(height: 4)
-            }
-            .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge, isInteractive: true)
+            .foregroundStyle(rebuilt ? PipColor.textPrimary : (gameType == .whatsForDinner ? PipColor.textOnHighlight : PipColor.textOnAccent))
+            .padding(AppTheme.spacingMedium)
+            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+            .background(rebuilt ? PipColor.surfaceCard : tileColor, in: UnevenRoundedRectangle(topLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : (gameType == .generic ? AppTheme.tileTrailingRadius : 0), topTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : 0))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityIdentifier(accessibilityID ?? "")
         .accessibilityLabel("\(gameType.displayName). \(gameType.subtitle). \(gameType.minPlayers) to \(gameType.maxPlayers) players.")
     }
 
-    private var gameCopy: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(gameType.displayName)
-                .font(AppFonts.tileTitle)
-                .foregroundStyle(ClubhouseTheme.ink)
-                .multilineTextAlignment(.leading)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                .minimumScaleFactor(0.78)
-                .fixedSize(horizontal: false, vertical: true)
-
+    private var tileColor: Color {
+        switch gameType {
+        case .generic: return PipColor.tintBlue
+        case .phase10: return PipColor.tintRed
+        case .whatsForDinner: return PipColor.tintYellow
         }
     }
 
-    private var playerCount: some View {
-        Text("\(gameType.minPlayers)–\(gameType.maxPlayers)")
-            .font(AppFonts.columnHeader)
-            .monospacedDigit()
-            .foregroundStyle(ClubhouseTheme.ink)
-            .padding(.bottom, 2)
-    }
-}
-
-/// Image-backed artwork used only by the Games picker. Other screens keep the
-/// adaptive vector `GameTypeArtwork` below.
-private struct GamePickerArtwork: View {
-    let gameType: GameType
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.pipCountPageIsExiting) private var pageIsExiting
-    @State private var appeared = false
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || isFrozenForVerification)) { timeline in
-            GeometryReader { proxy in
-                let time = timeline.date.timeIntervalSinceReferenceDate
-
-                switch gameType {
-                case .generic:
-                    ScoreboardTileArt(
-                        size: proxy.size,
-                        time: time,
-                        active: isActive,
-                        reduceMotion: reduceMotion
-                    )
-                case .phase10:
-                    Phase10TileArt(
-                        size: proxy.size,
-                        time: time,
-                        active: isActive,
-                        reduceMotion: reduceMotion
-                    )
-                case .whatsForDinner:
-                    DinnerTileArt(
-                        size: proxy.size,
-                        time: time,
-                        active: isActive,
-                        reduceMotion: reduceMotion
-                    )
-                }
-            }
-        }
-        .onAppear {
-            if reduceMotion {
-                appeared = true
-            } else {
-                withAnimation(AppMotion.artEntrance) {
-                    appeared = true
-                }
-            }
-        }
-        .onDisappear { appeared = false }
-        .accessibilityHidden(true)
-    }
-
-    private var isActive: Bool {
-        appeared && !pageIsExiting
-    }
-
-    private var isFrozenForVerification: Bool {
-        ProcessInfo.processInfo.arguments.contains("-tile-art-frozen")
-    }
-}
-
-private struct ScoreboardTileArt: View {
-    let size: CGSize
-    let time: TimeInterval
-    let active: Bool
-    let reduceMotion: Bool
-
-    var body: some View {
-        let breath = TileIdleLoop.breath(
-            time: time,
-            delay: 0,
-            reduceMotion: reduceMotion || isFrozenForVerification
-        )
-        let scale = TileIdleLoop.scale(breath: breath, contracted: 0.996, expanded: 1.012)
-
-        Image("ScoreboardTileArtwork")
-            .resizable()
-            .scaledToFit()
-            .frame(width: size.width, height: size.height)
-            .clipped()
-            .scaleEffect(scale)
-            .offset(
-                x: TileIdleLoop.drift(breath: breath, peak: 3),
-                y: TileIdleLoop.drift(breath: breath, peak: -3)
-            )
-            .opacity(active ? 1 : 0)
-            .offset(active ? .zero : CGSize(width: 0, height: 28))
-            .scaleEffect(active ? 1 : 0.78)
-            .animation(active ? AppMotion.artEntrance : AppMotion.artExit, value: active)
-    }
-
-    private var isFrozenForVerification: Bool {
-        ProcessInfo.processInfo.arguments.contains("-tile-art-frozen")
-    }
 }
 
 struct GameTypeArtwork: View {
@@ -259,7 +144,7 @@ struct GameTypeArtwork: View {
                 .position(x: size.width * 0.55, y: size.height * 0.31)
                 .tileArtMotion(active: isActive, index: 4, entry: CGSize(width: -32, height: 0), scale: 0.58)
 
-            BauhausStarburst(color: ClubhouseTheme.paperCard, size: min(size.width, size.height) * 0.20)
+            BauhausStarburst(tone: .paper, size: min(size.width, size.height) * 0.20)
                 .position(x: size.width * 0.40, y: size.height * 0.35)
                 .rotationEffect(.degrees(wave(time, phase: 2.0, amplitude: 8)))
                 .tileArtMotion(active: isActive, index: 5, entry: CGSize(width: -18, height: -18), rotation: -20, scale: 0.28)
@@ -286,7 +171,7 @@ struct GameTypeArtwork: View {
             .position(x: size.width * 0.50, y: size.height * 0.51)
 
             Text("10")
-                .font(.system(size: min(size.width, size.height) * 0.34, weight: .black, design: .default))
+                .font(PipFont.font(size: min(size.width, size.height) * 0.34, weight: .black))
                 .monospacedDigit()
                 .foregroundStyle(ClubhouseTheme.ink)
                 .position(x: size.width * 0.50, y: size.height * 0.51 + wave(time, phase: 0.7, amplitude: 3))
@@ -443,3 +328,13 @@ private extension View {
         )
     }
 }
+
+#if DEBUG
+#Preview("Game type tile") {
+    GameTypeTile(gameType: .generic, action: {}, rebuilt: true)
+}
+
+#Preview("Game type artwork") {
+    GameTypeArtwork(gameType: .generic)
+}
+#endif

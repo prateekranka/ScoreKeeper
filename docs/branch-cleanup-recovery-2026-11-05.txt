@@ -1,0 +1,51 @@
+Recovery information follows. “Both” means the local and remote tips have the same SHA. Differing local and remote tips are listed separately.
+
+both app-dev/pipcount-b16-copy = fc77d61bbe0c7d11619ef361c189348207b3c0c9
+local app-dev/pipcount-b17-fixes = af6a056d10897e9c2ec858d6cd2e095fa53b2bdc
+local app-dev/pipcount-bauhaus-motion = 844c3d262b6c547d18f32c6d048f0a03aed29df3
+remote app-dev/pipcount-bauhaus-motion = 0596ff342f26de4eb45553034b774599b0195272
+local app-dev/pipcount-handwriting-entry = f59cf6a07cf557ad3013f384066f1be4861d0210
+local app-dev/pipcount-rc-fixes = cd7f59a38e68a9992b00039abed03a769d1bc8cd
+local archive/old-default-20260712 = e75d473ee575501260138691cf6e27b43b992ad1
+local archive/pre-pixel-release-20260712 = e75d473ee575501260138691cf6e27b43b992ad1
+local atlas/pipcount-e2e = b64e2b7c3bc2fa029d3354869300cf606aa77180
+remote cicd/validate-b16 = f63520536a325e9451e4791456d9146a52de5349
+local claude/show-claude-md-0Z8wn = 34985dd79563b454d3dc0ef7f1854cadd36187f0
+remote claude/show-claude-md-0Z8wn = 866ef937df41562b4788d8cd5f90a76a826a49d2
+local codex/duo-twin-islands-paywall = d9ebb0ac44c33747c37afde15bdf98ef05e93a00
+local codex/interfacecraft-design-experiment = 9801a4dc3b9059436f7f798350aefc164f04a8ca
+local codex/pipcount-feature-prototypes = b64e2b7c3bc2fa029d3354869300cf606aa77180
+both codex/pipcount-handwriting-preview-20261019 = c83bb18f998640f084639f73657ce497ca5b66d4
+both codex/pipcount-native-glass = 3132bf2e96e03375e1aafd7cd40d5969643ee2cb
+both codex/reconcile-duo-paywall-20261027 = df3128cb645457217b9f948529a601f7e56bc6b6
+both cursor/bauhaus-ui-overhaul-6d76 = 9c1f9887aac3d074372c81829a899e82576e5771
+both cursor/bauhaus-ui-redesign-8869 = d29cedd5becbcb0e1521122f3ca9dadb297f3b59
+both cursor/cloud-agent-1784600233885-gbj5d = a417a5df34947892fcba8ef4f174cd2ecad3a27d
+local e2e-pen-screens = d29cedd5becbcb0e1521122f3ca9dadb297f3b59
+local fix/pipcount-page-layout = 64748c1ccb8fe3fb128a7882bb8bac13ce53545c
+remote fix/score-capture = 8e372aa451548ba51c75bfa5a2e71f705f278b51
+remote fix/score-pk-fixtures = 2387115a79269cad56e1fba2867131f64ce39bb1
+remote fix/score-recognition-ui = 7fe32080f41ad21e8df73ee2fa548bf9add187f7
+remote fix/score-recognizer = 202eb806255108234b447718ad01139db6f65aee
+remote integrate/score-recognition = 266594bf76f4786318492adeedcc758db8af9b83
+remote pipcount/grok-4-6-xhigh-recognition = 8c59a4b5a2ce40fcdcbd4b40a894cac39d18db4d
+local rc-incoming = cd7f59a38e68a9992b00039abed03a769d1bc8cd
+local redesign/game-night-scorecard = ce2c5e91a4449a4d61192d1260a6fd8202f18bef
+remote redesign/ios26-scorecard = 8cf609cc9cbf296c56a7cd0966500bbd54986400
+local redesign/pipcount-bauhaus-20261010 = ce2c5e91a4449a4d61192d1260a6fd8202f18bef
+both spike/mlkit-digital-ink = 99b7b66f56e73c33b76595f680d8b3130772ef16
+remote test/score-recognition-e2e = aa50c40f35d6be5a281320ebdccd5f7f6b350c7f
+local tf-recognition-build = 266594bf76f4786318492adeedcc758db8af9b83
+
+Restore a remote branch with:
+
+git push origin <sha>:refs/heads/<name>
+
+Restore a local branch with:
+
+git branch <name> <sha>
+
+The five tags preserve all unique historical tips selected for archival. Other deleted tips remain reachable through main or those tags.
+
+No tests were run because this task was read-only. Remote branch and PR status comes from the supplied GitHub report; commit and content comparisons come from the local repository.
+

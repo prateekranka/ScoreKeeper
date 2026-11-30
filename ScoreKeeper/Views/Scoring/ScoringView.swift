@@ -8,6 +8,7 @@ struct ScoringView: View {
     @Environment(\.pipCountUsesIsland) private var usesIsland
     @State private var showEndGameAlert = false
     @State private var saveError: String?
+    @State private var didRouteToGameOver = false
 
     var body: some View {
         SessionLoader(sessionID: sessionID) { session in
@@ -22,11 +23,11 @@ struct ScoringView: View {
         Group {
             switch session.gameType {
             case .generic:
-                GenericScoringView(session: session)
+                GenericScoringView(session: session, showResult: { routeToResult(session) })
             case .whatsForDinner:
                 WhatsForDinnerScoringView(session: session)
             case .phase10:
-                Phase10ScoringView(session: session)
+                Phase10ScoringView(session: session, showResult: { routeToResult(session) })
             }
         }
         .environment(\.pipCountEndGame, { showEndGameAlert = true })
@@ -34,7 +35,14 @@ struct ScoringView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !usesIsland {
+            if session.gameType == .generic {
+                ToolbarItem(placement: .principal) {
+                    Text(session.gameType.displayName.lowercased())
+                        .font(AppFonts.headline)
+                        .foregroundStyle(PipColor.textPrimary)
+                }
+            }
+            if !usesIsland || session.gameType == .generic {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         router.goHome()
@@ -43,7 +51,7 @@ struct ScoringView: View {
                     }
                     .accessibilityLabel("Home")
                     .accessibilityIdentifier("scoring_home_button")
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -52,7 +60,7 @@ struct ScoringView: View {
                     }
                     .accessibilityIdentifier("end_game_button")
                     .font(AppFonts.body)
-                    .foregroundStyle(ClubhouseTheme.red)
+                    .foregroundStyle(PipColor.textDanger)
                 }
             }
         }
@@ -76,9 +84,31 @@ struct ScoringView: View {
             Text(saveError ?? "please try again")
         }
         .navigationBarBackButtonHidden(true)
+        .onAppear { routeToResult(session) }
+        .onChange(of: session.isComplete) { _, _ in routeToResult(session) }
+        .task(id: session.rounds.count) {
+            // UI-test seam: simulate completion from another window after the first round.
+            let arguments = ProcessInfo.processInfo.arguments
+            guard arguments.contains("-in-memory-store"), arguments.contains("-end-game-elsewhere"),
+                  session.rounds.count == 1, !session.isComplete else { return }
+            do {
+                try await Task.sleep(for: .seconds(1))
+            } catch {
+                return
+            }
+            guard !session.isComplete, session.rounds.count == 1 else { return }
+            _ = completeAndSave(session, engine: engine)
+        }
     }
 
     private func endGame(_ session: GameSession, engine: GameEngine) {
+        guard completeAndSave(session, engine: engine) else { return }
+        routeToResult(session)
+    }
+
+    @discardableResult
+    private func completeAndSave(_ session: GameSession, engine: GameEngine) -> Bool {
+        guard !session.isComplete else { return true }
         session.isComplete = true
         session.completedAt = .now
         let winnerIDs = engine.winners(session: session)
@@ -89,8 +119,14 @@ struct ScoringView: View {
             let message = error.localizedDescription
             modelContext.rollback()
             saveError = message
-            return
+            return false
         }
+        return true
+    }
+
+    private func routeToResult(_ session: GameSession) {
+        guard session.isComplete, !didRouteToGameOver else { return }
+        didRouteToGameOver = true
         router.push(.gameOver(session.persistentModelID))
     }
 }

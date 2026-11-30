@@ -1,11 +1,11 @@
 import {readFile} from 'node:fs/promises';
-import {tapOpenDuoTab,screenshotPath} from './handwriting-duo-input';
+import {tapOpenDuoTab} from './handwriting-duo-input';
 import {scrollMainContent} from './handwriting-layout-scroll';
 import {test, type Device} from '@e2e-dev/mobile';
 import {expect, type Screen} from 'e2e';
 import {execFileSync} from 'node:child_process';
-import {foldIfSupported,captureState, tapTab, tapNativeControl, enterKeyboardText, visibleDeckPlayer, pressReturnKey, type ScreenshotApp} from './handwriting-helpers';
-import {openRoundDeck, manualScoreForCurrentPlayer} from './native-glass-flows';
+import {foldIfSupported,captureState, tapTab, tapNativeControl, visibleDeckPlayer, pressReturnKey, type ScreenshotApp} from './handwriting-helpers';
+import {leaveRoundSaved, openRoundDeck, manualScoreForCurrentPlayer} from './native-glass-flows';
 
 const bundle='com.icequeen.scorekeeper';
 const names=['aleksandra wiśniewska-kowalczyk','christopher alexander montgomery iii','konstantin oberhauser-wettstein','jo','j','ólafur darri ólafsson','đặng thị ngọc hân','王秀英','نور الهدى عبد الرحمن',"seán o'brien-ó súilleabháin",'maría josé de la cruz y fernández','dana','🦊 fox','👩🏽‍💻 priya','ferdinand-habsburg-lothringen'];
@@ -120,26 +120,46 @@ test('break-ui multilingual 15-player scorecard at AX5 in light and dark',{timeo
    if(process.env.PIPCOUNT_BREAK_ROSTER_ONLY)continue;
    await tapTab(screen,'Home');
    await resumeBySlide(screen,device);
-   const scoringScroll=screen.getByTestId(/^scoring_(accessible|content)_scroll$/, {visible:true});
+   const scoringScroll=screen.getByTestId('scoreboard_screen');
    await expect(scoringScroll).toBeVisible();
    const submit=screen.getByTestId('submit_round_button').last();
-   if(!(await screen.getByTestId('navigation_island').isVisible())) await scoringScroll.scrollUntilVisible(submit,{timeout:30000});
-   await scrollMainContent(screen,device,submit,'down',false,true);
+   await expect(submit).toBeVisible();
    const submitFrame=await submit.boundingBox();expect(submitFrame?.width).toBeGreaterThanOrEqual(44);expect(submitFrame?.height).toBeGreaterThanOrEqual(44);
    await captureState(app,`break-worst-${appearance}-score-round-reachable`,'Score Round is reachable before all 50 rounds of history');
    await tapNativeControl(screen,submit);
    await expect(screen.getByTestId('round_entry_deck')).toBeVisible();
    const gotIt=screen.getByRole('button','got it',{exact:true});if(await gotIt.isVisible())await gotIt.tap();
-   const typeScore=screen.getByTestId('deck_type_score_button');await scrollMainContent(screen,device,typeScore,'down',false,true,40);
+   const sheet = screen.getByTestId('round_entry_sheet');
+   const current = await visibleDeckPlayer(screen, names);
+   const typeScore = screen.getByTestId('deck_type_score_button');
+   if (!(await typeScore.isVisible())) await sheet.scrollUntilVisible(typeScore, {timeout:30000});
    await tapNativeControl(screen,typeScore);
-   const field=screen.getByTestId('deck_manual_value');await enterKeyboardText(screen,field,'99');await expect(field).toHaveValue('99');
-   const keyboardIdentity=await screen.getByTestId('deck_keyboard_player').textContent();
-   const current=names.find(name=>keyboardIdentity===`Score for ${name}`);if(!current)throw new Error('The keyboard does not identify a fixture player: '+keyboardIdentity);
-   await captureState(app,`break-worst-${appearance}-keyboard-99`,'AX5 upper valid score boundary and full player identity');
-   const done=screen.getByTestId('deck_keyboard_done');await tapNativeControl(screen,done);await expect(screen.getByTestId('inputView')).toBeHidden();
-   const use=screen.getByTestId('deck_manual_use_'+current);await scrollMainContent(screen,device,use,'down',false,true);await expect(use).toBeEnabled();
-   await captureState(app,`break-worst-${appearance}-use-99`,'The valid draft remains available after keyboard dismissal');
-   const cancel=screen.getByTestId('round_deck_cancel_button');await scrollMainContent(screen,device,cancel,'up',false,true,40);await tapNativeControl(screen,cancel);
+   const nine = screen.getByTestId('deck_key_9');
+   if (!(await nine.isVisible())) await sheet.scrollUntilVisible(nine);
+   await nine.tap();
+   await nine.tap();
+   const field = screen.getByTestId('deck_manual_value');
+   if (!(await field.isVisible())) await sheet.scrollUntilVisible(field, {direction:'up'});
+   await expect(field).toHaveValue('99');
+   const playerName = screen.getByTestId('deck_sheet_player').last();
+   if (!(await playerName.isVisible())) await sheet.scrollUntilVisible(playerName, {direction:'up'});
+   await expect(playerName).toHaveText(current);
+   await captureState(app,`break-worst-${appearance}-keypad-99`,'AX5 upper valid score boundary and full player identity');
+   await expect(screen.getByTestId('inputView')).toBeHidden();
+   const use = screen.getByTestId(`deck_manual_use_${current}`);
+   if (!(await use.isVisible())) await sheet.scrollUntilVisible(use);
+   await expect(use).toBeEnabled();
+   await captureState(app,`break-worst-${appearance}-use-99`,'The keypad has a valid draft ready to confirm');
+   const grabber = screen.getByRole('button', 'Sheet Grabber', {exact:true});
+   const grabberFrame = await grabber.boundingBox();
+   const sheetFrame = await sheet.boundingBox();
+   if (!grabberFrame || !sheetFrame) throw new Error('The score sheet has no current drag handle');
+   const x = grabberFrame.x + grabberFrame.width / 2;
+   await screen.swipe({
+    from: {x, y: grabberFrame.y + grabberFrame.height / 2},
+    to: {x, y: sheetFrame.y + sheetFrame.height * 0.75},
+   });
+   await expect(sheet).toBeHidden();
    await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
    const high=screen.getByTestId('running_total_'+names[0]);
    await scoringScroll.scrollUntilVisible(high,{timeout:120000});await expect(high).toHaveText('4,950');
@@ -173,29 +193,104 @@ test('break-ui invalid manual values and recoverable store failure',{timeout:600
  await secondName.fill('Đặng Thị Ngọc Hân');await expect(secondName).toHaveValue('Đặng Thị Ngọc Hân');await pressReturnKey(screen);
  await screen.getByTestId('start_game_button').last().tap();
  const target=screen.getByTestId('target_score_field');
+ const numberPadBackdrop = screen.getByTestId('PopoverDismissRegion');
+ const popoverNumberPad = screen.getByTestId('UIKeyboardLayoutStar Preview', {visible: true})
+  .filter({has: screen.getByText(/^Delete$/, {visible: true})});
+ const dismissNumberPadPopover = async () => {
+  if (!(await numberPadBackdrop.isVisible())) return;
+  await expect(popoverNumberPad).toBeVisible();
+  await tapNativeControl(screen, numberPadBackdrop);
+  await expect(numberPadBackdrop).toBeHidden();
+ };
  for(const invalid of ['0','99999999999999999999']){
-  await target.fill(invalid);await expect(screen.getByTestId('target_score_error')).toBeVisible();await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
+  await target.fill(invalid);
+  await expect(target).toHaveValue(invalid);
+  await expect(screen.getByTestId('target_score_error')).toBeVisible();await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
   await captureState(app,'break-target-invalid-'+invalid,'Invalid target score '+invalid+' cannot start');
+  await dismissNumberPadPopover();
  }
  await target.fill('1000000');await expect(target).toHaveValue('1000000');await expect(screen.getByTestId('target_score_error')).toBeHidden();
- const startCapture=await captureState(app,'break-target-large-keyboard','Actual Start Game remains above the number keyboard');
- const png=await readFile(await screenshotPath(startCapture));expect(png.readUInt32BE(16)).toBe(402);expect(png.readUInt32BE(20)).toBe(874);
- await expect(screen.getByTestId('start_game_button').last()).toBeEnabled();
- await screen.tapAt({x:201,y:523});
+ const start=screen.getByTestId('start_game_button').last();
+ await expect(start).toBeEnabled();
+ const startFrame=await start.boundingBox();
+ const numberPadIsPopover = await numberPadBackdrop.isVisible();
+ const dockedKeyboards = await screen.getByTestId('inputView', {visible: true}).all();
+ if (!startFrame || (!numberPadIsPopover && dockedKeyboards.length === 0)) {
+  throw new Error('Start or the visible keyboard has no current frame');
+ }
+ expect(startFrame.width).toBeGreaterThanOrEqual(44);expect(startFrame.height).toBeGreaterThanOrEqual(44);
+ if (numberPadIsPopover) {
+  const keyboardFrame = await popoverNumberPad.boundingBox();
+  if (!keyboardFrame) throw new Error('The number pad popover has no current frame');
+  expect(keyboardFrame.y + keyboardFrame.height).toBeLessThanOrEqual(startFrame.y);
+ }
+ for (const keyboard of dockedKeyboards) {
+  const keyboardFrame = await keyboard.boundingBox();
+  if (!keyboardFrame) throw new Error('The docked keyboard has no current frame');
+  expect(startFrame.y + startFrame.height).toBeLessThanOrEqual(keyboardFrame.y);
+ }
+ await captureState(app, 'break-target-large-keyboard', numberPadIsPopover
+  ? 'Actual Start Game remains below the number pad popover'
+  : 'Actual Start Game remains above the number keyboard');
+ await dismissNumberPadPopover();
+ await tapNativeControl(screen,start);
  await expect(screen.getByTestId('submit_round_button').last()).toBeVisible();
  const current=await openRoundDeck(app,screen,['J','Đặng Thị Ngọc Hân'],'break-boundary');
- await tapNativeControl(screen,screen.getByTestId('deck_type_score_button'));
- const field=screen.getByTestId('deck_manual_value');const use=screen.getByTestId('deck_manual_use_'+current);
- for(const raw of ['100','-1','1.5','99999999999999999999']){
-  await field.fill(raw);await expect(field).toHaveValue(raw);await expect(use).toBeDisabled();await expect(screen.getByTestId('deck_manual_range_hint')).toBeVisible();
-  await captureState(app,'break-invalid-'+raw.replaceAll('.','point'),'Manual input rejects raw value '+raw);
+ const typeIt = screen.getByTestId('deck_type_score_button');
+ const field = screen.getByTestId('deck_manual_value');
+ const use = screen.getByTestId(`deck_manual_use_${current}`);
+ const writeInstead = screen.getByTestId(`deck_retry_${current}`);
+ const deck = screen.getByTestId('round_entry_deck');
+ const key = (symbol: string) => deck.getByTestId(`deck_key_${symbol}`);
+
+ for (const raw of ['100', '-1', '1.5', '99999999999999999999']) {
+  await tapNativeControl(screen, typeIt);
+  await expect(field).toBeVisible();
+  await expect(field).toHaveValue('empty');
+  await expect(use).toBeDisabled();
+
+  if (raw === '-1') {
+   // The Doop Type It keypad has a minus key, and negative round scores are valid.
+   await key('minus').tap();
+   await key('1').tap();
+   await expect(field).toHaveValue(/^(?:minus 1|[−-]1)$/);
+   await expect(use).toBeEnabled();
+   await expect(use).toHaveAccessibleName('Use -1');
+  } else if (raw === '1.5') {
+   await key('1').tap();
+   await expect(field).toHaveValue('1');
+   await expect(deck.getByRole('textbox')).toHaveCount(0);
+   await expect(deck.getByRole('button', /^(?:[.,]|decimal(?: point| separator)?|period|point|dot)$/i)).toHaveCount(0);
+   await key('5').tap();
+   await expect(field).toHaveValue('15');
+   await expect(use).toBeEnabled();
+  } else {
+   const prefix = raw.slice(0, 2);
+   for (const digit of prefix) await key(digit).tap();
+   await expect(field).toHaveValue(prefix);
+   for (const digit of raw.slice(2)) await key(digit).tap();
+   await expect(field).toHaveValue(prefix);
+   await expect(use).toBeEnabled();
+   await expect(use).toHaveAccessibleName(`Use ${prefix}`);
+  }
+
+  await captureState(app, 'break-invalid-'+raw.replaceAll('.', 'point'), 'The keypad handles the raw value '+raw);
+  await tapNativeControl(screen, writeInstead);
  }
- await field.fill('0');await expect(use).toBeEnabled();await expect(screen.getByTestId('deck_manual_range_hint')).toBeHidden();
+
+ await tapNativeControl(screen, typeIt);
+ await expect(field).toHaveValue('empty');
+ await key('0').tap();
+ await expect(field).toHaveValue('0');
+ await expect(use).toBeEnabled();
+ await expect(use).toHaveAccessibleName('Use 0');
  await captureState(app,'break-valid-zero','Zero is accepted after invalid input');
  await tapNativeControl(screen,use);
  const second=await visibleDeckPlayer(screen,['J','Đặng Thị Ngọc Hân']);
  await manualScoreForCurrentPlayer(app,screen,second,99,'break-boundary',false);
- await expect(screen.getByTestId('round_entry_deck')).toBeHidden();
+ await expect(screen.getByTestId('round_entry_sheet')).toBeHidden();
+ await tapNativeControl(screen,screen.getByTestId('submit_round_button').last());
+ await leaveRoundSaved(app,screen,'break-boundary');
  await expect(screen.getByTestId('running_total_'+current)).toHaveText('0');await expect(screen.getByTestId('running_total_'+second)).toHaveText('99');
  await captureState(app,'break-boundaries-saved','Exact scores zero and 99 saved without ending the million-point game');
 });

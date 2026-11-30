@@ -34,7 +34,7 @@ test('paywall close, restore and the start gate survive portrait and landscape',
       await expect(screen.getByTestId('paywall_main')).toBeHidden();
       await captureState(app, `reconcile-home-${orientation}`, 'Closing the rotated paywall reveals Home');
       const start = screen.getByTestId('new_game_button');
-      await scrollControlAboveTabDock(screen, start, 'tab_home', 'Start new game after rotation');
+      await scrollControlAboveTabDock(screen, start, 'tab_home', 'Start new game after rotation', screen.getByTestId('home_content_scroll'));
       await expect(start).toBeVisible();
       await tapNativeControl(screen, start);
       await expect(screen.getByTestId('paywall_main')).toBeVisible();

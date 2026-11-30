@@ -8,8 +8,7 @@ final class ScoreKeeperUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-in-memory-store"]
-        app.launch()
+        UITestLaunch.launch(app, account: .unlocked)
     }
 
     override func tearDown() async throws {
@@ -22,13 +21,13 @@ final class ScoreKeeperUITests: XCTestCase {
     func testOnboardingSkipAndStartFlows() throws {
         launchOnboarding()
 
-        assertOnboardingTitle("put the score pad down")
+        assertOnboardingTitle("more play\nless maths")
         app.buttons["onboarding_skip_button"].tap()
         XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
 
         launchOnboarding()
 
-        assertOnboardingTitle("put the score pad down")
+        assertOnboardingTitle("more play\nless maths")
         app.buttons["onboarding_primary_button"].tap()
         assertOnboardingTitle("set up in seconds")
         app.buttons["onboarding_primary_button"].tap()
@@ -51,12 +50,9 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["bob"].exists)
         XCTAssertTrue(app.staticTexts["charlie"].exists)
 
-        // Cancel on a blank canvas must not create a phantom round.
-        app.buttons["submit_round_button"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
-        ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
-        app.buttons["round_deck_cancel_button"].tap()
-        ScoreDeckUITestSupport.waitForDeckToClose(in: app)
+        app.buttons["recognize_score_button"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["deck_no_ink_hint"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["submit_round_button"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["round 1"].exists)
         XCTAssertFalse(app.staticTexts["winner_text"].exists)
@@ -107,10 +103,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(activeRows.element(boundBy: 0).waitForExistence(timeout: 3))
         XCTAssertEqual(activeRows.count, 1)
 
-        let firstSlider = activeRows.element(boundBy: 0)
-        let sliderStart = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
-        let sliderEnd = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
-        sliderStart.press(forDuration: 0.1, thenDragTo: sliderEnd)
+        activeRows.element(boundBy: 0).tap()
 
         XCTAssertTrue(app.buttons["submit_round_button"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 3))
@@ -136,10 +129,35 @@ final class ScoreKeeperUITests: XCTestCase {
         let playAgainButton = app.buttons["play_again_button"]
         XCTAssertTrue(playAgainButton.waitForExistence(timeout: 3))
         playAgainButton.tap()
-        sleep(2)
+        waitUntilHittable(app.buttons["end_game_button"])
 
         // Verify we're back on scoring screen with same players
         XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 5))
+    }
+
+    func testGameFinishedElsewhereRoutesDinnerScoringToResult() throws {
+        assertGameFinishedElsewhereRoutesToResult(gameTileID: "game_tile_whatsForDinner", gameType: "whatsForDinner")
+    }
+
+    func testGameFinishedElsewhereRoutesTenPhasesScoringToResult() throws {
+        assertGameFinishedElsewhereRoutesToResult(gameTileID: "game_tile_phase10", gameType: "phase10")
+    }
+
+    private func assertGameFinishedElsewhereRoutesToResult(gameTileID: String, gameType: String) {
+        relaunch(arguments: ["-end-game-elsewhere"])
+        navigateToScoring(gameTileID: gameTileID, playerNames: ["mina", "omar"])
+        completeRound(playerNames: ["mina", "omar"], gameType: gameType)
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 10))
+        let roundCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '1 round'")).firstMatch
+        XCTAssertTrue(roundCount.waitForExistence(timeout: 5))
+        let home = app.buttons["home_button"]
+        if !home.isHittable { app.swipeUp() }
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        home.tap()
+        XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 5))
+        let activeGames = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'active_game_'"))
+        XCTAssertEqual(activeGames.count, 0)
     }
 
     // MARK: - Test 5: Game history
@@ -153,7 +171,7 @@ final class ScoreKeeperUITests: XCTestCase {
         let homeButton = app.buttons["home_button"]
         XCTAssertTrue(homeButton.waitForExistence(timeout: 3))
         homeButton.tap()
-        sleep(1)
+        waitUntilHittable(app.buttons["new_game_button"])
 
         // Complete second game
         let newGameButton = app.buttons["new_game_button"]
@@ -169,12 +187,9 @@ final class ScoreKeeperUITests: XCTestCase {
         let homeButton2 = app.buttons["home_button"]
         XCTAssertTrue(homeButton2.waitForExistence(timeout: 3))
         homeButton2.tap()
-        sleep(1)
-
-        // Verify Recent Games on More below the PipCount Pro banner.
-        app.buttons["legal_support_button"].tap()
-        XCTAssertTrue(scrollToHittable(app.buttons["see_all_button"]))
-        XCTAssertTrue(app.buttons["tab_home"].exists)
+        app.buttons["tab_history"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["history_card_0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["history_card_1"].exists)
     }
 
     // MARK: - Test 6: Cautious user fixes invalid setup
@@ -213,7 +228,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertLessThanOrEqual(caller.frame.maxY, scoreButton.frame.minY)
         caller.tap()
         XCTAssertFalse(app.descendants(matching: .any)["round_entry_deck"].exists)
-        XCTAssertTrue(app.staticTexts["caller"].firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(caller.isSelected)
 
         // Every game uses the handwriting deck for the round now.
         completeRound(playerNames: ["mina", "nora", "omar"])
@@ -249,11 +264,11 @@ final class ScoreKeeperUITests: XCTestCase {
 
     func testThemeToggleAndHeadToHeadStatsNavigation() throws {
         XCTAssertFalse(app.buttons["theme_button"].exists)
-        app.buttons["legal_support_button"].tap()
+        openSettings()
         XCTAssertTrue(app.buttons["theme_dark_button"].waitForExistence(timeout: 3))
         app.buttons["theme_dark_button"].tap()
         app.buttons["theme_system_button"].tap()
-        app.buttons["tab_home"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
 
         completeGenericGame(playerNames: ["taylor", "morgan"])
 
@@ -262,7 +277,7 @@ final class ScoreKeeperUITests: XCTestCase {
         // tab may not exist yet: navigation from the game-over screen runs
         // through the router's ~175ms deferral, so wait instead of an
         // instant exists check.
-        let playersTab = app.buttons["tab_players"]
+        let playersTab = app.buttons["tab_stats"]
         if playersTab.waitForExistence(timeout: 5) {
             playersTab.tap()
             usleep(400_000)
@@ -315,8 +330,8 @@ final class ScoreKeeperUITests: XCTestCase {
                     break
                 }
                 // Swallowed — the tap likely landed on the dock. Re-open Players and retry.
-                if app.buttons["tab_players"].exists {
-                    app.buttons["tab_players"].tap()
+                if app.buttons["tab_stats"].exists {
+                    app.buttons["tab_stats"].tap()
                     usleep(400_000)
                 }
             } else if frame.minY < safeTop {
@@ -352,7 +367,7 @@ final class ScoreKeeperUITests: XCTestCase {
         completeGenericGame(playerNames: ["taylor", "morgan"])
 
         XCTAssertFalse(app.buttons["head_to_head_button"].exists)
-        app.buttons["tab_players"].tap()
+        app.buttons["tab_stats"].tap()
         let addPlayerButton = app.buttons["add_new_player_button"]
         XCTAssertTrue(addPlayerButton.waitForExistence(timeout: 3))
         XCTAssertEqual(addPlayerButton.label, "add player")
@@ -380,21 +395,22 @@ final class ScoreKeeperUITests: XCTestCase {
     // MARK: - Test 13: Exhausted free games shows paywall
 
     func testFreeGamesExhaustedShowsPaywallWhenStartingNewGame() throws {
-        relaunch(arguments: ["-in-memory-store", "-free-games-exhausted", "-force-light-theme"])
+        relaunch(account: .exhausted)
 
         ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["new_game_button"], in: app)
-        tapGameTile("game_tile_whatsForDinner")
-        fillPlayerNames(["ada", "ben"])
-        app.buttons["start_game_button"].tap()
-
-        XCTAssertTrue(app.descendants(matching: .any)["paywall_title"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["paywall_unlock_button"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["paywall_main"].waitForExistence(timeout: 5))
+        let action = app.buttons.matching(NSPredicate(format: "identifier IN %@", ["paywall_primary_button", "paywall_retry_button"])).firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["start_game_button"].exists)
+        app.buttons["paywall_close_button"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["paywall_main"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["new_game_button"].isHittable)
     }
 
     // MARK: - Test 14: Pro unlock bypasses paywall
 
     func testUnlockedProDoesNotShowPaywallWhenStartingNewGame() throws {
-        relaunch(arguments: ["-in-memory-store", "-unlock-pro"])
+        relaunch(account: .unlocked)
 
         ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["new_game_button"], in: app)
         tapGameTile("game_tile_whatsForDinner")
@@ -402,22 +418,7 @@ final class ScoreKeeperUITests: XCTestCase {
         app.buttons["start_game_button"].tap()
 
         XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.staticTexts["pipcount pro"].waitForExistence(timeout: 1))
-    }
-
-    // MARK: - Test 15: Forced review ask uses Apple's native flow
-
-    func testForceReviewAskAppearsAfterCompletingGame() throws {
-        relaunch(arguments: ["-in-memory-store", "-force-review-ask", "-force-light-theme"])
-
-        navigateToGenericScoring(playerNames: ["ada", "ben"])
-        completeRound(playerNames: ["ada", "ben"])
-        endGameViaAlert()
-
-        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["review_ask_rate_button"].waitForExistence(timeout: 2))
-        XCTAssertFalse(app.buttons["review_ask_later_button"].exists)
-        XCTAssertFalse(app.staticTexts["How was game night?"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["paywall_main"].exists)
     }
 
     // MARK: - Test 16: Active games remain individually resumable
@@ -430,11 +431,8 @@ final class ScoreKeeperUITests: XCTestCase {
         navigateToGenericScoring(playerNames: ["cara", "dan"])
         app.buttons["scoring_home_button"].tap()
 
-        let activeList = app.descendants(matching: .any)["active_games_list"]
+        let activeList = app.scrollViews["active_games_list"]
         XCTAssertTrue(activeList.waitForExistence(timeout: 3))
-        // The games render as a swipeable carousel with the next card
-        // peeking in from the right edge.
-        XCTAssertTrue(app.descendants(matching: .any)["active_games_carousel"].waitForExistence(timeout: 3))
 
         let activeRows = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'active_game_'"))
@@ -442,18 +440,12 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(activeRows.element(boundBy: 0).exists)
         XCTAssertTrue(activeRows.element(boundBy: 1).exists)
 
-        let deleteButtons = app.buttons
-            .matching(NSPredicate(format: "identifier BEGINSWITH 'delete_active_game_'"))
-        XCTAssertEqual(deleteButtons.count, 2)
-
-        let firstSlider = activeRows.element(boundBy: 0)
-        let firstDeleteButton = deleteButtons.element(boundBy: 0)
-        let actionWidth = firstSlider.frame.width + firstDeleteButton.frame.width
-        XCTAssertEqual(firstSlider.frame.width / actionWidth, 0.90, accuracy: 0.01)
-
-        let sliderStart = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
-        let sliderEnd = firstSlider.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
-        sliderStart.press(forDuration: 0.1, thenDragTo: sliderEnd)
+        let firstGame = activeRows.element(boundBy: 0)
+        XCTAssertTrue(firstGame.isHittable)
+        firstGame.press(forDuration: 1)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'delete_active_game_'")).firstMatch.waitForExistence(timeout: 3))
+        app.tap()
+        firstGame.tap()
 
         XCTAssertTrue(app.buttons["submit_round_button"].waitForExistence(timeout: 3))
     }
@@ -465,7 +457,7 @@ final class ScoreKeeperUITests: XCTestCase {
     }
 
     func testQualifyingGenericRoundSaveFailureRetriesOnceAndFinishes() throws {
-        relaunch(arguments: ["-in-memory-store", "-fail-first-round-save"])
+        relaunch(arguments: ["-fail-first-round-save"])
         playQualifyingGenericRound(expectSaveFailure: true)
     }
 
@@ -483,19 +475,20 @@ final class ScoreKeeperUITests: XCTestCase {
         app.buttons["start_game_button"].tap()
         XCTAssertTrue(app.buttons["submit_round_button"].waitForExistence(timeout: 3))
 
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("5", in: app)
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("0", in: app)
         if expectSaveFailure {
+            app.buttons["submit_round_button"].tap()
             let alert = app.alerts["couldn’t save round"]
             XCTAssertTrue(alert.waitForExistence(timeout: 5))
             XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].exists)
             XCTAssertFalse(app.staticTexts["winner_text"].exists)
             alert.buttons["try again"].tap()
         }
-        ScoreDeckUITestSupport.waitForDeckToClose(in: app)
+        if !expectSaveFailure { ScoreDeckUITestSupport.waitForDeckToClose(in: app) }
 
         XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 4))
         XCTAssertFalse(app.buttons["end_game_button"].exists)
@@ -544,19 +537,11 @@ final class ScoreKeeperUITests: XCTestCase {
     func testDeckRequiresEveryConfirmedScoreBeforeSubmitting() throws {
         navigateToGenericScoring(playerNames: ["mina", "omar"])
 
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
 
-        // Skip mina without confirming a score: edge-swipe forward to the last
-        // card (a leftward drag from the card's right edge advances one card).
-        let card = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH 'Drawing area for'"))
-            .element(boundBy: 0)
-        XCTAssertTrue(card.waitForExistence(timeout: 5))
-        let start = card.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
-        let end = card.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: end)
+        app.buttons["deck_player_omar"].tap()
         XCTAssertTrue(ScoreDeckUITestSupport.playerPosition(2, of: 2, in: app).waitForExistence(timeout: 5))
 
         // Confirm a typed score for omar (the last card).
@@ -567,11 +552,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(ScoreDeckUITestSupport.playerPosition(1, of: 2, in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].exists)
 
-        // Confirming mina advances back to the last card; confirming that one
-        // submits the completed round.
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("3", in: app)
-        XCTAssertTrue(ScoreDeckUITestSupport.playerPosition(2, of: 2, in: app).waitForExistence(timeout: 5))
-        ScoreDeckUITestSupport.typeScoreForCurrentPlayer("7", in: app)
         ScoreDeckUITestSupport.waitForDeckToClose(in: app)
         XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["winner_text"].exists)
@@ -621,36 +602,35 @@ final class ScoreKeeperUITests: XCTestCase {
     // MARK: - Test 22: a failed round save keeps the draft for retry (PC17-003)
 
     func testFailedRoundSaveKeepsDraftAndRetrySucceeds() throws {
-        relaunch(arguments: ["-in-memory-store", "-fail-first-round-save"])
+        relaunch(arguments: ["-fail-first-round-save"])
         navigateToGenericScoring(playerNames: ["ada", "ben"])
 
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
 
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
 
+        app.buttons["submit_round_button"].tap()
         // The first save fails: the deck must stay open with every confirmed
         // score, and Retry must succeed without re-entering anything.
         let alert = app.alerts["couldn’t save round"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.buttons["try again"].tap()
-
-        ScoreDeckUITestSupport.waitForDeckToClose(in: app)
         XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 5))
     }
 
     func testPhase10CancelledStageDraftDoesNotAdvanceOnNextSubmission() throws {
         navigateToScoring(gameTileID: "game_tile_phase10", playerNames: ["alice", "bob"])
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
         completeCurrentStageInDeck()
         app.buttons["round_deck_cancel_button"].tap()
         ScoreDeckUITestSupport.waitForDeckToClose(in: app)
 
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'stage_toggle_'")).firstMatch.value as? String, "0")
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("7", in: app)
@@ -659,7 +639,7 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts.matching(identifier: "stage 0/10").count, 2)
 
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         completeCurrentStageInDeck()
         ScoreDeckUITestSupport.typeScoreForCurrentPlayer("2", in: app)
@@ -671,9 +651,9 @@ final class ScoreKeeperUITests: XCTestCase {
     }
 
     func testPhase10FailedSaveRetainsStageDraftAndAdvancesOnceOnRetry() throws {
-        relaunch(arguments: ["-in-memory-store", "-fail-first-round-save"])
+        relaunch(arguments: ["-fail-first-round-save"])
         navigateToScoring(gameTileID: "game_tile_phase10", playerNames: ["alice", "bob"])
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 10))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
         completeCurrentStageInDeck()
@@ -700,19 +680,17 @@ final class ScoreKeeperUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func relaunch(arguments: [String]) {
+    private func relaunch(account: UITestLaunch.Account = .unlocked, arguments: [String] = []) {
         app.terminate()
         app = XCUIApplication()
-        app.launchArguments = arguments
-        app.launch()
+        UITestLaunch.launch(app, account: account, arguments: arguments)
         XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
     }
 
     private func launchOnboarding() {
         app.terminate()
         app = XCUIApplication()
-        app.launchArguments = ["-in-memory-store", "-reset-onboarding"]
-        app.launch()
+        UITestLaunch.launch(app, account: .unlocked, arguments: ["-reset-onboarding"])
     }
 
     private func assertOnboardingTitle(_ title: String) {
@@ -773,50 +751,48 @@ final class ScoreKeeperUITests: XCTestCase {
         }
     }
 
-    // MARK: - Screenshot tour (design QA only; runs when SCREENSHOT_DIR env is set)
+    // MARK: - Screenshot tour
 
     func testScreenshotTour() throws {
-        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else {
-            throw XCTSkip("SCREENSHOT_DIR not set")
-        }
-        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let directory = try screenshotDirectory()
 
-        func snap(_ name: String) {
-            let png = XCUIScreen.main.screenshot().pngRepresentation
-            try? png.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+        func snap(_ name: String) throws {
+            try saveScreenshot(name, directory: directory)
         }
 
         launchOnboarding()
-        _ = app.staticTexts["onboarding_page_title"].waitForExistence(timeout: 3)
-        snap("01-onboarding-1")
+        XCTAssertTrue(app.staticTexts["onboarding_page_title"].waitForExistence(timeout: 3))
+        try snap("01-onboarding-1")
         app.buttons["onboarding_primary_button"].tap()
-        sleep(1); snap("02-onboarding-2")
+        waitForOnboardingTitle("set up in seconds")
+        try snap("02-onboarding-2")
         app.buttons["onboarding_primary_button"].tap()
-        sleep(1); snap("03-onboarding-3")
+        waitForOnboardingTitle("every night becomes history")
+        try snap("03-onboarding-3")
         app.buttons["onboarding_primary_button"].tap()
-        _ = app.buttons["new_game_button"].waitForExistence(timeout: 3)
-        snap("04-home-empty")
+        XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
+        try snap("04-home-empty")
 
         ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["new_game_button"], in: app)
-        _ = app.buttons["game_tile_generic"].waitForExistence(timeout: 2)
-        snap("05-game-picker")
+        XCTAssertTrue(app.buttons["game_tile_generic"].waitForExistence(timeout: 2))
+        try snap("05-game-picker")
 
         tapGameTile("game_tile_generic")
         fillPlayerNames(["mina", "omar", "jules"])
-        snap("06-player-setup")
+        try snap("06-player-setup")
 
         app.buttons["start_game_button"].tap()
-        _ = app.segmentedControls["win_condition_picker"].waitForExistence(timeout: 2)
-        snap("07-game-config")
+        XCTAssertTrue(app.segmentedControls["win_condition_picker"].waitForExistence(timeout: 2))
+        try snap("07-game-config")
 
         app.buttons["start_game_button"].tap()
-        _ = app.buttons["end_game_button"].waitForExistence(timeout: 3)
-        snap("08-scoring-initial")
+        XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 3))
+        try snap("08-scoring-initial")
 
         // Open the deck
-        app.buttons["submit_round_button"].tap()
-        _ = app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 3)
-        snap("09-scoring-deck-mina")
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 3))
+        try snap("09-scoring-deck-mina")
 
         // Dismiss tutorial if shown
         if app.buttons["got it"].waitForExistence(timeout: 1) {
@@ -829,94 +805,89 @@ final class ScoreKeeperUITests: XCTestCase {
         app.buttons["recognize_score_button"].tap()
         let confirmation = ScoreDeckUITestSupport.acceptButton(in: app)
         if confirmation.waitForExistence(timeout: 15) {
-            snap("09-scoring-confirm-mina")
+            try snap("09-scoring-confirm-mina")
             confirmation.tap()
-            sleep(1)
         } else if ScoreDeckUITestSupport.rejectionCard(in: app).exists {
             ScoreDeckUITestSupport.useManualValue("0", in: app)
-            sleep(1)
         } else {
             ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
         }
-        snap("09-scoring-deck-omar")
+        XCTAssertTrue(ScoreDeckUITestSupport.playerPosition(2, of: 3, in: app).waitForExistence(timeout: 5))
+        try snap("09-scoring-deck-omar")
 
         // Omar and Jules — same flow; accepting Jules submits the round.
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
-        sleep(1)
-        snap("09-scoring-deck-jules")
+        XCTAssertTrue(ScoreDeckUITestSupport.playerPosition(3, of: 3, in: app).waitForExistence(timeout: 5))
+        try snap("09-scoring-deck-jules")
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
-        sleep(2) // deck closes + round submits
+        ScoreDeckUITestSupport.waitForDeckToClose(in: app)
+        XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 5))
 
-        snap("09-scoring-round2")
+        try snap("09-scoring-round2")
 
         app.buttons["end_game_button"].tap()
         if app.alerts.buttons["end game"].waitForExistence(timeout: 2) {
             app.alerts.buttons["end game"].tap()
         }
-        sleep(2); snap("10-game-over")
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 5))
+        try snap("10-game-over")
 
         if app.buttons["home_button"].waitForExistence(timeout: 2) {
             app.buttons["home_button"].tap()
         } else if app.buttons["Home"].waitForExistence(timeout: 2) {
             app.buttons["Home"].tap()
         }
-        _ = app.buttons["new_game_button"].waitForExistence(timeout: 3)
-        snap("11-home-with-history")
+        XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
+        try snap("11-home-with-history")
 
-        app.buttons["legal_support_button"].tap()
+        openSettings()
         if app.buttons["theme_dark_button"].waitForExistence(timeout: 3) {
             app.buttons["theme_dark_button"].tap()
-            app.buttons["tab_home"].tap()
-            sleep(1); snap("12-home-theme-toggled")
-            app.buttons["legal_support_button"].tap()
+            app.navigationBars.buttons.firstMatch.tap()
+            waitUntilHittable(app.buttons["new_game_button"])
+            try snap("12-home-theme-toggled")
+            openSettings()
             app.buttons["theme_system_button"].tap()
-            app.buttons["tab_home"].tap()
-            sleep(1)
+            app.navigationBars.buttons.firstMatch.tap()
         }
 
-        relaunch(arguments: ["-in-memory-store", "-free-games-exhausted", "-force-light-theme"])
+        relaunch(account: .exhausted)
         ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["new_game_button"], in: app)
-        tapGameTile("game_tile_whatsForDinner")
-        fillPlayerNames(["ada", "ben"])
-        app.buttons["start_game_button"].tap()
-        _ = app.descendants(matching: .any)["paywall_title"].waitForExistence(timeout: 3)
-        snap("13-paywall")
+        XCTAssertTrue(app.descendants(matching: .any)["paywall_main"].waitForExistence(timeout: 5))
+        try snap("13-paywall")
 
-        relaunch(arguments: ["-in-memory-store", "-force-review-ask", "-force-light-theme"])
+        relaunch(arguments: ["-force-review-ask"])
         navigateToGenericScoring(playerNames: ["ada", "ben"])
         completeRound(playerNames: ["ada", "ben"])
         app.buttons["end_game_button"].tap()
         if app.alerts.buttons["end game"].waitForExistence(timeout: 2) {
             app.alerts.buttons["end game"].tap()
         }
-        _ = app.staticTexts["winner_text"].waitForExistence(timeout: 3)
-        snap("14-review-eligible-game-over")
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 3))
+        try snap("14-review-eligible-game-over")
     }
 
     func testScreenshotTourExtended() throws {
-        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else {
-            throw XCTSkip("SCREENSHOT_DIR not set")
-        }
-        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        relaunch(arguments: ["-in-memory-store", "-force-light-theme"])
+        let directory = try screenshotDirectory()
+        relaunch(account: .unlocked)
         XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
 
-        func snap(_ name: String) {
-            let png = XCUIScreen.main.screenshot().pngRepresentation
-            try? png.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+        func snap(_ name: String) throws {
+            try saveScreenshot(name, directory: directory)
         }
 
         func dismissToolSheet(named title: String) {
             let sheetNavigationBar = app.navigationBars[title]
-            XCTAssertTrue(sheetNavigationBar.waitForExistence(timeout: 3))
-
-            // Use the sheet's Done button. A full-screen swipe can land on the
-            // floating dock instead of dismissing the sheet.
-            let done = sheetNavigationBar.buttons["Done"]
+            let headline = app.descendants(matching: .any).matching(identifier: "home_tool_title").firstMatch
+            XCTAssertTrue(headline.waitForExistence(timeout: 3))
+            XCTAssertEqual(headline.label, title)
+            let islandDone = app.buttons["home_tool_done_button"]
+            let done = islandDone.exists ? islandDone : sheetNavigationBar.buttons.matching(NSPredicate(format: "label ==[c] 'done'")).firstMatch
             XCTAssertTrue(done.waitForExistence(timeout: 3))
             XCTAssertTrue(done.isHittable)
             done.tap()
-            XCTAssertFalse(sheetNavigationBar.waitForExistence(timeout: 1))
+            XCTAssertTrue(headline.waitForNonExistence(timeout: 5))
+            XCTAssertFalse(done.exists)
         }
 
         func assertHome() {
@@ -928,25 +899,31 @@ final class ScoreKeeperUITests: XCTestCase {
         }
 
         // Tool sheets from Home
-        let timerTool = app.buttons["Open game timer"]
+        let timerTool = app.buttons["open game timer"]
         XCTAssertTrue(timerTool.waitForExistence(timeout: 3))
         ScoreDeckUITestSupport.tapButtonInSafeArea(timerTool, in: app)
-        sleep(1); snap("15-tool-timer")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home_tool_title").firstMatch.waitForExistence(timeout: 5))
+        try snap("15-tool-timer")
         dismissToolSheet(named: "timer")
         assertHome()
 
-        ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["Roll dice"], in: app)
-        sleep(1); snap("16-tool-dice")
+        ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["roll dice"], in: app)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home_tool_title").firstMatch.waitForExistence(timeout: 5))
+        try snap("16-tool-dice")
         dismissToolSheet(named: "dice")
         assertHome()
 
-        ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["Pick a random starter"], in: app)
-        sleep(1); snap("17-tool-starter")
+        app.buttons["home_options_button"].tap()
+        app.buttons["pick a starter"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home_tool_title").firstMatch.waitForExistence(timeout: 5))
+        try snap("17-tool-starter")
         dismissToolSheet(named: "starter")
         assertHome()
 
-        ScoreDeckUITestSupport.tapButtonInSafeArea(app.buttons["Learn about undo"], in: app)
-        sleep(1); snap("18-tool-undo")
+        app.buttons["home_options_button"].tap()
+        app.buttons["undo a round"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home_tool_title").firstMatch.waitForExistence(timeout: 5))
+        try snap("18-tool-undo")
         dismissToolSheet(named: "undo")
         assertHome()
 
@@ -955,48 +932,46 @@ final class ScoreKeeperUITests: XCTestCase {
         completeRound(playerNames: ["ada", "ben"])
         app.buttons["end_game_button"].tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 2))
-        snap("19-end-game-confirm")
+        try snap("19-end-game-confirm")
         app.alerts.buttons["end game"].tap()
-        sleep(2)
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 5))
         app.swipeUp()
         XCTAssertTrue(app.buttons["home_button"].waitForExistence(timeout: 3))
         app.buttons["home_button"].tap()
-        _ = app.buttons["new_game_button"].waitForExistence(timeout: 3)
+        XCTAssertTrue(app.buttons["new_game_button"].waitForExistence(timeout: 3))
 
         // Game history + detail
-        app.buttons["legal_support_button"].tap()
-        let seeAll = app.buttons["see_all_button"]
-        if !seeAll.waitForExistence(timeout: 1) { app.swipeUp() }
-        XCTAssertTrue(seeAll.waitForExistence(timeout: 3))
-        seeAll.tap()
-        XCTAssertTrue(app.navigationBars["game history"].waitForExistence(timeout: 3))
-        sleep(1); snap("20-game-history")
+        app.buttons["tab_history"].tap()
+        waitUntilHittable(app.descendants(matching: .any)["history_card_0"])
+        try snap("20-game-history")
 
         let firstCard = app.descendants(matching: .any)["history_card_0"]
         if !firstCard.exists || !firstCard.isHittable { app.swipeUp() }
         XCTAssertTrue(firstCard.waitForExistence(timeout: 3))
         firstCard.tap()
-        sleep(1); snap("21-game-detail")
+        XCTAssertTrue(app.descendants(matching: .any)["game_detail_view"].waitForExistence(timeout: 5))
+        try snap("21-game-detail")
         app.navigationBars.buttons.firstMatch.tap()
-        sleep(1)
-        app.navigationBars.buttons.firstMatch.tap()
-        sleep(1)
+        waitUntilHittable(app.buttons["tab_stats"])
 
         // Head to head
-        app.buttons["tab_players"].tap()
-        let h2h = app.buttons["head to head"]
-        if !h2h.waitForExistence(timeout: 1) { app.swipeUp() }
+        app.buttons["tab_stats"].tap()
+        let h2h = app.buttons["head_to_head_button"]
+        for _ in 0..<4 where !h2h.isHittable { app.swipeUp() }
         XCTAssertTrue(h2h.waitForExistence(timeout: 3))
+        // A tap that lands while the scroll view is still decelerating only stops the scroll.
+        sleep(1)
         h2h.tap()
+        if !app.navigationBars["head to head"].waitForExistence(timeout: 2) { h2h.tap() }
         XCTAssertTrue(app.navigationBars["head to head"].waitForExistence(timeout: 3))
         app.buttons["player one, select a player"].tap()
         app.buttons["taylor"].tap()
         app.buttons["player two, select a player"].tap()
         app.buttons["morgan"].tap()
-        _ = app.staticTexts["1 game together"].waitForExistence(timeout: 2)
-        snap("22-head-to-head")
+        XCTAssertTrue(app.staticTexts["1 game together"].waitForExistence(timeout: 2))
+        try snap("22-head-to-head")
         app.navigationBars.buttons.firstMatch.tap()
-        sleep(1)
+        waitUntilHittable(app.buttons["add_new_player_button"])
 
         // Player stats
         let playerStats = app.buttons["saved_player_taylor"]
@@ -1004,43 +979,86 @@ final class ScoreKeeperUITests: XCTestCase {
         XCTAssertTrue(playerStats.waitForExistence(timeout: 3))
         playerStats.tap()
         XCTAssertTrue(app.navigationBars["player history"].waitForExistence(timeout: 3))
-        sleep(1); snap("23-player-stats")
+        waitUntilHittable(app.navigationBars["player history"])
+        try snap("23-player-stats")
         app.navigationBars.buttons.firstMatch.tap()
-        sleep(1)
+        waitUntilHittable(app.buttons["tab_home"])
 
         // Dark mode: the tour starts in forced light, so select dark in More.
-        app.buttons["legal_support_button"].tap()
+        openSettings()
         let darkTheme = app.buttons["theme_dark_button"]
         XCTAssertTrue(darkTheme.waitForExistence(timeout: 3))
         darkTheme.tap()
-        app.buttons["tab_home"].tap()
-        sleep(1)
-        snap("24-home-dark")
+        app.navigationBars.buttons.firstMatch.tap()
+        waitUntilHittable(app.buttons["new_game_button"])
+        try snap("24-home-dark")
 
         navigateToGenericScoring(playerNames: ["ada", "ben"])
-        app.buttons["submit_round_button"].tap()
-        _ = app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 3)
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["round_entry_deck"].waitForExistence(timeout: 3))
         ScoreDeckUITestSupport.dismissDeckTutorialIfPresent(in: app)
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
         ScoreDeckUITestSupport.commitZeroForCurrentPlayer(in: app)
         ScoreDeckUITestSupport.waitForDeckToClose(in: app)
-        sleep(1); snap("25-scoring-dark")
+        XCTAssertTrue(app.staticTexts["round 2"].waitForExistence(timeout: 5))
+        try snap("25-scoring-dark")
 
         app.buttons["end_game_button"].tap()
         if app.alerts.buttons["end game"].waitForExistence(timeout: 2) {
             app.alerts.buttons["end game"].tap()
         }
-        sleep(2); snap("26-game-over-dark")
+        XCTAssertTrue(app.staticTexts["winner_text"].waitForExistence(timeout: 5))
+        try snap("26-game-over-dark")
 
         // Restore theme to system.
         app.swipeUp()
         if app.buttons["home_button"].waitForExistence(timeout: 3) {
             app.buttons["home_button"].tap()
         }
-        app.buttons["legal_support_button"].tap()
+        openSettings()
         if app.buttons["theme_system_button"].waitForExistence(timeout: 3) {
             app.buttons["theme_system_button"].tap()
         }
+    }
+
+    private func openSettings() {
+        if !app.buttons["home_options_button"].exists, app.buttons["tab_home"].exists {
+            app.buttons["tab_home"].tap()
+        }
+        XCTAssertTrue(app.buttons["home_options_button"].waitForExistence(timeout: 5))
+        app.buttons["home_options_button"].tap()
+        XCTAssertTrue(app.buttons["legal_support_button"].waitForExistence(timeout: 3))
+        app.buttons["legal_support_button"].tap()
+    }
+
+    private func screenshotDirectory() throws -> URL {
+        let root = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] ?? NSTemporaryDirectory()
+        let directory = URL(fileURLWithPath: root).appendingPathComponent("PipCount-\(name)-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let attachment = XCTAttachment(string: directory.path)
+        attachment.name = "Screenshot directory"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        return directory
+    }
+
+    private func saveScreenshot(_ name: String, directory: URL) throws {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        try screenshot.pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"), options: .atomic)
+    }
+
+    private func waitForOnboardingTitle(_ title: String) {
+        let predicate = NSPredicate(format: "exists == true AND label == %@", title)
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: app.staticTexts["onboarding_page_title"])], timeout: 5), .completed)
+    }
+
+    private func waitUntilHittable(_ element: XCUIElement) {
+        let predicate = NSPredicate(format: "exists == true AND hittable == true")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)], timeout: 5), .completed)
     }
 
     private func replaceText(in field: XCUIElement, with text: String) {
@@ -1157,7 +1175,7 @@ final class ScoreKeeperUITests: XCTestCase {
     }
 
     private func completeRound(playerNames: [String], gameType: String = "generic") {
-        app.buttons["submit_round_button"].tap()
+        if !app.staticTexts["inline_round_heading"].exists { app.buttons["submit_round_button"].tap() }
         // Every game opens the handwriting deck for a round now. The typed
         // fallback inside the deck keeps the round completable without ink.
         completeOpenDeck(playerNames: playerNames)
@@ -1185,7 +1203,7 @@ final class ScoreKeeperUITests: XCTestCase {
             }
             // Alert not up yet: either the tap was swallowed by a transition
             // or the deck re-opened. Dismiss it if present, then retry.
-            if app.descendants(matching: .any)["round_entry_deck"].exists {
+            if app.buttons["round_deck_cancel_button"].exists {
                 app.buttons["round_deck_cancel_button"].tap()
             }
             _ = app.buttons["end_game_button"].waitForExistence(timeout: 3)

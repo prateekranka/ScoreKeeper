@@ -14,3 +14,9 @@ struct PressableButtonStyle: ButtonStyle {
             )
     }
 }
+
+#if DEBUG
+#Preview("Pressable button style") {
+    Button("Press and hold") {}.buttonStyle(PressableButtonStyle())
+}
+#endif

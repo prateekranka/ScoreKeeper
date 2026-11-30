@@ -36,7 +36,7 @@ The accessibility acceptance pass uses the largest system Dynamic Type size toge
 
 - macOS with Xcode and an iOS 26 or later SDK.
 - An iOS 26 or later simulator runtime, or a compatible iPhone or iPad.
-- Node.js 22.12 or later and npm for the development preview and TesterArmy tools.
+- Node.js 22.22.3 or later in the 22.x line, or 24.8 or later, and npm for the development preview and TesterArmy tools.
 
 The app targets iOS 26.0 and uses Swift 6. The current Duo and system-accessibility suites target Xcode 27.1 beta. The accessibility helper currently selects `/Applications/Xcode-27.1-beta.app/Contents/Developer` for system text-size queries.
 
@@ -45,6 +45,8 @@ The app targets iOS 26.0 and uses Swift 6. The current Duo and system-accessibil
 The PipCount Doop canvas contains the current screens and component library. [The design rules](CLAUDE.md) map the canvas tokens to Swift. [The screen inventory](docs/ui-screen-network.md) maps native workflows and routes.
 
 Earlier [screen captures](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/screenshots), [OpenDesign exports](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/design), and [design explorations](https://github.com/prateekranka/ScoreKeeper/tree/8c5354f272328ae9def2ccb5c27f522ec5594334/design-explorations) are available at the pre-cleanup revision. The current handwriting preview and App Store screenshot editor are still in this repository.
+
+The [Doop canvas exports](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/docs/doop-export), the retired [claude.ai component library](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/docs/component-library) and the [15 November design-system logs](https://github.com/prateekranka/ScoreKeeper/tree/1a5bce36/.design-system-evidence-20261115) are kept out of the current tree so that the repository fits in a Claude Project. They are available at commit 1a5bce36.
 
 Install [Git LFS](https://git-lfs.com/) before cloning. For an existing checkout, run `git lfs install` once and `git lfs pull` after updating your branch.
 
@@ -80,7 +82,7 @@ Select an already-booted simulator and the exact app bundle from your build. Use
 Start with the native-tab check on a compact phone:
 
 ```sh
-export PIPCOUNT_DEVICE="<already-booted-simulator-udid>"
+export PIPCOUNT_DEVICE="$(~/.claude/skills/sim-guard/sim-guard.sh acquire | awk '/^ACQUIRED/{print $2}')"   # sim-guard pool sim; release it after the run
 export PIPCOUNT_APP="$PWD/.build/DerivedData/Build/Products/Debug-iphonesimulator/ScoreKeeper.app"
 export PIPCOUNT_SESSION="pipcount-tabs-$(date +%s)"
 export AGENT_DEVICE_STATE_DIR="$PWD/.build/device-state/$PIPCOUNT_SESSION"

@@ -1,17 +1,70 @@
 import SwiftUI
 
 struct AppTheme {
+    static let tileTrailingRadius: CGFloat = 72
+    static let cornerRadiusXSmall: CGFloat = 8
     static let cornerRadiusSmall: CGFloat = 12
     static let cornerRadiusMedium: CGFloat = 18
     static let cornerRadiusLarge: CGFloat = 28
     static let cornerRadiusXLarge: CGFloat = 36
 
+    static let spacingNone: CGFloat = 0
+    static let spacing4: CGFloat = 4
     static let spacingXSmall: CGFloat = 6
+    static let spacing8: CGFloat = 8
     static let spacingSmall: CGFloat = 10
+    static let spacing12: CGFloat = 12
     static let spacingMedium: CGFloat = 16
+    static let spacing20: CGFloat = 20
     static let spacingLarge: CGFloat = 24
     static let spacingXLarge: CGFloat = 32
     static let spacingXXLarge: CGFloat = 44
+    static let spacing56: CGFloat = 56
+
+    static let spacing1: CGFloat = 1
+    static let spacing2: CGFloat = 2
+    static let spacing3: CGFloat = 3
+    static let spacing5: CGFloat = 5
+    static let spacing7: CGFloat = 7
+    static let spacing9: CGFloat = 9
+    static let spacing11: CGFloat = 11
+    static let spacing14: CGFloat = 14
+    static let spacing18: CGFloat = 18
+    static let spacing22: CGFloat = 22
+    static let spacing28: CGFloat = 28
+    static let spacing52: CGFloat = 52
+    static let spacing72: CGFloat = 72
+    static let spacing112: CGFloat = 112
+    static let spacing132: CGFloat = 132
+
+    static let cornerRadius5: CGFloat = 5
+    static let cornerRadius9: CGFloat = 9
+    static let cornerRadius14: CGFloat = 14
+    static let cornerRadius20: CGFloat = 20
+    static let cornerRadius22: CGFloat = 22
+    static let cornerRadius26: CGFloat = 26
+    static let cornerRadius30: CGFloat = 30
+    static let cornerRadius48: CGFloat = 48
+    static let cornerRadius56: CGFloat = 56
+    static let cornerRadius58: CGFloat = 58
+    static let cornerRadius100: CGFloat = 100
+    static let cornerRadius115: CGFloat = 115
+
+    static let screenMarginCompact = spacingMedium
+    static let screenMarginRegular = spacingLarge
+    static let touchMinimum = spacingXXLarge
+    static let icon16: CGFloat = 16
+    static let icon20: CGFloat = 20
+    static let icon24: CGFloat = 24
+    static let icon28: CGFloat = 28
+    static let stroke1: CGFloat = 1
+    static let stroke1_5: CGFloat = 1.5
+    static let stroke2: CGFloat = 2
+    static let stroke3: CGFloat = 3
+    static let readableWidth: CGFloat = 640
+    static let sidebarWidth: CGFloat = 280
+    static let regularBreakpoint: CGFloat = 600
+    static let wideBreakpoint: CGFloat = 1000
 
     /// Keeps phone layouts generous while allowing iPad screens to use the
     /// extra room instead of stretching every card edge to edge.
@@ -25,14 +78,15 @@ struct AppTheme {
 enum AppMotion {
     static let pressIn = Animation.spring(response: 0.16, dampingFraction: 0.90)
     static let pressOut = Animation.spring(response: 0.28, dampingFraction: 0.78)
+    static let loadingSpin = Animation.linear(duration: 1).repeatForever(autoreverses: false)
     static let fade = Animation.easeOut(duration: 0.18)
-    static let state = Animation.spring(response: 0.38, dampingFraction: 0.84)
-    static let page = Animation.spring(response: 0.52, dampingFraction: 0.88)
+    static let state = Animation.spring(duration: 0.3, bounce: 0.1)
+    static let page = Animation.spring(duration: 0.4, bounce: 0)
     static let theme = Animation.spring(response: 0.44, dampingFraction: 0.82)
-    static let criticallyDamped = Animation.spring(response: 0.34, dampingFraction: 1)
     static let celebration = Animation.spring(response: 0.58, dampingFraction: 0.74)
     static let artEntrance = Animation.spring(response: 0.68, dampingFraction: 0.78)
-    static let artExit = Animation.easeInOut(duration: 0.18)
+    static let artExit = Animation.easeOut(duration: 0.18)
+    static let stagger = Animation.easeOut(duration: 0.2)
 }
 
 private struct PipCountPageIsExitingKey: EnvironmentKey {
@@ -49,78 +103,10 @@ extension EnvironmentValues {
 }
 
 struct PipCountPaperBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        ZStack {
-            ClubhouseTheme.paper
-
-            LinearGradient(
-                colors: [
-                    ClubhouseTheme.warmHighlight.opacity(colorScheme == .light ? 0.72 : 0.055),
-                    Color.clear,
-                    ClubhouseTheme.yellow.opacity(colorScheme == .light ? 0.025 : 0.012)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            // Very quiet geometry connects every screen without competing
-            // with the foreground kinetic compositions.
-            Circle()
-                .stroke(ClubhouseTheme.blue.opacity(colorScheme == .light ? 0.045 : 0.028), lineWidth: 1)
-                .frame(width: 430, height: 430)
-                .offset(x: -225, y: -330)
-
-            Circle()
-                .stroke(ClubhouseTheme.ink.opacity(colorScheme == .light ? 0.035 : 0.025), lineWidth: 1)
-                .frame(width: 620, height: 620)
-                .offset(x: 270, y: 430)
-
-            Rectangle()
-                .fill(ClubhouseTheme.red.opacity(colorScheme == .light ? 0.024 : 0.012))
-                .frame(width: 210, height: 210)
-                .rotationEffect(.degrees(16))
-                .blur(radius: 34)
-                .offset(x: 240, y: -350)
-
-            PaperGrain()
-                .blendMode(colorScheme == .light ? .multiply : .screen)
-                .opacity(colorScheme == .light ? 0.22 : 0.08)
-        }
-        // Decorative layer only: never intercept touches or expose AX nodes.
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct PaperGrain: View {
-    var body: some View {
-        Canvas { context, size in
-            var row = 0
-            var y: CGFloat = 4
-            while y < size.height {
-                var column = 0
-                var x: CGFloat = 4
-                while x < size.width {
-                    let phase = CGFloat((row * 7 + column * 11) % 9)
-                    let diameter: CGFloat = Int(phase).isMultiple(of: 3) ? 0.85 : 0.48
-                    let rect = CGRect(
-                        x: x + phase.truncatingRemainder(dividingBy: 2.4),
-                        y: y + phase.truncatingRemainder(dividingBy: 1.8),
-                        width: diameter,
-                        height: diameter
-                    )
-                    context.fill(Path(ellipseIn: rect), with: .color(ClubhouseTheme.ink.opacity(0.10)))
-                    column += 1
-                    x += 14
-                }
-                row += 1
-                y += 14
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        PipColor.surfacePage
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

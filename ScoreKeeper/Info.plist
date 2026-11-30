@@ -6,6 +6,24 @@
 	<array>
 		<string>PressStart2P-Regular.ttf</string>
 		<string>VT323-Regular.ttf</string>
+		<string>Allo-Thin.ttf</string>
+		<string>Allo-ExtraLight.ttf</string>
+		<string>Allo-Light.ttf</string>
+		<string>Allo-Regular.ttf</string>
+		<string>Allo-Medium.ttf</string>
+		<string>Allo-SemiBold.ttf</string>
+		<string>Allo-Bold.ttf</string>
+		<string>Allo-ExtraBold.ttf</string>
+		<string>Allo-Black.ttf</string>
+		<string>AlloDisplay-Thin.ttf</string>
+		<string>AlloDisplay-ExtraLight.ttf</string>
+		<string>AlloDisplay-Light.ttf</string>
+		<string>AlloDisplay-Regular.ttf</string>
+		<string>AlloDisplay-Medium.ttf</string>
+		<string>AlloDisplay-SemiBold.ttf</string>
+		<string>AlloDisplay-Bold.ttf</string>
+		<string>AlloDisplay-ExtraBold.ttf</string>
+		<string>AlloDisplay-Black.ttf</string>
 	</array>
 </dict>
 </plist>

@@ -26,7 +26,7 @@ struct WhatsForDinnerScoringView: View {
 
             RoundBanner(
                 icon: GameType.whatsForDinner.icon,
-                color: GameType.whatsForDinner.color,
+                gameType: .whatsForDinner,
                 title: "round \(session.currentRoundNumber)",
                 subtitle: "lowest total wins"
             )
@@ -52,13 +52,13 @@ struct WhatsForDinnerScoringView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: AppTheme.spacingSmall) {
-                    ForEach(session.players, id: \.id) { player in
+                    ForEach(session.playersInSeatOrder, id: \.id) { player in
                         Button {
                             withAnimation(reduceMotion ? AppMotion.fade : AppMotion.state) {
                                 callerID = player.id
                             }
                         } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: AppTheme.spacing4) {
                                 PlayerBadge(
                                     name: player.name,
                                     colorIndex: player.colorIndex,
@@ -68,7 +68,7 @@ struct WhatsForDinnerScoringView: View {
 
                                 Image(systemName: callerID == player.id ? "checkmark.circle.fill" : "circle")
                                     .font(AppFonts.label)
-                                    .foregroundStyle(ClubhouseTheme.felt)
+                                    .foregroundStyle(PipColor.accentPrimary)
                                     .accessibilityHidden(true)
                             }
                             .padding(AppTheme.spacingSmall)
@@ -94,6 +94,7 @@ struct WhatsForDinnerScoringView: View {
     /// a user-facing message when the round cannot be saved, so the deck can
     /// stay open with the confirmed scores intact (PC17-003).
     private func submitRound(using roundScores: [UUID: Int]) -> String? {
+        guard !session.isComplete else { return "this game is already complete" }
         // The save boundary rejects incomplete dictionaries; it never
         // substitutes zero for a player who did not confirm a score.
         guard session.players.allSatisfy({ roundScores[$0.id] != nil }) else {

@@ -55,13 +55,9 @@ extension GameEngine {
         return session.winCondition == .highestScore ? lhsScore > rhsScore : lhsScore < rhsScore
     }
 
-    /// Players ordered from best to worst, with a stable name tiebreak.
+    /// Players ordered from best to worst, with ties in seat order.
     func rankedPlayers(session: GameSession) -> [Player] {
-        session.players.sorted { lhs, rhs in
-            if ranksAhead(lhs, of: rhs, in: session) { return true }
-            if ranksAhead(rhs, of: lhs, in: session) { return false }
-            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
-        }
+        session.playersInSeatOrder.sorted { ranksAhead($0, of: $1, in: session) }
     }
 
     /// Competition rank: ties share a rank and the next rank skips the tie.

@@ -31,12 +31,10 @@ PRODUCTION_SCENES = {
 }
 
 KEY_SCREEN_SCENES = {
-    "Views/Home/HomeView.swift": {"home", "homeEmpty", "roster"},
-    "Views/Setup/PlayerSetupView.swift": {"playerSetup"},
+    # Home, Add Players, Draw score and Game Over follow the Doop canvas since November 2026
+    # and have no Bauhaus composition, so they are not listed here (Bobby approved, 29 Nov 2026).
     "Views/Setup/GameConfigView.swift": {"gameSettings"},
-    "Views/Scoring/RoundEntryDeckView.swift": {"handwriting"},
     "Views/Components/ScoringComponents.swift": {"scoring"},
-    "Views/Summary/GameOverView.swift": {"gameOver"},
 }
 
 FORBIDDEN_VISUAL_TERMS = (

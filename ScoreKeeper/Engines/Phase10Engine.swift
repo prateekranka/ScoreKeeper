@@ -50,15 +50,16 @@ struct Phase10Engine: GameEngine {
         }
         guard hasProgress else { return [] }
 
+        let players = session.playersInSeatOrder
         // Players who completed phase 10; ties broken by lowest total points
-        let completedPlayers = session.players.filter { player in
+        let completedPlayers = players.filter { player in
             currentPhase(for: player.id, in: session) >= 10
         }
 
         guard !completedPlayers.isEmpty else {
             // If no one finished, highest phase wins, then lowest points
-            let maxPhase = session.players.map { currentPhase(for: $0.id, in: session) }.max() ?? 0
-            let atMaxPhase = session.players.filter { currentPhase(for: $0.id, in: session) == maxPhase }
+            let maxPhase = players.map { currentPhase(for: $0.id, in: session) }.max() ?? 0
+            let atMaxPhase = players.filter { currentPhase(for: $0.id, in: session) == maxPhase }
             let lowestPoints = atMaxPhase.map { $0.totalScore(in: session) }.min() ?? 0
             return atMaxPhase.filter { $0.totalScore(in: session) == lowestPoints }.map(\.id)
         }

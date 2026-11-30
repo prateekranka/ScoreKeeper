@@ -71,7 +71,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
                 }
                 .accessibilityIdentifier("scoring_accessible_scroll")
             } else {
-                VStack(spacing: 0) {
+                VStack(spacing: AppTheme.spacingNone) {
                     scoringHeader(availableWidth: proxy.size.width)
 
                     ScrollView {
@@ -90,11 +90,11 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
         .pipCountIsland {
             PipCountBackButton()
             PipCountIslandButton(title: actionTitle, systemImage: actionSystemImage ?? "plus", identifier: "submit_round_button", isSelected: true, action: performAction)
-                .disabled(isActionLocked)
+                .disabled(isActionLocked || session.isComplete)
             PipCountIslandButton(title: "undo", systemImage: "arrow.uturn.backward", identifier: "undo_last_round_button") {
                 if undoLastRound() { undoTrigger &+= 1 }
             }
-            .disabled(session.sortedRounds.isEmpty)
+            .disabled(session.isComplete || session.sortedRounds.isEmpty)
             .sensoryFeedback(.warning, trigger: undoTrigger)
             PipCountIslandButton(title: "round log", systemImage: "list.bullet", identifier: "round_log_button") {
                 selectedTool = .log
@@ -180,14 +180,14 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
     private var scoringActions: some View {
         glassGroup(spacing: AppTheme.spacingSmall) {
             VStack(spacing: AppTheme.spacingSmall) {
-                AppActionButton(role: .primary(ClubhouseTheme.ink), action: performAction) {
+                AppActionButton(role: .ink, action: performAction) {
                     if let actionSystemImage {
                         Label(actionTitle, systemImage: actionSystemImage)
                     } else {
                         Text(actionTitle)
                     }
                 }
-                .disabled(isActionLocked)
+                .disabled(isActionLocked || session.isComplete)
                 .accessibilityIdentifier("submit_round_button")
 
                 let utilityLayout = dynamicTypeSize.isAccessibilitySize
@@ -202,7 +202,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
                         compactActionLabel("undo", systemImage: "arrow.uturn.backward")
                     }
                     .buttonStyle(PressableButtonStyle())
-                    .disabled(session.sortedRounds.isEmpty)
+                    .disabled(session.isComplete || session.sortedRounds.isEmpty)
                     .sensoryFeedback(.warning, trigger: undoTrigger)
                     .accessibilityIdentifier("undo_last_round_button")
 
@@ -227,24 +227,24 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
 
     private func compactActionLabel(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
-            .font(dynamicTypeSize.isAccessibilitySize ? .body.weight(.semibold) : AppFonts.body.weight(.semibold))
+            .font(PipFont.font(.body, weight: .semibold))
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 8)
-            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
-            .foregroundStyle(ClubhouseTheme.ink)
+            .padding(.horizontal, AppTheme.spacing8)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? AppTheme.spacing8 : 0)
+            .foregroundStyle(PipColor.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 46)
-            .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+            .background(PipColor.surfaceCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                    .strokeBorder(ClubhouseTheme.ruleStrong, lineWidth: 1)
+                    .strokeBorder(PipColor.borderStrong, lineWidth: 1)
             }
     }
 
     private func performAction() {
-        guard !isActionLocked else { return }
+        guard !isActionLocked, !session.isComplete else { return }
 
         isActionLocked = true
         action()
@@ -258,7 +258,7 @@ struct ScoringScreenLayout<Content: View, Footer: View>: View {
     }
 
     private func undoLastRound() -> Bool {
-        guard let lastRound = session.sortedRounds.last else {
+        guard !session.isComplete, let lastRound = session.sortedRounds.last else {
             return false
         }
 
@@ -285,8 +285,8 @@ private struct CompactScoringGameHeader: View {
 
     var body: some View {
         HStack(spacing: AppTheme.spacingMedium) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 7) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing3) {
+                HStack(spacing: AppTheme.spacing7) {
                     Rectangle()
                         .fill(session.gameType.color)
                         .frame(width: 12, height: 12)
@@ -294,13 +294,13 @@ private struct CompactScoringGameHeader: View {
 
                     Text(session.gameType.displayName)
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 }
 
                 Text("round \(session.currentRoundNumber)")
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.blue)
+                    .foregroundStyle(PipColor.textLink)
                     .monospacedDigit()
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
 
@@ -320,7 +320,7 @@ private struct CompactScoringGameHeader: View {
         }
         .padding(.horizontal, AppTheme.spacingMedium)
         .padding(.top, AppTheme.spacingSmall)
-        .padding(.bottom, 4)
+        .padding(.bottom, AppTheme.spacing4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(session.gameType.displayName), round \(session.currentRoundNumber), \(session.players.count.quantityText("player"))")
     }
@@ -357,34 +357,34 @@ private struct ScoringGameHeader: View {
         }
         .padding(.horizontal, AppTheme.spacingMedium)
         .padding(.top, AppTheme.spacingSmall)
-        .padding(.bottom, 4)
+        .padding(.bottom, AppTheme.spacing4)
         .accessibilityElement(children: .combine)
     }
 
     private var headerCopy: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
 
             Text(session.gameType.displayName)
                 .font(AppFonts.hero)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .lineLimit(2)
 
             Text("round \(session.currentRoundNumber)")
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.blue)
+                .foregroundStyle(PipColor.textLink)
                 .monospacedDigit()
 
-            HStack(spacing: 7) {
+            HStack(spacing: AppTheme.spacing7) {
                 ForEach(0..<min(session.currentRoundNumber, 6), id: \.self) { index in
                     Circle()
-                        .fill(index.isMultiple(of: 2) ? ClubhouseTheme.blue : ClubhouseTheme.red)
+                        .fill(index.isMultiple(of: 2) ? PipColor.tintBlue : PipColor.tintRed)
                         .frame(width: 9, height: 9)
                 }
 
                 if session.currentRoundNumber > 6 {
                     Text("+\(session.currentRoundNumber - 6)")
-                        .font(AppFonts.label.weight(.bold))
-                        .foregroundStyle(ClubhouseTheme.blue)
+                        .font(PipFont.font(.body, weight: .bold))
+                        .foregroundStyle(PipColor.textLink)
                 }
             }
         }
@@ -413,7 +413,7 @@ private enum ScoringTool: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .timer: return "timer"
-        case .dice: return "number.square.fill"
+        case .dice: return "die.face.5"
         case .starter: return "shuffle"
         case .log: return "list.bullet.rectangle"
         }
@@ -421,10 +421,10 @@ private enum ScoringTool: String, CaseIterable, Identifiable {
 
     var tint: Color {
         switch self {
-        case .timer: return ClubhouseTheme.red
-        case .dice: return ClubhouseTheme.yellow
-        case .starter: return ClubhouseTheme.green
-        case .log: return ClubhouseTheme.blue
+        case .timer: return PipColor.tintRed
+        case .dice: return PipColor.tintYellow
+        case .starter: return PipColor.tintGreen
+        case .log: return PipColor.tintBlue
         }
     }
 }
@@ -441,12 +441,12 @@ private struct ScoringToolsBar: View {
         layout {
             Text("round \(session.currentRoundNumber)")
                 .columnHeaderStyle()
-                .foregroundStyle(ClubhouseTheme.blue)
-                .padding(.horizontal, 10)
+                .foregroundStyle(PipColor.textLink)
+                .padding(.horizontal, AppTheme.spacingSmall)
                 .frame(minHeight: 34)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 5)
-                        .strokeBorder(ClubhouseTheme.blue, lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadius5)
+                        .strokeBorder(PipColor.accentPrimary, lineWidth: 1.5)
                 }
                 .rotationEffect(.degrees(-2))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
@@ -461,11 +461,11 @@ private struct ScoringToolsBar: View {
                     selectedTool = tool
                 } label: {
                     Image(systemName: tool.systemImage)
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(tool == .dice ? ClubhouseTheme.ink : tool.tint)
+                        .font(PipFont.font(.headline, weight: .semibold))
+                        .foregroundStyle(tool == .dice ? PipColor.textPrimary : tool.tint)
                         .frame(width: 44, height: 44)
-                        .background(ClubhouseTheme.paperCard.opacity(0.76), in: Circle())
-                        .overlay { Circle().stroke(ClubhouseTheme.rule, lineWidth: 1) }
+                        .background(PipColor.surfaceCard.opacity(0.76), in: Circle())
+                        .overlay { Circle().stroke(PipColor.borderHairline, lineWidth: 1) }
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(tool.title)
@@ -489,21 +489,26 @@ private struct ScoringToolSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var dieRoll = 1
     @State private var selectedStarter: Player?
-    @State private var pausedTimerSeconds = 60
-    @State private var timerEndDate: Date?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: tool == .log ? AppTheme.spacingMedium : AppTheme.spacingLarge) {
+                    if tool == .dice {
+                        Image("WelcomeDie")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: railInset > 0 ? 90 : 120)
+                            .accessibilityHidden(true)
+                    } else {
                     ToolArtwork(tool: tool)
                         .frame(width: tool == .log || railInset > 0 ? 100 : 150, height: tool == .log || railInset > 0 ? 80 : 120)
                         .accessibilityHidden(true)
 
                     Text(tool.title)
                         .font(AppFonts.title)
+                    }
 
                     toolContent
                 }
@@ -534,19 +539,9 @@ private struct ScoringToolSheet: View {
     private var toolContent: some View {
         switch tool {
         case .timer:
-            timerContent
+            PipCountTimerTool()
         case .dice:
-            VStack(spacing: AppTheme.spacingMedium) {
-                Text("\(dieRoll)")
-                    .font(AppFonts.display)
-                    .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .contentTransition(.numericText(value: Double(dieRoll)))
-
-                AppActionButton(role: .primary(tool.tint), action: rollNumber) {
-                    Label("roll", systemImage: "arrow.triangle.2.circlepath")
-                }
-            }
+            PipCountDiceTool()
         case .starter:
             VStack(spacing: AppTheme.spacingMedium) {
                 Text(selectedStarter?.name ?? "pick from \(session.players.count.quantityText("player"))")
@@ -555,52 +550,12 @@ private struct ScoringToolSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
 
-                AppActionButton(role: .primary(tool.tint), action: pickStarter) {
+                AppActionButton(role: .green, action: pickStarter) {
                     Label("pick starter", systemImage: "shuffle")
                 }
             }
         case .log:
             roundLog
-        }
-    }
-
-    private var timerContent: some View {
-        VStack(spacing: AppTheme.spacingMedium) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(formattedTimer(at: context.date))
-                    .font(AppFonts.display)
-                    .monospacedDigit()
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .contentTransition(.numericText())
-            }
-
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: AppTheme.spacingSmall))
-                : AnyLayout(HStackLayout(spacing: AppTheme.spacingSmall))
-            layout {
-                timerPreset("30s", seconds: 30)
-                timerPreset("1m", seconds: 60)
-                timerPreset("2m", seconds: 120)
-            }
-
-            layout {
-                AppActionButton(role: .primary(ClubhouseTheme.red), action: toggleTimer) {
-                    Label(timerEndDate == nil ? "start" : "pause", systemImage: timerEndDate == nil ? "play.fill" : "pause.fill")
-                }
-
-                Button("reset", action: resetTimer)
-                    .font(AppFonts.body.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : 92)
-                    .frame(minHeight: 56)
-                    .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium, style: .continuous)
-                            .strokeBorder(ClubhouseTheme.ruleStrong, lineWidth: 1)
-                    }
-                    .buttonStyle(PressableButtonStyle())
-            }
         }
     }
 
@@ -610,7 +565,7 @@ private struct ScoringToolSheet: View {
                 VStack(spacing: AppTheme.spacingSmall) {
                     Text("no rounds yet")
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
 
                 }
                 .frame(maxWidth: .infinity)
@@ -621,72 +576,18 @@ private struct ScoringToolSheet: View {
                 ForEach(session.sortedRounds.reversed().prefix(8), id: \.id) { round in
                     HStack {
                         Text("round \(round.roundNumber)")
-                            .font(AppFonts.body.weight(.semibold))
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .font(PipFont.font(.body, weight: .semibold))
+                            .foregroundStyle(PipColor.textPrimary)
                         Spacer()
                         Text(round.entries.map(\.points).reduce(0, +), format: .number)
                             .font(AppFonts.scoreSmall)
                             .monospacedDigit()
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .foregroundStyle(PipColor.textPrimary)
                     }
                     .padding(AppTheme.spacingSmall)
                     .scorecardSurface(cornerRadius: AppTheme.cornerRadiusSmall)
                 }
             }
-        }
-    }
-
-    private func timerPreset(_ title: String, seconds: Int) -> some View {
-        Button(title) {
-            pausedTimerSeconds = seconds
-            timerEndDate = nil
-        }
-        .font(AppFonts.body.weight(.semibold))
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 46)
-        .foregroundStyle(ClubhouseTheme.ink)
-        .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-        }
-        .buttonStyle(PressableButtonStyle())
-    }
-
-    private func formattedTimer(at date: Date) -> String {
-        let value = remainingTimerSeconds(at: date)
-        let minutes = value / 60
-        let seconds = value % 60
-        return String(format: "%d:%02d", minutes, seconds)
-    }
-
-    private func remainingTimerSeconds(at date: Date = .now) -> Int {
-        if let timerEndDate {
-            return max(0, Int(timerEndDate.timeIntervalSince(date).rounded(.up)))
-        }
-        return pausedTimerSeconds
-    }
-
-    private func toggleTimer() {
-        if timerEndDate != nil {
-            pausedTimerSeconds = remainingTimerSeconds()
-            timerEndDate = nil
-        } else if pausedTimerSeconds > 0 {
-            timerEndDate = .now.addingTimeInterval(TimeInterval(pausedTimerSeconds))
-        }
-    }
-
-    private func resetTimer() {
-        pausedTimerSeconds = 60
-        timerEndDate = nil
-    }
-
-    private func rollNumber() {
-        let nextRoll = Int.random(in: 1...6)
-        if reduceMotion {
-            dieRoll = nextRoll
-        } else {
-            withAnimation(AppMotion.state) { dieRoll = nextRoll }
         }
     }
 
@@ -706,7 +607,7 @@ private struct ToolArtwork: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(ClubhouseTheme.ink.opacity(0.18), lineWidth: 1)
+                .stroke(PipColor.textPrimary.opacity(0.18), lineWidth: 1)
                 .frame(width: 104, height: 104)
 
             Rectangle()
@@ -717,14 +618,14 @@ private struct ToolArtwork: View {
             if tool == .dice {
                 Text("1–6")
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.onYellow)
+                    .foregroundStyle(PipColor.textOnHighlight)
             } else {
                 Image(systemName: tool.systemImage)
-                    .font(.system(size: 32, weight: .bold, design: .default))
-                    .foregroundStyle(tool == .timer || tool == .log ? ClubhouseTheme.onPrimary : ClubhouseTheme.ink)
+                    .font(PipFont.font(size: 32, weight: .bold))
+                    .foregroundStyle(tool == .timer || tool == .log ? PipColor.textOnAccent : PipColor.textPrimary)
             }
 
-            BauhausStarburst(color: ClubhouseTheme.blue, size: 28)
+            BauhausStarburst(tone: .blue, size: 28)
                 .offset(x: 54, y: -40)
         }
     }
@@ -739,7 +640,7 @@ struct ScoreboardHeader: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppTheme.spacingSmall) {
-                ForEach(session.players, id: \.id) { player in
+                ForEach(session.playersInSeatOrder, id: \.id) { player in
                     ScoreCard(
                         player: player,
                         totalScore: player.totalScore(in: session),
@@ -762,14 +663,14 @@ struct ScoreboardHeader: View {
 
 struct RoundBanner: View {
     let icon: String
-    let color: Color
+    let gameType: GameType
     let title: String
     let subtitle: String
 
     var body: some View {
         HStack(spacing: AppTheme.spacingSmall) {
             Rectangle()
-                .fill(color)
+                .fill(gameType.color)
                 .frame(width: 18, height: 18)
                 .rotationEffect(.degrees(45))
                 .accessibilityHidden(true)
@@ -777,13 +678,13 @@ struct RoundBanner: View {
             Text(title)
                 .font(AppFonts.headline)
                 .monospacedDigit()
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
 
             Spacer()
 
             Text(subtitle)
                 .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .foregroundStyle(PipColor.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
         .padding(AppTheme.spacingMedium)
@@ -825,20 +726,20 @@ struct RoundHistoryStrip: View {
     }
 
     private func roundCard(_ round: Round) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
             Text("round \(round.roundNumber)")
                 .columnHeaderStyle()
 
-            ForEach(session.players, id: \.id) { player in
+            ForEach(session.playersInSeatOrder, id: \.id) { player in
                 let layout = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                    : AnyLayout(HStackLayout(spacing: 6))
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacingXSmall))
+                    : AnyLayout(HStackLayout(spacing: AppTheme.spacingXSmall))
                 layout {
                     PlayerColorPip(colorIndex: player.colorIndex, size: 10)
 
                     Text(player.name)
                         .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("round_history_\(round.roundNumber)_player_\(player.name)")
@@ -846,9 +747,9 @@ struct RoundHistoryStrip: View {
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppTheme.spacingSmall) }
 
                     Text("\(round.entry(for: player.id)?.points ?? 0)")
-                        .font(AppFonts.label.weight(.semibold))
+                        .font(PipFont.font(.body, weight: .semibold))
                         .monospacedDigit()
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                 }
             }
         }
@@ -857,11 +758,72 @@ struct RoundHistoryStrip: View {
         .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("round_history_\(round.roundNumber)_card")
-        .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+        .background(PipColor.surfaceCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
+                .strokeBorder(PipColor.borderHairline, lineWidth: 1)
         }
         .accessibilityLabel("Round \(round.roundNumber)")
     }
 }
+
+struct PegBoardStrip: View {
+    let currentPhase: Int
+
+    var body: some View {
+        HStack(spacing: AppTheme.spacingXSmall) {
+            ForEach(1...10, id: \.self) { phase in
+                Circle()
+                    .fill(phase < currentPhase ? PipColor.accentPrimary : phase == currentPhase ? PipColor.accentLeader : PipColor.surfaceSunken)
+                    .frame(width: 13, height: 13)
+                    .overlay {
+                        Circle()
+                            .strokeBorder(PipColor.borderHairline, lineWidth: 1)
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+struct DeckActionStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, AppTheme.spacing12)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(PipColor.surfaceSunken)
+            .opacity(configuration.isPressed ? 0.65 : 1)
+    }
+}
+
+#if DEBUG
+#Preview("Scoring layout") {
+    let game = GalleryFixture.session()
+    ScoringScreenLayout(session: game, engine: GameEngineFactory.engine(for: game.gameType), actionTitle: "Save round", actionSystemImage: "checkmark", action: {}) {
+        Text("Scoring content")
+    } footer: {
+        Text("Round history")
+    }
+}
+
+#Preview("Scoreboard header") {
+    let game = GalleryFixture.session()
+    ScoreboardHeader(session: game, engine: GameEngineFactory.engine(for: game.gameType))
+}
+
+#Preview("Round banner") {
+    RoundBanner(icon: "number", gameType: .generic, title: "round 1", subtitle: "highest score wins")
+}
+
+#Preview("Round history strip") {
+    RoundHistoryStrip(session: GalleryFixture.session())
+}
+
+#Preview("Peg board strip") {
+    PegBoardStrip(currentPhase: 6)
+}
+
+#Preview("Deck action style") {
+    Button("type it") {}.buttonStyle(DeckActionStyle())
+}
+#endif

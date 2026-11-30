@@ -22,7 +22,7 @@ struct GameHistoryListView: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: AppTheme.spacingLarge) {
-                    hero(width: proxy.size.width)
+                    heroCopy
                         .pipCountRailHeader()
                         .historyEntrance(contentVisible, index: 0, reduceMotion: reduceMotion)
 
@@ -30,11 +30,15 @@ struct GameHistoryListView: View {
                         emptyState
                             .historyEntrance(contentVisible, index: 1, reduceMotion: reduceMotion)
                     } else {
-                        gameGrid(width: proxy.size.width)
-                            .historyEntrance(contentVisible, index: 1, reduceMotion: reduceMotion)
+                        gameList
                     }
+                    Spacer(minLength: 24)
+                    Text("your history stays open after the trial")
+                        .font(PipFont.font(.caption))
+                        .foregroundStyle(PipColor.textSecondary)
                 }
-                .padding(.horizontal, proxy.size.width >= 820 ? AppTheme.spacingXLarge : AppTheme.spacingMedium)
+                .frame(minHeight: max(0, proxy.size.height - 32), alignment: .topLeading)
+                .padding(.horizontal, AppTheme.spacing20)
                 .padding(.vertical, AppTheme.spacingMedium)
                 .frame(maxWidth: 1180)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -43,7 +47,7 @@ struct GameHistoryListView: View {
             .scrollIndicators(.hidden)
         }
         .appBackground()
-        .navigationTitle("game history")
+        .navigationTitle("history")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { contentVisible = true }
         .confirmationDialog(
@@ -76,39 +80,11 @@ struct GameHistoryListView: View {
         }
     }
 
-    /// The heading carries the page's message in whole words: at narrow widths
-    /// (phone, iPad split detail) the decorative artwork yields to it.
-    private func hero(width: CGFloat) -> some View {
-        Group {
-            if width >= 640 {
-                HStack(alignment: .top, spacing: AppTheme.spacingLarge) {
-                    heroCopy
-
-                    Spacer(minLength: AppTheme.spacingSmall)
-
-                    PipCountGeometricArtwork(scene: .onboardingHistory)
-                        .frame(minWidth: 160, idealWidth: 260, maxWidth: 340)
-                        .frame(height: 250)
-                }
-            } else {
-                heroCopy
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
     private var heroCopy: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            Text("game history")
-                .font(AppFonts.display)
-                .foregroundStyle(ClubhouseTheme.ink)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Rectangle()
-                .fill(ClubhouseTheme.green)
-                .frame(width: 92, height: 5)
-        }
+        Text("good nights, kept")
+            .font(AppFonts.display)
+            .foregroundStyle(PipColor.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var emptyState: some View {
@@ -120,11 +96,11 @@ struct GameHistoryListView: View {
             VStack(spacing: AppTheme.spacingSmall) {
                 Text("no finished games yet")
                     .font(AppFonts.hero)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
 
-            AppActionButton(role: .primary(ClubhouseTheme.blue)) {
+            AppActionButton(role: .primary) {
                 if storeManager.canStartNewGame {
                     router.push(.gamePicker)
                 } else {
@@ -140,87 +116,44 @@ struct GameHistoryListView: View {
         .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge)
     }
 
-    private func gameGrid(width: CGFloat) -> some View {
-        let columnCount = width >= 1040 ? 3 : (width >= 700 ? 2 : 1)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: AppTheme.spacingMedium), count: columnCount)
-
-        return LazyVGrid(columns: columns, spacing: AppTheme.spacingMedium) {
+    private var gameList: some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacingNone) {
             ForEach(Array(completedSessions.enumerated()), id: \.element.id) { index, session in
-                gameCard(session)
+                gameRow(session)
+                    .historyEntrance(contentVisible, index: index, reduceMotion: reduceMotion)
                     .accessibilityIdentifier("history_card_\(index)")
             }
         }
     }
 
-    private func gameCard(_ session: GameSession) -> some View {
+    private func gameRow(_ session: GameSession) -> some View {
         Button {
             router.push(.gameDetail(session.persistentModelID))
         } label: {
-            VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-                HStack(alignment: .top, spacing: AppTheme.spacingSmall) {
-                    GameTypeArtwork(gameType: session.gameType)
-                        .frame(width: 72, height: 72)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(session.gameType.displayName)
-                            .font(AppFonts.title)
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .lineLimit(2)
-
-                        Text(completedDate(session))
-                            .font(AppFonts.label)
-                            .foregroundStyle(ClubhouseTheme.inkMuted)
-                    }
-
-                    Spacer(minLength: 4)
-
-                    Image(systemName: "chevron.right")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
-                        .padding(.top, 4)
-                }
-
-                Rectangle()
-                    .fill(ClubhouseTheme.rule)
-                    .frame(height: 1)
-
-                HStack(alignment: .bottom, spacing: AppTheme.spacingSmall) {
-                    VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .top, spacing: AppTheme.spacing12) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+                    Text(session.gameType.displayName.lowercased())
+                        .font(AppFonts.headline)
+                    HStack(spacing: AppTheme.spacingXSmall) {
+                        if let winner = winners(session).first {
+                            BauhausPlayerShape(colorIndex: winner.colorIndex, size: 10)
+                                .accessibilityHidden(true)
+                        }
                         Text(resultTitle(session))
-                            .font(AppFonts.headline)
-                            .foregroundStyle(ClubhouseTheme.ink)
-                            .lineLimit(2)
-
-                        Text("\(session.sortedRounds.count) \(session.sortedRounds.count == 1 ? "round" : "rounds") • \(session.players.count) players")
-                            .font(AppFonts.label)
-                            .foregroundStyle(ClubhouseTheme.inkMuted)
+                            .font(PipFont.font(.subheadline))
                     }
-
-                    Spacer()
-
-                    let leader = sortedPlayers(session).first
-                    Text(leader.map { "\($0.totalScore(in: session))" } ?? "—")
-                        .font(AppFonts.scoreMedium)
-                        .foregroundStyle(ClubhouseTheme.blue)
-                        .monospacedDigit()
                 }
-
-                HStack(spacing: 6) {
-                    ForEach(session.players.prefix(8)) { player in
-                        BauhausPlayerShape(colorIndex: player.colorIndex, size: 18)
-                    }
-
-                    Spacer()
-
-                    Text("game over")
-                        .font(AppFonts.columnHeader)
-                        .tracking(1.1)
-                        .foregroundStyle(ClubhouseTheme.red)
-                }
+                Spacer(minLength: 8)
+                Text(completedDate(session).lowercased())
+                    .font(PipFont.font(.caption))
             }
-            .padding(AppTheme.spacingMedium)
-            .frame(maxWidth: .infinity, minHeight: 230, alignment: .topLeading)
-            .scorecardSurface(cornerRadius: AppTheme.cornerRadiusLarge, isInteractive: true)
+            .foregroundStyle(PipColor.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .padding(.vertical, AppTheme.spacing4)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(PipColor.borderHairline).frame(height: 1)
+            }
         }
         .buttonStyle(PressableButtonStyle())
         .contextMenu {
@@ -242,15 +175,11 @@ struct GameHistoryListView: View {
 
     private func winners(_ session: GameSession) -> [Player] {
         let ids = Set(GameEngineFactory.engine(for: session.gameType).winners(session: session))
-        return session.players.filter { ids.contains($0.id) }
-    }
-
-    private func sortedPlayers(_ session: GameSession) -> [Player] {
-        GameEngineFactory.engine(for: session.gameType).rankedPlayers(session: session)
+        return session.playersInSeatOrder.filter { ids.contains($0.id) }
     }
 
     private func completedDate(_ session: GameSession) -> String {
-        ShortDate.string(from: session.completedAt ?? session.createdAt)
+        (session.completedAt ?? session.createdAt).formatted(.dateTime.weekday(.abbreviated))
     }
 
     private func deletePendingSession() {
@@ -276,9 +205,8 @@ private struct GameHistoryEntranceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(visible ? 1 : 0)
-            .offset(y: visible || reduceMotion ? 0 : 16)
             .animation(
-                reduceMotion ? AppMotion.fade : AppMotion.artEntrance.delay(Double(index) * 0.055),
+                reduceMotion ? AppMotion.fade : AppMotion.stagger.delay(Double(min(index, 5)) * 0.04),
                 value: visible
             )
     }

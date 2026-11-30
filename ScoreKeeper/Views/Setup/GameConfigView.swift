@@ -49,7 +49,7 @@ struct GameConfigView: View {
             }
             .padding(.horizontal, AppTheme.spacingMedium)
             .padding(.top, AppTheme.spacingSmall)
-            .padding(.bottom, 112)
+            .padding(.bottom, AppTheme.spacing112)
             .pipCountPageContent(maxWidth: 980)
             .pipCountScrollContent()
         }
@@ -106,7 +106,7 @@ struct GameConfigView: View {
     private var sideBySideConfiguration: some View {
         HStack(alignment: .top, spacing: AppTheme.spacingLarge) {
             configSection
-                .frame(minWidth: 300, maxWidth: .infinity)
+                .frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity)
                 .staggeredEntrance(visible: contentVisible, index: 1)
 
             lineupSection
@@ -128,10 +128,10 @@ struct GameConfigView: View {
     private var configSection: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingLarge) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
                     Text("rules for tonight")
                         .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
 
                 }
 
@@ -158,11 +158,10 @@ struct GameConfigView: View {
                         }
                     } else {
                         ViewThatFits(in: .horizontal) {
-                            Picker("win condition", selection: $winCondition) {
+                            AppSegmentedControl(title: "win condition", selection: $winCondition) {
                                 Text("highest score wins").tag(WinCondition.highestScore)
                                 Text("lowest score wins").tag(WinCondition.lowestScore)
                             }
-                            .pickerStyle(.segmented)
                             .accessibilityIdentifier("win_condition_picker")
 
                             VStack(spacing: AppTheme.spacingSmall) {
@@ -174,7 +173,7 @@ struct GameConfigView: View {
                 }
 
                 Rectangle()
-                    .fill(ClubhouseTheme.rule)
+                    .fill(PipColor.borderHairline)
                     .frame(height: 1)
 
                 targetScoreSection
@@ -182,9 +181,8 @@ struct GameConfigView: View {
 
             if gameType == .phase10 {
                 VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                    Toggle("no repeat rounds", isOn: $phase10SkipOnFail)
-                        .font(AppFonts.body.weight(.semibold))
-                        .tint(ClubhouseTheme.felt)
+                    AppToggle("no repeat rounds", isOn: $phase10SkipOnFail)
+                        .font(PipFont.font(.body, weight: .semibold))
                         .accessibilityHint("Players advance every round, even without completing the current stage")
 
                 }
@@ -203,12 +201,12 @@ struct GameConfigView: View {
         } label: {
             HStack(spacing: AppTheme.spacingSmall) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(isSelected ? ClubhouseTheme.felt : ClubhouseTheme.inkMuted)
+                    .font(PipFont.font(.body, weight: .semibold))
+                    .foregroundStyle(isSelected ? PipColor.accentPrimary : PipColor.textSecondary)
 
                 Text(title)
-                    .font(AppFonts.body.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .font(PipFont.font(.body, weight: .semibold))
+                    .foregroundStyle(PipColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 0)
@@ -216,10 +214,10 @@ struct GameConfigView: View {
             .padding(.horizontal, AppTheme.spacingMedium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 46)
-            .background(ClubhouseTheme.paperCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+            .background(PipColor.surfaceCard, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                    .strokeBorder(isSelected ? ClubhouseTheme.felt : ClubhouseTheme.rule, lineWidth: isSelected ? 2 : 1)
+                    .strokeBorder(isSelected ? PipColor.accentPrimary : PipColor.borderHairline, lineWidth: isSelected ? 2 : 1)
             }
         }
         .buttonStyle(PressableButtonStyle())
@@ -230,41 +228,41 @@ struct GameConfigView: View {
 
     private var lineupSection: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing4) {
                 Text("tonight's lineup")
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
                 Text(playerNames.count.quantityText("player"))
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .foregroundStyle(PipColor.textSecondary)
             }
 
-            VStack(spacing: 0) {
+            VStack(spacing: AppTheme.spacingNone) {
                 ForEach(Array(playerNames.enumerated()), id: \.offset) { index, name in
                     HStack(spacing: AppTheme.spacingSmall) {
                         PlayerColorPip(colorIndex: index, size: 18)
                         Text(name)
-                            .font(AppFonts.body.weight(.semibold))
-                            .foregroundStyle(ClubhouseTheme.ink)
+                            .font(PipFont.font(.body, weight: .semibold))
+                            .foregroundStyle(PipColor.textPrimary)
                             .lineLimit(1)
                         Spacer()
                         Text("\(index + 1)")
                             .columnHeaderStyle()
                             .monospacedDigit()
                     }
-                    .padding(.vertical, 12)
+                    .padding(.vertical, AppTheme.spacing12)
                     .overlay(alignment: .bottom) {
                         Rectangle()
-                            .fill(ClubhouseTheme.rule)
+                            .fill(PipColor.borderHairline)
                             .frame(height: 1)
                     }
                 }
             }
 
-            HStack(spacing: 7) {
+            HStack(spacing: AppTheme.spacing7) {
                 Rectangle()
-                    .fill(ClubhouseTheme.green)
+                    .fill(PipColor.tintGreen)
                     .frame(width: 8, height: 8)
                     .rotationEffect(.degrees(45))
 
@@ -277,35 +275,25 @@ struct GameConfigView: View {
     private var targetScoreSection: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("target score (optional)")
-                .font(AppFonts.body.weight(.semibold))
-                .foregroundStyle(ClubhouseTheme.ink)
+                .font(PipFont.font(.body, weight: .semibold))
+                .foregroundStyle(PipColor.textPrimary)
 
-            TextField("manual end only", text: $targetScoreText)
-                .font(AppFonts.body)
-                .keyboardType(.numberPad)
-                .textFieldStyle(.plain)
-                .padding(.horizontal, AppTheme.spacingMedium)
-                .frame(minHeight: 56)
-                .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                        .strokeBorder(targetScoreError == nil ? ClubhouseTheme.rule : ClubhouseTheme.red, lineWidth: 1)
-                }
+            AppTextField("manual end only", text: $targetScoreText, style: .targetScore(hasError: targetScoreError != nil)) {
+                $0.keyboardType(.numberPad)
+            }
                 .accessibilityLabel("Target score, optional")
                 .accessibilityHint(Text(targetScoreHint))
                 .accessibilityIdentifier("target_score_field")
 
             if let targetScoreError {
-                Text(targetScoreError)
-                    .font(AppFonts.label.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.red)
+                ValidationMessage(message: targetScoreError)
                     .accessibilityIdentifier("target_score_error")
             }
         }
     }
 
     private var startButton: some View {
-        AppActionButton(role: .primary(ClubhouseTheme.blue), action: startConfiguredGame) {
+        AppActionButton(role: .primary, action: startConfiguredGame) {
             Label("start game", systemImage: "arrow.right.circle.fill")
         }
         .accessibilityIdentifier("start_game_button")
@@ -420,13 +408,13 @@ private struct GameConfigHero: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text(gameType.displayName)
                 .font(AppFonts.hero)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .lineLimit(2)
 
             Rectangle()
                 .fill(gameType.color)
                 .frame(width: 82, height: 4)
-                .padding(.top, 4)
+                .padding(.top, AppTheme.spacing4)
         }
     }
 }

@@ -3,8 +3,8 @@ import SwiftData
 
 struct Phase10ScoringView: View {
     @Bindable var session: GameSession
+    let showResult: () -> Void
     @Environment(\.modelContext) private var modelContext
-    @Environment(NavigationRouter.self) private var router
 
     @State private var completedPhase: [UUID: Bool] = [:]
     @State private var showGameCompleteAlert = false
@@ -79,24 +79,24 @@ struct Phase10ScoringView: View {
                 systemImage: "flag.checkered"
             )
 
-            ForEach(session.players, id: \.id) { player in
+            ForEach(session.playersInSeatOrder, id: \.id) { player in
                 let currentPhase = engine.currentPhase(for: player.id, in: session)
                 let totalPoints = player.totalScore(in: session)
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
                     HStack(spacing: AppTheme.spacingSmall) {
                         PlayerColorPip(colorIndex: player.colorIndex)
 
                         PlayerGlyph(colorIndex: player.colorIndex, font: AppFonts.label)
 
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: AppTheme.spacing1) {
                             Text(player.name)
                                 .font(AppFonts.body)
-                                .foregroundStyle(ClubhouseTheme.ink)
+                                .foregroundStyle(PipColor.textPrimary)
                                 .lineLimit(1)
 
                             Text("\(totalPoints) \(totalPoints == 1 ? "point" : "points")")
                                 .font(AppFonts.label)
-                                .foregroundStyle(ClubhouseTheme.inkMuted)
+                                .foregroundStyle(PipColor.textSecondary)
                                 .monospacedDigit()
                         }
 
@@ -105,11 +105,11 @@ struct Phase10ScoringView: View {
                         Text("stage \(currentPhase)/10")
                             .font(AppFonts.scoreSmall)
                             .monospacedDigit()
-                            .foregroundStyle(currentPhase >= 10 ? ClubhouseTheme.felt : ClubhouseTheme.ink)
+                            .foregroundStyle(currentPhase >= 10 ? PipColor.accentPrimary : PipColor.textPrimary)
 
                         if currentPhase >= 10 {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(ClubhouseTheme.felt)
+                                .foregroundStyle(PipColor.accentPrimary)
                         }
                     }
 
@@ -117,7 +117,7 @@ struct Phase10ScoringView: View {
                 }
                 .padding(.vertical, AppTheme.spacingSmall)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(ClubhouseTheme.rule).frame(height: 1)
+                    Rectangle().fill(PipColor.borderHairline).frame(height: 1)
                 }
             }
         }
@@ -137,22 +137,20 @@ struct Phase10ScoringView: View {
             if session.phase10SkipOnFail {
                 Label("stage \(currentPhase + 1) completed", systemImage: "checkmark.circle.fill")
                     .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.felt)
+                    .foregroundStyle(PipColor.accentPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("stage_status_\(player.name)")
             } else {
-                Toggle(isOn: completedPhaseBinding(for: player)) {
+                AppToggle(isOn: completedPhaseBinding(for: player)) {
                     Text("stage \(currentPhase + 1) completed")
                         .font(AppFonts.label)
                 }
-                .toggleStyle(.switch)
-                .tint(ClubhouseTheme.felt)
                 .accessibilityIdentifier("stage_toggle_\(player.name)")
             }
         } else {
             Label("all ten stages done", systemImage: "checkmark.seal.fill")
                 .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.felt)
+                .foregroundStyle(PipColor.accentPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("stage_status_\(player.name)")
         }
@@ -169,6 +167,7 @@ struct Phase10ScoringView: View {
     /// a user-facing message when the round cannot be saved, so the deck can
     /// stay open with the confirmed scores intact (PC17-003).
     private func submitRound(using roundScores: [UUID: Int]) -> String? {
+        guard !session.isComplete else { return "this game is already complete" }
         // The save boundary rejects incomplete dictionaries; it never
         // substitutes zero for a player who did not confirm a score.
         guard session.players.allSatisfy({ roundScores[$0.id] != nil }) else {
@@ -229,6 +228,10 @@ struct Phase10ScoringView: View {
     }
 
     private func finishGame() {
+        guard !session.isComplete else {
+            showResult()
+            return
+        }
         session.isComplete = true
         session.completedAt = .now
         session.winnerID = engine.winners(session: session).first
@@ -240,25 +243,6 @@ struct Phase10ScoringView: View {
             saveError = message
             return
         }
-        router.push(.gameOver(session.persistentModelID))
-    }
-}
-
-private struct PegBoardStrip: View {
-    let currentPhase: Int
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(1...10, id: \.self) { phase in
-                Circle()
-                    .fill(phase < currentPhase ? ClubhouseTheme.felt : phase == currentPhase ? ClubhouseTheme.brass : ClubhouseTheme.paperSunken)
-                    .frame(width: 13, height: 13)
-                    .overlay {
-                        Circle()
-                            .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-                    }
-                    .accessibilityHidden(true)
-            }
-        }
+        showResult()
     }
 }

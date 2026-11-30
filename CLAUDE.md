@@ -9,7 +9,7 @@ This file covers the design system. Follow it for every UI change.
 ## The 5 rules
 
 1. Use only **role tokens** for color. Never use a palette color, a hex value or an Apple system color in feature code.
-2. Use only **AppFonts**, **AppTheme** spacing and radius, and **AppMotion**. Never type a number for a font size, a gap, a padding or a corner.
+2. Use only **AppFonts**, **AppTheme** and **AppMotion** for type, spacing, radius, shape and motion. Never type a number for a font size, a gap, a padding or a corner. Artwork and the handwriting canvas can use their own geometry.
 3. Use an **existing component** before you build a new one. See "Components" below.
 4. A component must not take a free `Color`. It takes a `PipTint` or a small enum.
 5. Before you say the work is done, run `swiftlint lint --strict --baseline .swiftlint-baseline.json` and fix every error. CI runs the same check.
@@ -18,9 +18,9 @@ This file covers the design system. Follow it for every UI change.
 
 | What | Swift | File |
 |---|---|---|
-| Color | `ClubhouseTheme.<role>` | `ScoreKeeper/Theme/ClubhouseTheme.swift` |
+| Color | `PipColor.<role>` | `ScoreKeeper/Theme/ClubhouseTheme.swift` |
 | Game, round and player tints | `PipTint` | `ScoreKeeper/Theme/ClubhouseTheme.swift` |
-| Seat colors | `PipTint.seats`, `PlayerColors` | `ScoreKeeper/Theme/PlayerColors.swift` |
+| Seat colors | `PipColor.seat(_:)`, `PipColor.seatEdge(_:)` | `ScoreKeeper/Theme/PlayerColors.swift` |
 | Type | `AppFonts.<style>` | `ScoreKeeper/Theme/AppFonts.swift` |
 | Space, radius, widths | `AppTheme.<token>` | `ScoreKeeper/Theme/AppTheme.swift` |
 | Motion | `AppMotion.<value>` | `ScoreKeeper/Theme/AppTheme.swift` |
@@ -46,7 +46,7 @@ A role token names a **job**, not a look. Pick the token by what the thing does.
 | `textSecondary` | Subtitles, hints, column headers | Important values |
 | `textOnAccent` | Text on `accentPrimary` or `accentDanger` fills | Text on yellow |
 | `textOnHighlight` | Text on `accentHighlight` (yellow) fills | Text on blue or red |
-| `textOn(_ tint:)` | Text on any `PipTint` fill | — |
+| `textOn(_ fill:)`, `textOn(_ tint:)` | Text on an action fill or on any `PipTint` fill | — |
 | `textLink` | Links inside text | Buttons |
 | `borderHairline` | Rules between rows, card edges | Focus |
 | `borderStrong` | Strong dividers, selected outlines | Normal row rules |
@@ -72,9 +72,32 @@ The palette is raw. It feeds the role tokens. Palette names may appear only in:
 - artwork files (`*TileArt.swift`, artwork previews, confetti)
 - `PipTint`, when a component needs a game, round or player color
 
-### Old name → role name
+### Current role names
 
-Old names still compile, but lint blocks them in new code.
+Use the camelCase form of the Doop token. SwiftLint rejects the deprecated Swift names.
+
+| Deprecated Swift name | Current role |
+| --- | --- |
+| `selected`, `pcSelected` | `surfaceSelected` |
+| `pcOnSelected` | `textOnSelected` |
+| `disabled`, `pcDisabled` | `surfaceDisabled` |
+| `pcOnDisabled` | `textOnDisabled` |
+| `pcControlBorder` | `borderControl` |
+| `leaderWash`, `pcLeaderWash` | `surfaceLeaderWash` |
+| `seatEdge` (property), `pcSeatEdge` | `borderSeatSwatch` |
+| `bandMix`, `pcBandMix` | `seatBandMix` |
+| `pipBackdrop`, `pcPipBackdrop` | `artPipBackdrop` |
+| `pcSurface` | `surfaceScorecard` |
+| `pcAction` | `accentPrimary` |
+| `pcDestructive` | `accentDanger` |
+| `pcSuccess` | `accentSuccess` |
+| `pcWarning` | `accentHighlight` |
+
+The seat and edge functions select an individual token for a zero-based seat index.
+
+### Old ClubhouseTheme name → PipColor role
+
+Some old names are now palette primitives, and some no longer exist. Use primitives only in `ScoreKeeper/Theme/` and artwork. In feature code, use the `PipColor` role.
 
 | Old | New |
 |---|---|
@@ -111,32 +134,95 @@ add it to the Doop file, and say so in your summary.
 - **Space:** `AppTheme.spacingXSmall` 6, `spacingSmall` 10, `spacingMedium` 16, `spacingLarge` 24, `spacingXLarge` 32, `spacingXXLarge` 44. `0` is allowed.
 - **Radius:** `AppTheme.cornerRadiusSmall` 12, `cornerRadiusMedium` 18, `cornerRadiusLarge` 28, `cornerRadiusXLarge` 36.
 - **Width:** content stops at `AppTheme.contentMaxWidth` (1,080) on iPad, forms at `formMaxWidth` (760). Phone layouts go edge to edge.
-- **Motion:** `AppMotion.pressIn`, `pressOut`, `fade`, `state`, `page`, `theme`, `criticallyDamped`, `celebration`, `artEntrance`, `artExit`. Under Reduce Motion, use a fade.
+- **Motion:** `AppMotion.pressIn`, `pressOut`, `fade`, `state`, `page`, `theme`, `celebration`, `artEntrance`, `artExit`. Under Reduce Motion, use a fade.
 
 ## Components
 
-Use these before you make anything new. Files are in `ScoreKeeper/Views/Components/` unless noted.
+Use the shared Swift component before you add a new view. Review its Doop source
+and its DEBUG gallery specimen. Source files are in ScoreKeeper/Views/Components/
+except for the page background.
 
-| Component | File | Use it when | Do not use it when |
-|---|---|---|---|
-| `.scorecardSurface(...)` / `ScorecardSurface` | ClubhouseComponents.swift | Any card. Paper, hard offset shadow, hairline, top highlight | You need a sheet or a full page |
-| `AppActionButton` | AppSurfaces.swift | Main full-width actions, 56 pt tall. Roles `.primary`, `.secondary`, `.destructive` | Small inline actions (use `PaperChip`) |
-| `PressableButtonStyle` | PressableButtonStyle.swift | Any tappable card. Gives the shared press feel | Plain text links |
-| `PaperChip` | ClubhouseComponents.swift | 38 pt choice capsule. Selected fills `accentPrimary` | A main action |
-| `StampBadge` | ClubhouseComponents.swift | Marks a finished state, for example final standings | Live status or errors |
-| `PlayerBadge` | PlayerBadge.swift | A player's shape plus name. Sizes `.small` 32, `.medium` 44, `.large` 64 | Plain lists without a player mark |
-| `BauhausPlayerShape` | ClubhouseComponents.swift | The seat shape for a player | — |
-| `BrassCrown` | ClubhouseComponents.swift | Next to the leader's name or score only | Any other "best" mark |
-| `BauhausStarburst` | ClubhouseComponents.swift | Decoration for wins and celebrations | Warnings |
-| `StandingsList`, `LedgerRow` | StandingsList.swift, ClubhouseComponents.swift | Rank, mark, name and score on a ruled line. Winner row gets a 12% seat wash, crown, leader score | Score entry |
-| `ScoreCard`, `ScoreboardHeader` | ScoreCard.swift, ScoringComponents.swift | One card per player in the scoring header, scrolled sideways | Standings after the game |
-| `RoundBanner` | ScoringComponents.swift | Round title with a diamond in the game tint and a muted note | Section titles (use `AppSectionHeader`) |
-| `RoundHistoryStrip` | ScoringComponents.swift | 140 pt round cards in a sideways strip | Lists of games |
-| `GameTypeTile` | GameTypeTile.swift | Artwork, game name and player range for one game type | Anything that is not a game type |
-| `ReleaseSheetHeader` | AppSurfaces.swift | Header of a tool sheet, with a tinted icon well | Page sections |
-| `AppSectionHeader` | AppSurfaces.swift | Headline section title, optional symbol and subtitle | Sheet headers |
-| `PipCountIsland`, `PipCountIslandButton` | AppSurfaces.swift | Navigation on wide windows (iPad, Duo). Replaces the tab bar | Phones in compact width |
-| `PipCountPaperBackground` | Theme/AppTheme.swift | The page background | Cards |
+| Component | File | Use |
+| --- | --- | --- |
+| AppToggle | AppControls.swift | Change a setting with two states. |
+| AppSegmentedControl | AppControls.swift | Select one of a few visible choices. |
+| AppPicker | AppControls.swift | Select one item from a native menu. |
+| AppTextField | AppControls.swift | Edit a name, a target score, or other text. |
+| AppSlider | AppControls.swift | Adjust a value across a range. |
+| AppTabBar | AppControls.swift | Switch between root destinations. The system adapts the tab bar to a sidebar. |
+| AppActionButton | AppSurfaces.swift | Show a main, secondary, or destructive action with a shared tone. |
+| AppSectionHeader | AppSurfaces.swift | Show a section title with optional help text and a symbol. |
+| ReleaseSheetHeader | AppSurfaces.swift | Show a tool sheet title and optional trailing controls. |
+| AppGlassModifier, glassGroup | AppSurfaces.swift | Group controls on an adaptive glass surface. |
+| StaggeredEntranceModifier | AppSurfaces.swift | Apply the shared entrance motion to a list of views. |
+| PipCountIsland, PipCountIslandButton, PipCountIslandLabel, PipCountBackButton | AppSurfaces.swift | Support the older island presentation and its controls on compatible layouts. |
+| PipCountTimerTool | AppSurfaces.swift | Set, start, and reset the shared game timer. |
+| PipCountDiceTool, PipCountDie | AppSurfaces.swift | Roll one or two dice or show an individual die. |
+| ScorecardSurface / .scorecardSurface | ClubhouseComponents.swift | Show content on a standard paper card. |
+| LedgerRow | ClubhouseComponents.swift | Show a score with a rank, name, and seat mark. |
+| PlayerColorPip | ClubhouseComponents.swift | Mark a seat when a separate label already gives the identity. |
+| StampBadge | ClubhouseComponents.swift | Mark a finished state. |
+| BrassCrown | ClubhouseComponents.swift | Mark the leader. |
+| PaperChip | ClubhouseComponents.swift | Show a compact choice or status. |
+| PipCountAssetArtwork, PipCountGeometricArtwork | ClubhouseComponents.swift | Show bundled or procedural PipCount illustrations. |
+| BauhausPlayerShape, TriangleShape | ClubhouseComponents.swift | Draw a seat silhouette or an artwork triangle. |
+| BauhausStarburst | ClubhouseComponents.swift | Show a celebration mark. |
+| UndoToast / .undoToast | FeedbackStates.swift | Offer a way to reverse an action. |
+| LoadingState | FeedbackStates.swift | Show that the app is waiting for content. |
+| EmptyState | FeedbackStates.swift | Explain an empty list and offer a next action when available. |
+| ErrorState | FeedbackStates.swift | Explain a failure and offer a retry. |
+| ValidationMessage | FeedbackStates.swift | Explain how to correct a field. |
+| StatMetricCard | GameResultComponents.swift | Show one statistic and its label. |
+| RoundBreakdownCard | GameResultComponents.swift | Show points per player for one completed round in game detail. |
+| FinalScoreDigits | GameResultComponents.swift | Align digits in final scores. |
+| GameTypeTile | GameTypeTile.swift | Select a game and see its title and description. |
+| GameTypeArtwork | GameTypeTile.swift | Draw the artwork above the game tile label. |
+| DinnerTileArt | DinnerTileArt.swift | Draw the Dinner tile image and its entrance. |
+| Phase10TileArt | Phase10TileArt.swift | Draw the Ten Phases tile image and its entrance. |
+| HomeEmptyHero | HomeComponents.swift | Offer a game start when there is no game to resume. |
+| HomeEmptyGames | HomeComponents.swift | Show the history placeholder before a game is complete. |
+| NewGameButton | HomeComponents.swift | Offer a new game beside an active game. |
+| ActiveGameRow | HomeComponents.swift | Resume or delete an active game. |
+| HomeRecentGamesSection | HomeComponents.swift | Show up to five recent games and a link to all history. |
+| RecentGameRow | HomeComponents.swift | Show a completed game, result, and relative date. |
+| QuietLinkRow | HomeComponents.swift | Show a ruled link to a related screen. |
+| SavedPlayerCard | HomeComponents.swift | Open statistics for one saved player. |
+| HomeToolButton | HomeComponents.swift | Open a Home tool and show the current timer when it runs. |
+| OnboardingGameCover | OnboardingComponents.swift | Show a sample game choice. |
+| OnboardingRosterLine | OnboardingComponents.swift | Show a sample player and seat mark. |
+| OnboardingPegStrip | OnboardingComponents.swift | Show sample stage progress. |
+| OnboardingWritingMock | OnboardingComponents.swift | Show a sample written score and recognition result. |
+| OnboardingStatsLine | OnboardingComponents.swift | Show a sample player result. |
+| OnboardingPageDots | OnboardingComponents.swift | Show onboarding page progress. |
+| PlayerBadge | PlayerBadge.swift | Show a seat shape and optionally a player name. |
+| PlayerGlyph | PlayerBadge.swift | Show the seat glyph in a small space. |
+| PlayerSetupRow | PlayerBandComponents.swift | Show one seat with its name and setup actions. |
+| ScoreBand | PlayerBandComponents.swift | Show or edit the score for one player. |
+| PlayerBandStack | PlayerBandComponents.swift | Show the bands of the players in order. |
+| SetupPlayerHeader | PlayerEntryComponents.swift | Name the current game above the Add Players form. |
+| SavedPlayersBar | PlayerEntryComponents.swift | Add saved players to the roster. |
+| PlayerNameFields | PlayerEntryComponents.swift | Lay out the editable names for the current roster. |
+| PlayerNameRow | PlayerEntryComponents.swift | Edit or remove one roster name. |
+| AddPlayerControls | PlayerEntryComponents.swift | Offer a new seat or open the saved roster. |
+| PlayerMark | PlayerMark.swift | Show a seat-specific color and shape. |
+| PressableButtonStyle | PressableButtonStyle.swift | Apply shared press feedback to a tappable element. |
+| ScoreCard | ScoreCard.swift | Show a compact running score in the scoring header. |
+| ScoreWritingCanvas | ScoreWritingCanvas.swift | Capture a handwritten score and return the drawing to the scoring flow. |
+| ScorecardShareCard | ScorecardShareCard.swift | Render a finished game as a share image. |
+| ScoringScreenLayout | ScoringComponents.swift | Arrange scoring content, actions, and the round log. |
+| ScoreboardHeader | ScoringComponents.swift | Show the running scores in a horizontal strip. |
+| RoundBanner | ScoringComponents.swift | Show a round number and its scoring rule. |
+| RoundHistoryStrip | ScoringComponents.swift | Show recent rounds and their scores. |
+| PegBoardStrip | ScoringComponents.swift | Show stage progress in Ten Phases. |
+| DeckActionStyle | ScoringComponents.swift | Apply press feedback to small actions in the round entry deck. |
+| AppSettingsSection | SettingsComponents.swift | Group related settings rows. |
+| SettingsRow | SettingsComponents.swift | Show a setting, an optional current value, and a disclosure action. |
+| LegalSupportLink | SettingsComponents.swift | Show a link to support or policy information. |
+| PaywallBenefit | SettingsComponents.swift | Show one benefit of the paid plan. |
+| PlanOption | SettingsComponents.swift | Select one purchase plan and show its price and any trial. |
+| StandingsList | StandingsList.swift | Show ranked final results. |
+| PipCountArtworkCatalogPreview | PipCountArtworkCatalogPreview.swift | Review artwork in the DEBUG catalog. |
+| PipCountPaperBackground / .appBackground | ../../Theme/AppTheme.swift | Apply the standard page surface. |
 
 ### Rules for new components
 

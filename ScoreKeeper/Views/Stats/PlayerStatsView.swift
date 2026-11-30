@@ -31,12 +31,12 @@ struct PlayerStatsView: View {
             .map { $0 }
     }
 
-    private var metrics: [PlayerStatMetric] {
+    private var metrics: [StatMetric] {
         [
-            PlayerStatMetric(title: "games", value: "\(stats.gamesPlayed)", tint: ClubhouseTheme.blue),
-            PlayerStatMetric(title: "wins", value: "\(stats.wins)", tint: ClubhouseTheme.red),
-            PlayerStatMetric(title: "win rate", value: String(format: "%.0f%%", stats.winRate * 100), tint: ClubhouseTheme.green),
-            PlayerStatMetric(title: "average", value: String(format: "%.0f", stats.avgScore), tint: ClubhouseTheme.ink)
+            StatMetric(title: "games", value: "\(stats.gamesPlayed)", tint: .blue),
+            StatMetric(title: "wins", value: "\(stats.wins)", tint: .red),
+            StatMetric(title: "win rate", value: String(format: "%.0f%%", stats.winRate * 100), tint: .green),
+            StatMetric(title: "average", value: String(format: "%.0f", stats.avgScore), tint: .ink)
         ]
     }
 
@@ -143,13 +143,13 @@ struct PlayerStatsView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text(SavedPlayer.displayName(for: playerName))
                 .font(AppFonts.hero)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
                 .lineLimit(2)
 
             Rectangle()
-                .fill(ClubhouseTheme.blue)
+                .fill(PipColor.tintBlue)
                 .frame(width: 82, height: 4)
-                .padding(.top, 4)
+                .padding(.top, AppTheme.spacing4)
         }
     }
 
@@ -157,14 +157,14 @@ struct PlayerStatsView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             Text("at a glance")
                 .font(AppFonts.title)
-                .foregroundStyle(ClubhouseTheme.ink)
+                .foregroundStyle(PipColor.textPrimary)
 
             LazyVGrid(
                 columns: [GridItem(.flexible()), GridItem(.flexible())],
                 spacing: AppTheme.spacingSmall
             ) {
                 ForEach(metrics) { metric in
-                    PlayerStatMetricCard(metric: metric)
+                    StatMetricCard(metric: metric, titleLineLimit: nil)
                 }
             }
         }
@@ -181,7 +181,7 @@ struct PlayerStatsView: View {
 
                 Text("no completed games yet")
                     .font(AppFonts.title)
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .foregroundStyle(PipColor.textPrimary)
 
             }
             .frame(maxWidth: .infinity)
@@ -192,13 +192,13 @@ struct PlayerStatsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("recent games")
                         .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
 
                     Spacer()
 
                     Text("\(relevantSessions.count)")
                         .columnHeaderStyle()
-                        .foregroundStyle(ClubhouseTheme.blue)
+                        .foregroundStyle(PipColor.textLink)
                 }
 
                 VStack(spacing: AppTheme.spacingSmall) {
@@ -218,7 +218,7 @@ struct PlayerStatsView: View {
     private func recentGameRow(_ session: GameSession) -> some View {
         let engine = GameEngineFactory.engine(for: session.gameType)
         let winnerIDs = Set(engine.winners(session: session))
-        let matchingPlayer = session.players.first {
+        let matchingPlayer = session.playersInSeatOrder.first {
             $0.name.caseInsensitiveCompare(playerName) == .orderedSame
         }
         let isWinner = matchingPlayer.map { winnerIDs.contains($0.id) } ?? false
@@ -227,13 +227,13 @@ struct PlayerStatsView: View {
         return HStack(spacing: AppTheme.spacingSmall) {
             GameTypeArtwork(gameType: session.gameType)
                 .frame(width: 56, height: 56)
-                .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+                .background(PipColor.surfaceSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing3) {
+                HStack(spacing: AppTheme.spacingXSmall) {
                     Text(session.gameType.displayName)
                         .font(AppFonts.headline)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
                         .lineLimit(1)
 
                     if isWinner {
@@ -241,7 +241,7 @@ struct PlayerStatsView: View {
                     }
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: AppTheme.spacingXSmall) {
                     if let date = session.completedAt {
                         Text(ShortDate.string(from: date))
                             .font(AppFonts.label)
@@ -251,25 +251,25 @@ struct PlayerStatsView: View {
                     Text(session.sortedRounds.count.quantityText("round"))
                 }
                 .font(AppFonts.label)
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .foregroundStyle(PipColor.textSecondary)
             }
 
             Spacer(minLength: AppTheme.spacingSmall)
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: AppTheme.spacing2) {
                 Text("\(score)")
                     .font(AppFonts.scoreSmall)
                     .monospacedDigit()
-                    .foregroundStyle(isWinner ? ClubhouseTheme.brass : ClubhouseTheme.ink)
+                    .foregroundStyle(isWinner ? PipColor.accentLeader : PipColor.textPrimary)
 
                 Text(isWinner ? "win" : "finished")
                     .columnHeaderStyle()
-                    .foregroundStyle(isWinner ? ClubhouseTheme.green : ClubhouseTheme.inkMuted)
+                    .foregroundStyle(isWinner ? PipColor.accentSuccess : PipColor.textSecondary)
             }
 
             Image(systemName: "chevron.right")
-                .font(.body.weight(.bold))
-                .foregroundStyle(ClubhouseTheme.inkMuted)
+                .font(PipFont.font(.body, weight: .bold))
+                .foregroundStyle(PipColor.textSecondary)
         }
         .padding(AppTheme.spacingSmall)
         .scorecardSurface(cornerRadius: AppTheme.cornerRadiusMedium, isInteractive: true)
@@ -284,7 +284,7 @@ struct PlayerStatsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("head to head")
                         .font(AppFonts.title)
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
 
                     Spacer()
 
@@ -292,8 +292,8 @@ struct PlayerStatsView: View {
                         router.push(.headToHead)
                     } label: {
                         Text("compare")
-                            .font(AppFonts.label.weight(.bold))
-                            .foregroundStyle(ClubhouseTheme.blue)
+                            .font(PipFont.font(.body, weight: .bold))
+                            .foregroundStyle(PipColor.textLink)
                     }
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityIdentifier("player_history_head_to_head_link")
@@ -321,30 +321,30 @@ struct PlayerStatsView: View {
                 PlayerColorPip(colorIndex: 0, size: 14)
 
                 Text(matchup.name)
-                    .font(AppFonts.body.weight(.semibold))
-                    .foregroundStyle(ClubhouseTheme.ink)
+                    .font(PipFont.font(.body, weight: .semibold))
+                    .foregroundStyle(PipColor.textPrimary)
                     .lineLimit(1)
 
                 Spacer()
 
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: AppTheme.spacing2) {
                     Text("\(wins)–\(losses)")
                         .font(AppFonts.scoreSmall)
                         .monospacedDigit()
-                        .foregroundStyle(ClubhouseTheme.ink)
+                        .foregroundStyle(PipColor.textPrimary)
 
                     Text(String(format: "%.0f%%", rate * 100))
                         .font(AppFonts.label)
-                        .foregroundStyle(ClubhouseTheme.inkMuted)
+                        .foregroundStyle(PipColor.textSecondary)
                 }
 
                 Image(systemName: "chevron.right")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
+                    .font(PipFont.font(.body, weight: .bold))
+                    .foregroundStyle(PipColor.textSecondary)
             }
             .padding(.horizontal, AppTheme.spacingSmall)
             .frame(minHeight: 52)
-            .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
+            .background(PipColor.surfaceSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
@@ -356,51 +356,4 @@ private struct PlayerMatchup: Identifiable {
     let records: [H2HRecord]
 
     var id: String { name }
-}
-
-private struct PlayerStatMetric: Identifiable {
-    let title: String
-    let value: String
-    var detail = ""
-    let tint: Color
-
-    var id: String { title }
-}
-
-private struct PlayerStatMetricCard: View {
-    let metric: PlayerStatMetric
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Rectangle()
-                .fill(metric.tint)
-                .frame(width: 10, height: 10)
-                .rotationEffect(.degrees(45))
-
-            Text(metric.value)
-                .font(AppFonts.scoreMedium)
-                .monospacedDigit()
-                .foregroundStyle(ClubhouseTheme.ink)
-                .lineLimit(1)
-
-            Text(metric.title)
-                .font(AppFonts.label.weight(.bold))
-                .foregroundStyle(ClubhouseTheme.ink)
-
-            if !metric.detail.isEmpty {
-                Text(metric.detail)
-                    .font(AppFonts.label)
-                    .foregroundStyle(ClubhouseTheme.inkMuted)
-                    .lineLimit(1)
-            }
-        }
-        .padding(AppTheme.spacingSmall)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-        .background(ClubhouseTheme.paperSunken, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(ClubhouseTheme.rule, lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
-    }
 }
