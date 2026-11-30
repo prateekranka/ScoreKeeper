@@ -193,19 +193,46 @@ test('break-ui invalid manual values and recoverable store failure',{timeout:600
  await secondName.fill('Đặng Thị Ngọc Hân');await expect(secondName).toHaveValue('Đặng Thị Ngọc Hân');await pressReturnKey(screen);
  await screen.getByTestId('start_game_button').last().tap();
  const target=screen.getByTestId('target_score_field');
+ const numberPadBackdrop = screen.getByTestId('PopoverDismissRegion');
+ const popoverNumberPad = screen.getByTestId('UIKeyboardLayoutStar Preview', {visible: true})
+  .filter({has: screen.getByText(/^Delete$/, {visible: true})});
+ const dismissNumberPadPopover = async () => {
+  if (!(await numberPadBackdrop.isVisible())) return;
+  await expect(popoverNumberPad).toBeVisible();
+  await tapNativeControl(screen, numberPadBackdrop);
+  await expect(numberPadBackdrop).toBeHidden();
+ };
  for(const invalid of ['0','99999999999999999999']){
-  await target.fill(invalid);await expect(screen.getByTestId('target_score_error')).toBeVisible();await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
+  await target.fill(invalid);
+  await expect(target).toHaveValue(invalid);
+  await expect(screen.getByTestId('target_score_error')).toBeVisible();await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
   await captureState(app,'break-target-invalid-'+invalid,'Invalid target score '+invalid+' cannot start');
+  await dismissNumberPadPopover();
  }
  await target.fill('1000000');await expect(target).toHaveValue('1000000');await expect(screen.getByTestId('target_score_error')).toBeHidden();
- await captureState(app,'break-target-large-keyboard','Actual Start Game remains above the number keyboard');
  const start=screen.getByTestId('start_game_button').last();
  await expect(start).toBeEnabled();
  const startFrame=await start.boundingBox();
- const keyboardFrame=await screen.getByTestId('inputView').boundingBox();
- if(!startFrame || !keyboardFrame)throw new Error('Start or the visible keyboard has no current frame');
+ const numberPadIsPopover = await numberPadBackdrop.isVisible();
+ const dockedKeyboards = await screen.getByTestId('inputView', {visible: true}).all();
+ if (!startFrame || (!numberPadIsPopover && dockedKeyboards.length === 0)) {
+  throw new Error('Start or the visible keyboard has no current frame');
+ }
  expect(startFrame.width).toBeGreaterThanOrEqual(44);expect(startFrame.height).toBeGreaterThanOrEqual(44);
- expect(startFrame.y+startFrame.height).toBeLessThanOrEqual(keyboardFrame.y);
+ if (numberPadIsPopover) {
+  const keyboardFrame = await popoverNumberPad.boundingBox();
+  if (!keyboardFrame) throw new Error('The number pad popover has no current frame');
+  expect(keyboardFrame.y + keyboardFrame.height).toBeLessThanOrEqual(startFrame.y);
+ }
+ for (const keyboard of dockedKeyboards) {
+  const keyboardFrame = await keyboard.boundingBox();
+  if (!keyboardFrame) throw new Error('The docked keyboard has no current frame');
+  expect(startFrame.y + startFrame.height).toBeLessThanOrEqual(keyboardFrame.y);
+ }
+ await captureState(app, 'break-target-large-keyboard', numberPadIsPopover
+  ? 'Actual Start Game remains below the number pad popover'
+  : 'Actual Start Game remains above the number keyboard');
+ await dismissNumberPadPopover();
  await tapNativeControl(screen,start);
  await expect(screen.getByTestId('submit_round_button').last()).toBeVisible();
  const current=await openRoundDeck(app,screen,['J','Đặng Thị Ngọc Hân'],'break-boundary');
