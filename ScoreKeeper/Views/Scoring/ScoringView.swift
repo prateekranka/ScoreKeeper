@@ -25,7 +25,7 @@ struct ScoringView: View {
             case .generic:
                 GenericScoringView(session: session, showResult: { routeToResult(session) })
             case .whatsForDinner:
-                WhatsForDinnerScoringView(session: session)
+                WhatsForDinnerScoringView(session: session, showResult: { routeToResult(session) })
             case .phase10:
                 Phase10ScoringView(session: session, showResult: { routeToResult(session) })
             }

@@ -5,37 +5,37 @@ import SwiftUI
 struct ClubhouseTheme {
     // MARK: Paper and ink
 
-    static let paper = Color(light: 0xF6F5F0, dark: 0x161616)
-    static let paperCard = Color(light: 0xFFFFFF, dark: 0x242424)
-    static let paperSunken = Color(light: 0xE9E7E0, dark: 0x303030)
-    static let paperElevated = Color(light: 0xFFFDF8, dark: 0x2E2E2E)
-    static let ink = Color(light: 0x141414, dark: 0xF6F5F0)
-    static let inkMuted = Color(light: 0x5E5D58, dark: 0xB7B6AE)
+    static let paper = Color(light: 0xEFEBE0, dark: 0x161616)
+    static let paperCard = Color(light: 0xF8F5EC, dark: 0x242424)
+    static let paperSunken = Color(light: 0xE4DFD2, dark: 0x303030)
+    static let paperElevated = Color(light: 0xFDFBEE, dark: 0x2E2E2E)
+    static let ink = Color(light: 0x141414, dark: 0xF8F5EC)
+    static let inkMuted = Color(light: 0x5E5B53, dark: 0xB7B4AA)
 
-    // MARK: PipCount Bauhaus palette
+    // MARK: PipCount Bauhaus palette (print-ink references)
 
-    static let blue = Color(light: 0x1F44B5, dark: 0x2E54CC)
-    static let blueDeep = Color(light: 0x07349F, dark: 0x7DA1FF)
-    static let red = Color(light: 0xE1251B, dark: 0xD2281F)
-    static let yellow = Color(light: 0xF7C400, dark: 0xEDBB00)
-    static let green = Color(light: 0x005D2D, dark: 0x76D69D)
-    static let sky = Color(light: 0xD7E7F7, dark: 0x243246)
-    static let coral = Color(light: 0xFF775E, dark: 0xFF9A85)
-    static let lilac = Color(light: 0xA79AD1, dark: 0xC8BDF0)
+    static let blue = Color(light: 0x334B89, dark: 0x5F7FE0)
+    static let blueDeep = Color(light: 0x1C4B62, dark: 0x8CB8D6)
+    static let red = Color(light: 0xCD3318, dark: 0xE55035)
+    static let yellow = Color(light: 0xE8A519, dark: 0xF2B830)
+    static let green = Color(light: 0x015551, dark: 0x4BB8A9)
+    static let sky = Color(light: 0xDDE5EA, dark: 0x22303D)
+    static let coral = Color(light: 0xFE4F2D, dark: 0xFF7256)
+    static let lilac = Color(light: 0x6D529E, dark: 0xA992DC)
 
     static let palette: [Color] = [blue, red, yellow, green, ink]
 
     // MARK: Other primitives
 
-    static let brass = Color(light: 0x704A00, dark: 0xFFD45D)
-    static let blueBright = Color(light: 0x1F44B5, dark: 0x7C9BFF)
-    static let redDeep = Color(light: 0xB81D15, dark: 0xFF6B60)
-    static let nearBlack = Color(light: 0x0B0B0B, dark: 0x0B0B0B)
-    static let white = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
-    static let stone = Color(light: 0xCDCBC3, dark: 0x50504B)
+    static let brass = Color(light: 0x7A5300, dark: 0xF2B830)
+    static let blueBright = Color(light: 0x1C4B62, dark: 0x8CB8D6)
+    static let redDeep = Color(light: 0xB02914, dark: 0xFF7861)
+    static let nearBlack = Color(light: 0x141414, dark: 0x141414)
+    static let white = Color(light: 0xF8F5EC, dark: 0xF8F5EC)
+    static let stone = Color(light: 0xC8C2B4, dark: 0x4E4C46)
     static let woodgrain = Color(light: 0xC9B99F, dark: 0x40372F)
-    static let shadowBrown = Color(light: 0x41352A, dark: 0x000000)
-    static let shadowUmber = Color(light: 0x2B241D, dark: 0x000000)
+    static let shadowBrown = Color(light: 0x141414, dark: 0x000000)
+    static let shadowUmber = Color(light: 0x141414, dark: 0x000000)
     // MARK: Seat primitives (canvas --palette-* and --seat-*)
 
     static let blueSeat = Color(light: 0x1F44B5, dark: 0x5478FF)
@@ -176,6 +176,8 @@ enum PipColor {
     static let tintRed = ClubhouseTheme.red
     static let tintYellow = ClubhouseTheme.yellow
     static let tintGreen = ClubhouseTheme.green
+    static let tintCoral = ClubhouseTheme.coral
+    static let tintViolet = ClubhouseTheme.lilac
 
     // MARK: Players
 

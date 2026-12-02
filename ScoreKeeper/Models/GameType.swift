@@ -38,9 +38,9 @@ enum GameType: String, Codable, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .generic: return PipColor.accentPrimary
-        case .whatsForDinner: return PlayerColors.palette[4]
-        case .phase10: return PlayerColors.palette[3]
+        case .generic: return PipColor.tintCoral
+        case .whatsForDinner: return PipColor.tintGreen
+        case .phase10: return PipColor.tintViolet
         }
     }
 

@@ -416,6 +416,8 @@ final class ScoreKeeperUITests: XCTestCase {
         tapGameTile("game_tile_whatsForDinner")
         fillPlayerNames(["ada", "ben"])
         app.buttons["start_game_button"].tap()
+        XCTAssertTrue(app.navigationBars["game settings"].waitForExistence(timeout: 2))
+        app.buttons["start_game_button"].tap()
 
         XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.descendants(matching: .any)["paywall_main"].exists)
@@ -716,11 +718,9 @@ final class ScoreKeeperUITests: XCTestCase {
         tapGameTile(gameTileID)
         fillPlayerNames(playerNames)
 
-        // Scoreboard and Ten Phases include a game config step before scoring.
-        if gameTileID == "game_tile_generic" || gameTileID == "game_tile_phase10" {
-            app.buttons["start_game_button"].tap()
-            XCTAssertTrue(app.navigationBars["game settings"].waitForExistence(timeout: 2))
-        }
+        // All three game modes include a game config step before scoring.
+        app.buttons["start_game_button"].tap()
+        XCTAssertTrue(app.navigationBars["game settings"].waitForExistence(timeout: 2))
         app.buttons["start_game_button"].tap()
 
         XCTAssertTrue(app.buttons["end_game_button"].waitForExistence(timeout: 3))

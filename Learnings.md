@@ -4,8 +4,8 @@ Shared memory for the ScoreKeeper Codex team. Keep this concise, factual, and du
 
 ## Operating Model
 
-- Chief of Staff / Orchestrator owns task intake, thread coordination, quality bars, PR naming, and review pressure.
-- QA Tester is used for PR-ready work only. Testing should be targeted, adversarial, and based on real UI interaction, not broad full regressions by default.
+- Chief of Staff / Orchestrator owns task intake, thread coordination, quality bars, commit messages, and review pressure.
+- QA Tester is used for commit-ready work only. Testing should be targeted, adversarial, and based on real UI interaction, not broad full regressions by default.
 - Bugs should get regression tests when the codebase has a fitting test surface.
 - If the same error appears twice, stop retrying blindly. Research 3-5 plausible fixes, choose the most efficient one, and implement it.
 - Any change to OpenAI API interaction must be escalated with before-and-after behavior and must not ship without explicit user review.
@@ -40,12 +40,13 @@ Shared memory for the ScoreKeeper Codex team. Keep this concise, factual, and du
 - Full one-shot `xcodebuild test` UI-suite runs can stall at `Testing started` on the iOS 26.4/26.5 simulator runner. Use bounded `-only-testing` slices on the isolated `ScoreKeeper App Store Review 26.4` simulator when this occurs.
 - On July 7, 2026, all ScoreKeeper UI tests passed via bounded `-only-testing` slices on `ScoreKeeper App Store Review 26.4`; `testPlayerStatsNavigationFromStatsEntry` also passed focused after the test helper cleanup.
 
-## Task And PR Flow
+## Task And Commit Flow
 
 - Convert loose notes, voice notes, or walking thoughts into structured tasks before implementation.
-- Name work and PRs as `PR# + human title` once a PR number exists.
-- Route every new PR through the Chief of Staff thread for review.
-- QA Tester should run only after implementation is PR-ready and should focus on the changed workflow plus likely adjacent breakpoints.
+- Commit straight to `main` and push. Do not create branches or pull requests.
+- Before you push, run `swiftlint lint --strict --baseline .swiftlint-baseline.json` and the tests for the changed flow. GitHub runs the lint and build workflows on every push to `main`.
+- Route every change through the Chief of Staff thread for review before it is pushed.
+- QA Tester should run only after implementation is ready to commit and should focus on the changed workflow plus likely adjacent breakpoints.
 
 ## Clubhouse Scorecard Redesign (July 2026)
 

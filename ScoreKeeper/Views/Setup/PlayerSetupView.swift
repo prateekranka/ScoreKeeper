@@ -246,7 +246,7 @@ struct PlayerSetupView: View {
         }
 
         let names = playableNames
-        if gameType == .generic || gameType == .phase10 {
+        if GameEngineFactory.engine(for: gameType).requiresConfiguration {
             isStartingGame = true
             router.push(.gameConfig(gameType, names))
         } else {

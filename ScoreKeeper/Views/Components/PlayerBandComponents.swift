@@ -118,6 +118,11 @@ struct ScoreBand: View {
                             .padding(.leading, AppTheme.spacingXSmall)
                     }
                 }
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(PipColor.borderStrong)
+                        .frame(height: AppTheme.stroke1)
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -295,9 +300,8 @@ struct PlayerBandStack: View {
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusXLarge, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cornerRadiusXLarge, style: .continuous)
-                .strokeBorder(PipColor.borderStrong, lineWidth: 1)
+                .strokeBorder(PipColor.borderBold, lineWidth: AppTheme.stroke1_5)
         }
-        .shadow(color: PipColor.shadowCard.opacity(0.8), radius: 20, y: 18)
     }
 
     private var bands: some View {

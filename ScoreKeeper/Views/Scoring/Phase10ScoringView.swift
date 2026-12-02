@@ -51,13 +51,20 @@ struct Phase10ScoringView: View {
             )
         }
         .sensoryFeedback(.impact, trigger: scoreHapticTrigger)
-        .alert("ten phases complete", isPresented: $showGameCompleteAlert) {
+        .alert(
+            session.phase10SkipOnFail ? "10 rounds complete" : "ten phases complete",
+            isPresented: $showGameCompleteAlert
+        ) {
             Button("keep playing", role: .cancel) {}
             Button("end game", role: .destructive) {
                 finishGame()
             }
         } message: {
-            Text("at least one player has completed all ten stages. you can end the game now or keep scoring")
+            Text(
+                session.phase10SkipOnFail
+                    ? "all ten rounds are done. lowest total score wins. you can end the game now or keep scoring"
+                    : "at least one player has completed all ten stages. you can end the game now or keep scoring"
+            )
         }
         .alert(
             "couldn’t save round",

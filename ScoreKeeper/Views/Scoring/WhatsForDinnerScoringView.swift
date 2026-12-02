@@ -3,12 +3,20 @@ import SwiftData
 
 struct WhatsForDinnerScoringView: View {
     @Bindable var session: GameSession
+    let showResult: () -> Void
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var callerID: UUID?
     @State private var scoreHapticTrigger = 0
     @State private var showDeck = false
     private let engine = WhatsForDinnerEngine()
+
+    private var roundSubtitle: String {
+        if let target = session.targetScore, target > 0 {
+            return "stop at \(target) · lowest total wins"
+        }
+        return "lowest total wins"
+    }
 
     var body: some View {
         ScoringScreenLayout(
@@ -28,7 +36,7 @@ struct WhatsForDinnerScoringView: View {
                 icon: GameType.whatsForDinner.icon,
                 gameType: .whatsForDinner,
                 title: "round \(session.currentRoundNumber)",
-                subtitle: "lowest total wins"
+                subtitle: roundSubtitle
             )
             mealRevealSection
         } footer: {
@@ -50,12 +58,17 @@ struct WhatsForDinnerScoringView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
             AppSectionHeader(title: "meal reveal", systemImage: "person.crop.circle.badge.checkmark")
 
+            Text("strictly lowest caller scores 0 · tied or beaten adds +\(WhatsForDinnerEngine.mealRevealPenalty) · others score leftover cards")
+                .font(PipFont.font(.caption))
+                .foregroundStyle(PipColor.textSecondary)
+
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: AppTheme.spacingSmall) {
                     ForEach(session.playersInSeatOrder, id: \.id) { player in
+                        let isCaller = callerID == player.id
                         Button {
                             withAnimation(reduceMotion ? AppMotion.fade : AppMotion.state) {
-                                callerID = player.id
+                                callerID = isCaller ? nil : player.id
                             }
                         } label: {
                             VStack(spacing: AppTheme.spacing4) {
@@ -66,7 +79,7 @@ struct WhatsForDinnerScoringView: View {
                                     showName: true
                                 )
 
-                                Image(systemName: callerID == player.id ? "checkmark.circle.fill" : "circle")
+                                Image(systemName: isCaller ? "checkmark.circle.fill" : "circle")
                                     .font(AppFonts.label)
                                     .foregroundStyle(PipColor.accentPrimary)
                                     .accessibilityHidden(true)
@@ -74,12 +87,12 @@ struct WhatsForDinnerScoringView: View {
                             .padding(AppTheme.spacingSmall)
                             .background(
                                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
-                                    .fill(callerID == player.id ?
+                                    .fill(isCaller ?
                                           PlayerColors.lightColor(for: player.colorIndex) : .clear)
                             )
                         }
                         .buttonStyle(PressableButtonStyle())
-                        .accessibilityAddTraits(callerID == player.id ? .isSelected : [])
+                        .accessibilityAddTraits(isCaller ? .isSelected : [])
                         .accessibilityIdentifier("meal_reveal_\(player.name)")
                         .accessibilityLabel("\(player.name) called Meal Reveal")
                     }
@@ -101,11 +114,13 @@ struct WhatsForDinnerScoringView: View {
             return "every player needs a confirmed score before this round can save"
         }
 
+        let adjustedScores = WhatsForDinnerEngine.applyingMealReveal(callerID: callerID, to: roundScores)
+
         let round = Round(roundNumber: session.currentRoundNumber)
         round.session = session
 
         for player in session.players {
-            guard let points = roundScores[player.id] else {
+            guard let points = adjustedScores[player.id] else {
                 return "every player needs a confirmed score before this round can save"
             }
             let entry = ScoreEntry(playerID: player.id, points: points)
@@ -114,6 +129,13 @@ struct WhatsForDinnerScoringView: View {
         }
 
         session.rounds.append(round)
+
+        if engine.isGameOver(session: session) {
+            session.isComplete = true
+            session.completedAt = .now
+            session.winnerID = engine.winners(session: session).first
+        }
+
         do {
             try modelContext.save()
         } catch {
@@ -125,6 +147,9 @@ struct WhatsForDinnerScoringView: View {
         showDeck = false
         callerID = nil
         scoreHapticTrigger += 1
+        if session.isComplete {
+            showResult()
+        }
         return nil
     }
 }

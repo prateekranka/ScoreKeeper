@@ -13,9 +13,7 @@ struct PipFont {
         let family = size >= displayThreshold ? "\(fontUI)Display" : fontUI
         let style: String
         switch weight {
-        case .thin: style = "Thin"
-        case .ultraLight: style = "ExtraLight"
-        case .light: style = "Light"
+        // Thin, ExtraLight and Light are not bundled; they use Regular.
         case .medium: style = "Medium"
         case .semibold: style = "SemiBold"
         case .bold: style = "Bold"

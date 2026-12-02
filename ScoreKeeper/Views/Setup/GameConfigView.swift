@@ -18,8 +18,12 @@ struct GameConfigView: View {
     @State private var contentVisible = false
     @State private var isStartingGame = false
 
+    private var supportsTargetScore: Bool {
+        gameType == .generic || gameType == .whatsForDinner
+    }
+
     private var targetScoreError: String? {
-        guard gameType == .generic else { return nil }
+        guard supportsTargetScore else { return nil }
         return TargetScoreConfiguration.validationMessage(for: targetScoreText)
     }
 
@@ -74,6 +78,9 @@ struct GameConfigView: View {
         }
         .onAppear {
             winCondition = gameType.defaultWinCondition
+            if gameType == .whatsForDinner && targetScoreText.isEmpty {
+                targetScoreText = "\(WhatsForDinnerEngine.defaultTargetScore)"
+            }
             contentVisible = true
         }
         .alert(
@@ -175,7 +182,9 @@ struct GameConfigView: View {
                 Rectangle()
                     .fill(PipColor.borderHairline)
                     .frame(height: 1)
+            }
 
+            if supportsTargetScore {
                 targetScoreSection
             }
 
@@ -183,8 +192,15 @@ struct GameConfigView: View {
                 VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
                     AppToggle("no repeat rounds", isOn: $phase10SkipOnFail)
                         .font(PipFont.font(.body, weight: .semibold))
-                        .accessibilityHint("Players advance every round, even without completing the current stage")
+                        .accessibilityHint("Everyone advances each round so the game finishes in 10 rounds; leftover card points still add up and lowest score wins")
 
+                    Text(
+                        phase10SkipOnFail
+                            ? "10-round speed game · everyone moves forward together, leftover points add up, lowest score wins"
+                            : "official rules · repeat failed stages, first to finish stage 10 wins (lowest score breaks ties)"
+                    )
+                    .font(PipFont.font(.caption))
+                    .foregroundStyle(PipColor.textSecondary)
                 }
             }
         }
@@ -274,9 +290,30 @@ struct GameConfigView: View {
 
     private var targetScoreSection: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            Text("target score (optional)")
+            Text(gameType == .whatsForDinner ? "stop point" : "target score (optional)")
                 .font(PipFont.font(.body, weight: .semibold))
                 .foregroundStyle(PipColor.textPrimary)
+
+            if gameType == .whatsForDinner {
+                HStack(spacing: AppTheme.spacing8) {
+                    ForEach(["50", "100", "150", ""], id: \.self) { preset in
+                        let isSelected = targetScoreText == preset
+                        Button(preset.isEmpty ? "manual" : preset) {
+                            targetScoreText = preset
+                        }
+                        .font(PipFont.font(.subheadline, weight: .bold))
+                        .foregroundStyle(isSelected ? PipColor.textOnSelected : PipColor.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: AppTheme.touchMinimum)
+                        .background(
+                            isSelected ? PipColor.surfaceSelected : PipColor.surfaceSunken,
+                            in: RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall, style: .continuous)
+                        )
+                        .buttonStyle(PressableButtonStyle())
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .accessibilityIdentifier(preset.isEmpty ? "target_preset_manual" : "target_preset_\(preset)")
+                    }
+                }
+            }
 
             AppTextField("manual end only", text: $targetScoreText, style: .targetScore(hasError: targetScoreError != nil)) {
                 $0.keyboardType(.numberPad)
@@ -284,6 +321,12 @@ struct GameConfigView: View {
                 .accessibilityLabel("Target score, optional")
                 .accessibilityHint(Text(targetScoreHint))
                 .accessibilityIdentifier("target_score_field")
+
+            if gameType == .whatsForDinner {
+                Text("lowest score wins · the game ends when any player reaches this stop point")
+                    .font(PipFont.font(.caption))
+                    .foregroundStyle(PipColor.textSecondary)
+            }
 
             if let targetScoreError {
                 ValidationMessage(message: targetScoreError)
@@ -324,7 +367,7 @@ struct GameConfigView: View {
     private func createSession() -> GameSession? {
         let session = GameSession(gameType: gameType)
         session.winCondition = winCondition
-        session.targetScore = gameType == .generic ? targetScore : nil
+        session.targetScore = supportsTargetScore ? targetScore : nil
         session.phase10SkipOnFail = phase10SkipOnFail
         modelContext.insert(session)
 

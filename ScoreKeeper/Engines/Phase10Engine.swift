@@ -2,6 +2,7 @@ import Foundation
 
 struct Phase10Engine: GameEngine {
     let gameType: GameType = .phase10
+    let requiresConfiguration = true
 
     func totalScore(for entries: [ScoreEntry]) -> Int {
         // Total is sum of leftover card points
@@ -21,15 +22,21 @@ struct Phase10Engine: GameEngine {
     }
 
     func isGameOver(session: GameSession) -> Bool {
-        // Game ends when any player completes phase 10
-        session.players.contains { player in
+        // In the 10-round no-repeat speed variant, every player advances together
+        // so the game always finishes after round 10. In official rules, the game
+        // ends when any player completes stage 10.
+        if session.phase10SkipOnFail && session.rounds.count >= 10 {
+            return true
+        }
+        return session.players.contains { player in
             currentPhase(for: player.id, in: session) >= 10
         }
     }
 
     /// Progress decides placement first: more completed stages always ranks
-    /// ahead of fewer. Within the same stage count, fewer leftover points
-    /// rank ahead — the same rule the winner calculation applies.
+    /// ahead of fewer. Within the same stage count (including the 10-round
+    /// no-repeat variant where everyone advances together), fewer leftover
+    /// card points rank ahead.
     func ranksAhead(_ lhs: Player, of rhs: Player, in session: GameSession) -> Bool {
         let lhsPhase = currentPhase(for: lhs.id, in: session)
         let rhsPhase = currentPhase(for: rhs.id, in: session)
@@ -41,7 +48,10 @@ struct Phase10Engine: GameEngine {
     }
 
     func rankingExplanation(session: GameSession) -> String {
-        "most stages wins. ties go to the fewest points"
+        if session.phase10SkipOnFail {
+            return "10 rounds · lowest score wins"
+        }
+        return "most stages wins. ties go to the fewest points"
     }
 
     func winners(session: GameSession) -> [UUID] {

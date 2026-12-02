@@ -30,7 +30,7 @@ struct GameTypeTile: View {
                     .font(PipFont.font(.subheadline, weight: .bold))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(rebuilt ? PipColor.textPrimary : (gameType == .whatsForDinner ? PipColor.textOnHighlight : PipColor.textOnAccent))
+            .foregroundStyle(rebuilt ? PipColor.textPrimary : (gameType == .generic ? PipColor.textOnHighlight : PipColor.textOnAccent))
             .padding(AppTheme.spacingMedium)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
             .background(rebuilt ? PipColor.surfaceCard : tileColor, in: UnevenRoundedRectangle(topLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomLeadingRadius: rebuilt ? AppTheme.cornerRadius20 : 0, bottomTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : (gameType == .generic ? AppTheme.tileTrailingRadius : 0), topTrailingRadius: rebuilt ? AppTheme.cornerRadius20 : 0))
@@ -43,9 +43,9 @@ struct GameTypeTile: View {
 
     private var tileColor: Color {
         switch gameType {
-        case .generic: return PipColor.tintBlue
-        case .phase10: return PipColor.tintRed
-        case .whatsForDinner: return PipColor.tintYellow
+        case .generic: return PipColor.tintCoral
+        case .phase10: return PipColor.tintViolet
+        case .whatsForDinner: return PipColor.tintGreen
         }
     }
 

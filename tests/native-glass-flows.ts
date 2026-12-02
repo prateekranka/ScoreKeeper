@@ -151,30 +151,28 @@ export async function startGameFromHome(
   await tile.tap();
 
   await addPlayers(app, screen, players, prefix, options.duplicateValidation ?? false);
-  if (kind !== 'whatsForDinner') {
-    await expect(screen.getByText('rules for tonight', { exact: true })).toBeVisible();
-    if (kind === 'generic') {
-      const targetField = screen.getByTestId('target_score_field');
-      await scrollControlAboveFixedControl(screen, targetField, screen.getByTestId('start_game_button').last(), 'target score field');
-      await expect(targetField).toBeVisible();
-      if (options.targetScore !== undefined) {
-        await enterKeyboardText(screen, targetField, '0');
-        const validation = screen.getByTestId('target_score_error');
-        if (!(await validation.isVisible())) await screen.scrollUntilVisible(validation);
-        await expect(validation).toBeVisible();
-        await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
-        await captureState(app, `${prefix}-settings-target-invalid`, 'target score zero is rejected before the game starts');
-        await enterKeyboardText(screen, targetField, options.targetScore);
-        await expect(targetField).toHaveValue(options.targetScore);
-        await expect(screen.getByTestId('target_score_error')).toBeHidden();
-      }
+  await expect(screen.getByText('rules for tonight', { exact: true })).toBeVisible();
+  if (kind === 'generic' || kind === 'whatsForDinner') {
+    const targetField = screen.getByTestId('target_score_field');
+    await scrollControlAboveFixedControl(screen, targetField, screen.getByTestId('start_game_button').last(), 'target score field');
+    await expect(targetField).toBeVisible();
+    if (options.targetScore !== undefined) {
+      await enterKeyboardText(screen, targetField, '0');
+      const validation = screen.getByTestId('target_score_error');
+      if (!(await validation.isVisible())) await screen.scrollUntilVisible(validation);
+      await expect(validation).toBeVisible();
+      await expect(screen.getByTestId('start_game_button').last()).toBeDisabled();
+      await captureState(app, `${prefix}-settings-target-invalid`, 'target score zero is rejected before the game starts');
+      await enterKeyboardText(screen, targetField, options.targetScore);
+      await expect(targetField).toHaveValue(options.targetScore);
+      await expect(screen.getByTestId('target_score_error')).toBeHidden();
     }
-    await captureState(app, `${prefix}-settings`, `${kind} game settings`);
-    if (options.stopAfterSettings) return;
-    const startButton = screen.getByTestId('start_game_button').last();
-    await expect(startButton).toBeVisible();
-    await tapNativeControl(screen, startButton);
   }
+  await captureState(app, `${prefix}-settings`, `${kind} game settings`);
+  if (options.stopAfterSettings) return;
+  const startButton = screen.getByTestId('start_game_button').last();
+  await expect(startButton).toBeVisible();
+  await tapNativeControl(screen, startButton);
 
   await expect(screen.getByTestId('submit_round_button').last()).toBeVisible();
   const modeHeader = kind === 'generic'
