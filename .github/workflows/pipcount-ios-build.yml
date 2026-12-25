@@ -1,11 +1,29 @@
 name: PipCount iOS Build
 
+# A run takes about 45 minutes of macOS time, so skip changes that cannot reach the app or its tests.
+# Paths that are not listed here still start a run.
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: &unaffected
+      - '**/*.md'
+      - '.asc/**'
+      - '.claude/**'
+      - '.github/workflows/pipcount-design-lint.yml'
+      - '.github/workflows/pipcount-handwriting-preview.yml'
+      - '.hermes/**'
+      - '.swiftlint-baseline.json'
+      - '.swiftlint.yml'
+      - 'design-explorations/**'
+      - 'docs/**'
+      - 'previews/**'
+      - 'redesign-loop/**'
+      - 'release/**'
+      - 'verification/**'
   pull_request:
     branches: [main]
+    paths-ignore: *unaffected
 
 concurrency:
   group: pipcount-ios-${{ github.ref }}
@@ -57,6 +75,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/PipCountDerivedData" \
             CODE_SIGNING_ALLOWED=NO \
+            ARCHS=arm64 \
             build
 
       - name: Package simulator app for recovery acceptance
