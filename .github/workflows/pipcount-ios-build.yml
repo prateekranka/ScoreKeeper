@@ -12,16 +12,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reuse:
+    name: Find an accepted pull request run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      # A merge usually puts the exact files a pull request run just accepted on main.
+      # Only an identical Git tree counts, and only from a branch in this repository.
+      - name: Look for the same source
+        id: find
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha) || exit 0
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=pipcount-accepted-$tree" --jq \
+            '[.artifacts[] | select(.expired | not) | .workflow_run | select(.head_repository_id == .repository_id) | .id][0] // empty') || exit 0
+          if [[ -n "$run" ]]; then
+            echo "Accepted in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build iPhone and iPad app
+    needs: reuse
+    if: needs.reuse.outputs.run == ''
     runs-on: macos-26
     timeout-minutes: 75
+    outputs:
+      tree: ${{ steps.source.outputs.tree }}
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           lfs: true
+
+      - name: Identify the source
+        id: source
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -136,3 +170,18 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  accepted:
+    name: Record the accepted source
+    needs: [build, recovery]
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "$GITHUB_RUN_ID" > accepted.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipcount-accepted-${{ needs.build.outputs.tree }}
+          path: accepted.txt
+          retention-days: 30
+          if-no-files-found: error
