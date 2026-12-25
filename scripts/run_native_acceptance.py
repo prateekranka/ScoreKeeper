@@ -72,6 +72,11 @@ def main():
     parser.add_argument("--allow-fold", action="store_true")
     parser.add_argument("--grep")
     args = parser.parse_args()
+    # GitHub's temporary Macs create their own simulator. On a local Mac each new one would
+    # keep its disk space, and e2e.config.ts accepts only sim-guard pool simulators anyway.
+    if not args.udid and os.environ.get("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("Pass --udid with a simulator from: "
+                           "~/.claude/skills/sim-guard/sim-guard.sh acquire [iphone|ipad|duo]")
     simslim = shutil.which("simslim")
     if not simslim:
         raise RuntimeError("Install SimSlim before running native acceptance")
