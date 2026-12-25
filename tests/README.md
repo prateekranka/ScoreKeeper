@@ -106,12 +106,16 @@ Build success and source checks do not replace runtime assertions or large-text 
 Run the preserved paywall cases, native scoring/rematch journeys, and portrait/landscape paywall checks with SimSlim:
 
 ```sh
-python3 scripts/run_native_acceptance.py --devices iphone,ipad --output .e2e-release-new
+udid=$(~/.claude/skills/sim-guard/sim-guard.sh acquire iphone | awk '/^ACQUIRED/{print $2}')
+python3 scripts/run_native_acceptance.py --udid "$udid" --output .e2e-release-iphone
+~/.claude/skills/sim-guard/sim-guard.sh release "$udid"
 ```
 
-The runner creates task-owned devices when no UDID is given, applies the committed SimSlim profile, verifies required services, and runs one device at a time. It stops its private test driver and retained runner before switching devices. It shuts down devices it booted and does not erase or delete any device. It stops if an unrelated simulator is already running.
+Then repeat with `acquire ipad` and a new output directory. A local run needs `--udid`. Only GitHub Actions uses `--devices` and creates its own simulators.
 
-For an existing dedicated QA device, use --udid with its exact identifier. A new output directory is required so earlier evidence remains intact. The runner keeps the original boot state of an existing device and validates every selected result and cleanup state. Set --app when the built app is outside .build/DerivedData. Add --video to retain the actual UI recording.
+The runner applies the committed SimSlim profile, verifies required services, and runs one device at a time. It stops its private test driver and retained runner before switching devices. It shuts down devices it booted and does not erase or delete any device. It stops if an unrelated simulator is already running.
+
+A new output directory is required so earlier evidence remains intact. The runner keeps the original boot state of an existing device and validates every selected result and cleanup state. Set --app when the built app is outside .build/DerivedData. Add --video to retain the actual UI recording.
 
 The release smoke covers setup, typed round scores, Undo, results, a Pro rematch, and the rematch gate after consuming the last legacy start. Paywall checks include the real unavailable-product state. They do not claim purchase, restore, introductory eligibility, notification delivery or quick-action acceptance when those OS interactions have not been exercised.
 
